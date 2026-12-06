@@ -825,6 +825,9 @@ function App() {
                 <div className="desktop-resources-menu">
                   <a href="https://zkas.info" target="_blank" rel="noreferrer"><span>ZKAS website</span><small>zkas.info</small></a>
                   <a href="https://services.zkas.info" target="_blank" rel="noreferrer"><span>Services index</span><small>services.zkas.info</small></a>
+                  <a href="https://zkas.io" target="_blank" rel="noreferrer"><span>ZKAS.io</span><small>Community education website</small></a>
+                  <a href="https://github.com/firecash/zkas-btcpay-plugin" target="_blank" rel="noreferrer"><span>BTCPay Plugin</span><small>Merchant payment integration</small></a>
+                  <a href="https://docs.zkas.info" target="_blank" rel="noreferrer"><span>Developer Documentation</span><small>Official technical guides</small></a>
                   <a href="https://services.zkas.info/?filter=store" target="_blank" rel="noreferrer"><span>Wallets</span><small>Available wallets</small></a>
                   <a href="https://explorer.zkas.info" target="_blank" rel="noreferrer"><span>Block explorer</span><small>explorer.zkas.info</small></a>
                   <a href="https://github.com/firecash/zkas-rusty" target="_blank" rel="noreferrer"><span>Core source</span><small>GitHub repository</small></a>
