@@ -850,22 +850,18 @@ function App() {
         {tab !== 'otc' && tab !== 'otcPreview' && tab !== 'exchanges' && tab !== 'importer' && tab !== 'supporters' && status === 'stale' && <div className="demo-banner"><b>Live refresh delayed.</b> Showing the last good public mainnet snapshot while the API retries. {error && <span>{error}</span>}</div>}
         {tab !== 'otc' && tab !== 'otcPreview' && tab !== 'exchanges' && tab !== 'importer' && tab !== 'supporters' && status === 'connecting' && <div className="demo-banner"><b>Connecting to ZKas mainnet.</b> Waiting for the first public API snapshot. {error && <span>{error}</span>}</div>}
 
-        {(tab === 'intelligence' || tab === 'merged' || tab === 'supply' || tab === 'reference') && (
-          <section className="panel zkrise-update" aria-label="ZKrise network upgrade">
+        {tab === 'reference' && (
+          <section className="panel" aria-label="Merchant payments">
             <div className="panel-head">
-              <div><span className="panel-icon"><ShieldCheck size={20} /></span><h2>ZKrise is live</h2></div>
-              <a className="secondary-link" href="https://github.com/firecash/zkas-rusty/releases/tag/zkas-v1.0.11" target="_blank" rel="noreferrer">Official release ↗</a>
+              <div><span className="panel-icon"><CircleDollarSign size={20} /></span><h2>Accept ZKAS payments</h2></div>
+              <a className="secondary-link" href="https://docs.zkas.info/integrate/#btcpay-server-plugin" target="_blank" rel="noreferrer">Official integration guide ↗</a>
             </div>
-            <p className="feature-intro">Activated at mainnet DAA 6,983,500. The 5% development share has ended: miners now receive 100% of the block subsidy. The issuance schedule is unchanged.</p>
+            <p className="feature-intro">Merchants can accept ZKAS through the payment gateway, WooCommerce or BTCPay Server. The gateway tracks invoices and sends payment notifications; BTCPay does not hold spending keys.</p>
+            <p><a href="https://zkas.info/code/btcpay" target="_blank" rel="noreferrer">BTCPay plugin source and setup ↗</a></p>
             <details>
-              <summary>What changed for miners and wallet users</summary>
-              <ul>
-                <li><b>Bound merged mining:</b> ZKM1 binds each solution to one ZKas block, closing the double-mining hole.</li>
-                <li><b>Batched miner rewards:</b> rewards accumulate into one note roughly every 100 DAA scores, or when the payout script changes.</li>
-                <li><b>Stronger verification:</b> anchor-block checks, expanded state commitments and verified shielded-history sync.</li>
-                <li><b>Node and wallet improvements:</b> RPC hardening, Zakura 2.2.0, improved note selection and faster wallet processing.</li>
-              </ul>
-              <p>Operators need ZKrise-compatible node, bridge and wallet software. Use the official release instructions and confirm your node’s virtual DAA score continues advancing.</p>
+              <summary>Network upgrade history</summary>
+              <p>At mainnet DAA 6,983,500, ZKrise ended the 5% development share. Miners now receive the entire block subsidy. The issuance schedule was unchanged.</p>
+              <a href="https://github.com/firecash/zkas-rusty/releases/tag/zkas-v1.0.11" target="_blank" rel="noreferrer">Historical release notes ↗</a>
             </details>
           </section>
         )}
