@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Activity, BarChart3, BookOpen, ExternalLink, RefreshCw, TriangleAlert } from 'lucide-react';
-import { fetchKasUsd, fetchSharedOtcTrades, type OtcTradeFeed } from '../otc';
+import { fetchKasUsd } from '../otc';
 
 type Interval = '5m' | '15m' | '1h' | '4h' | '1d';
-type ExchangeId = 'neoxex' | 'nonkyc';
+type ExchangeId = 'nonkyc';
 type Candle = { time: number; open: number; high: number; low: number; close: number; volume: number };
 type Level = { price: number; quantity: number; orders: number };
 type Trade = { trade_id: string; side: 'buy' | 'sell'; quantity: number; price: number; total: number; executed_at: string };
@@ -29,15 +29,13 @@ type MarketFeed = {
   updatedAt: number;
 };
 
-const exchangeIds: ExchangeId[] = ['neoxex', 'nonkyc'];
-const combinedMarketExchangeIds: ExchangeId[] = ['neoxex', 'nonkyc'];
-const exchangeNames: Record<ExchangeId, string> = { neoxex: 'NeoxEX', nonkyc: 'NonKYC' };
+const exchangeIds: ExchangeId[] = ['nonkyc'];
+const combinedMarketExchangeIds: ExchangeId[] = ['nonkyc'];
+const exchangeNames: Record<ExchangeId, string> = { nonkyc: 'NonKYC' };
 const fallbackTradeUrls: Record<ExchangeId, string> = {
-  neoxex: 'https://neoxa.exchange/trade/ZKAS_USDT',
   nonkyc: 'https://nonkyc.io/market/ZKAS_USDT',
 };
 const referralUrls: Partial<Record<ExchangeId, string>> = {
-  neoxex: 'https://neoxa.exchange/register?ref=NEXDF11FC75',
   nonkyc: 'https://nonkyc.io?ref=6aa147b8bced0db41698e572',
 };
 const intervals: Interval[] = ['5m', '15m', '1h', '4h', '1d'];
@@ -177,12 +175,11 @@ function OrderBook({ feed }: { feed: MarketFeed | null }) {
 
 export function ExchangesPage({ circulatingSupply }: { circulatingSupply: number | null }) {
   const [feeds, setFeeds] = useState<Partial<Record<ExchangeId, MarketFeed>>>({});
-  const [selected, setSelected] = useState<ExchangeId>('neoxex');
+  const [selected, setSelected] = useState<ExchangeId>('nonkyc');
   const [interval, setInterval] = useState<Interval>('15m');
   const [loading, setLoading] = useState(true);
   const [errors, setErrors] = useState<Partial<Record<ExchangeId, string>>>({});
-  const [otcFeed, setOtcFeed] = useState<OtcTradeFeed | null>(null);
-  const [otcKasUsd, setOtcKasUsd] = useState<number | null>(null);
+  const [kasUsd, setKasUsd] = useState<number | null>(null);
 
   useEffect(() => {
     let stopped = false;
@@ -218,124 +215,75 @@ export function ExchangesPage({ circulatingSupply }: { circulatingSupply: number
   useEffect(() => {
     let stopped = false;
     let controller: AbortController | null = null;
-    async function refreshOtc() {
+    async function refreshKas() {
       controller?.abort();
       controller = new AbortController();
-      const [tradesResult, kasResult] = await Promise.allSettled([
-        fetchSharedOtcTrades(controller.signal),
-        fetchKasUsd(controller.signal),
-      ]);
+      const [kasResult] = await Promise.allSettled([fetchKasUsd(controller.signal)]);
       if (stopped || controller.signal.aborted) return;
-      if (tradesResult.status === 'fulfilled') {
-        setOtcFeed(tradesResult.value);
-      }
-      if (kasResult.status === 'fulfilled') setOtcKasUsd(kasResult.value.priceUsd);
+      if (kasResult.status === 'fulfilled') setKasUsd(kasResult.value.priceUsd);
     }
-    void refreshOtc();
-    const timer = window.setInterval(refreshOtc, 30_000);
+    void refreshKas();
+    const timer = window.setInterval(refreshKas, 30_000);
     return () => { stopped = true; controller?.abort(); window.clearInterval(timer); };
   }, []);
 
-  const feed = feeds[selected] ?? null;
+  const feed = errors[selected] ? null : feeds[selected] ?? null;
   const ticker = feed?.ticker ?? null;
   const selectedMarketCap = impliedMarketCap(ticker?.lastPrice, circulatingSupply);
   const bidBelowAsk = ticker?.bestAsk && ticker.bestBid > 0
     ? ((ticker.bestAsk - ticker.bestBid) / ticker.bestAsk) * 100
     : null;
   const lowLiquidity = bidBelowAsk !== null && bidBelowAsk >= 10;
-  const liveCount = exchangeIds.filter((exchangeId) => feeds[exchangeId]).length;
+  const liveCount = exchangeIds.filter((exchangeId) => feeds[exchangeId]?.ticker && !errors[exchangeId]).length;
   const combinedMarket = useMemo(() => {
     const markets = combinedMarketExchangeIds.flatMap((exchangeId) => {
       const ticker = feeds[exchangeId]?.ticker;
-      if (!ticker || !Number.isFinite(ticker.lastPrice) || ticker.lastPrice <= 0 || !Number.isFinite(ticker.quoteVolume24h) || ticker.quoteVolume24h <= 0) return [];
-      return [{ price: ticker.lastPrice, quoteVolume: ticker.quoteVolume24h, zkasVolume: ticker.volume24h }];
+      if (errors[exchangeId] || !ticker || !Number.isFinite(ticker.volume24h) || ticker.volume24h <= 0 || !Number.isFinite(ticker.quoteVolume24h) || ticker.quoteVolume24h <= 0) return [];
+      return [{ quoteVolume: ticker.quoteVolume24h, zkasVolume: ticker.volume24h }];
     });
     const quoteVolume = markets.reduce((sum, market) => sum + market.quoteVolume, 0);
-    const weightedPrice = quoteVolume > 0
-      ? markets.reduce((sum, market) => sum + market.price * market.quoteVolume, 0) / quoteVolume
-      : null;
+    const baseVolume = markets.reduce((sum, market) => sum + market.zkasVolume, 0);
+    const weightedPrice = baseVolume > 0 ? quoteVolume / baseVolume : null;
     return {
       marketCap: impliedMarketCap(weightedPrice, circulatingSupply),
       quoteVolume,
       weightedPrice,
       zkasVolume: markets.reduce((sum, market) => sum + (Number.isFinite(market.zkasVolume) && market.zkasVolume > 0 ? market.zkasVolume : 0), 0),
     };
-  }, [circulatingSupply, feeds]);
-  const otcMarket = useMemo(() => {
-    const cutoff = Date.now() - 24 * 60 * 60 * 1000;
-    const trades = (otcFeed?.trades ?? []).filter((trade) => trade.timestamp !== null
-      && trade.timestamp >= cutoff
-      && trade.zkasAmount !== null
-      && Number.isFinite(trade.zkasAmount)
-      && trade.zkasAmount > 0
-      && trade.totalKas !== null
-      && Number.isFinite(trade.totalKas)
-      && trade.totalKas > 0);
-    const zkasVolume = trades.reduce((sum, trade) => sum + (trade.zkasAmount ?? 0), 0);
-    const kasVolume = trades.reduce((sum, trade) => sum + (trade.totalKas ?? 0), 0);
-    const averagePriceKas = zkasVolume > 0 ? kasVolume / zkasVolume : null;
-    const averagePriceUsd = averagePriceKas !== null && otcKasUsd !== null ? averagePriceKas * otcKasUsd : null;
-    return {
-      averagePriceKas,
-      averagePriceUsd,
-      kasVolume,
-      marketCap: impliedMarketCap(averagePriceUsd, circulatingSupply),
-      valueUsd: otcKasUsd !== null ? kasVolume * otcKasUsd : null,
-      zkasVolume,
-    };
-  }, [circulatingSupply, otcFeed, otcKasUsd]);
-  const allMarketsSummary = useMemo(() => {
-    const markets = [
-      ...(combinedMarket.weightedPrice !== null && combinedMarket.quoteVolume > 0
-        ? [{ price: combinedMarket.weightedPrice, quoteVolume: combinedMarket.quoteVolume }]
-        : []),
-      ...(otcMarket.averagePriceUsd !== null && otcMarket.valueUsd !== null && otcMarket.valueUsd > 0
-        ? [{ price: otcMarket.averagePriceUsd, quoteVolume: otcMarket.valueUsd }]
-        : []),
-    ];
-    const quoteVolume = markets.reduce((sum, market) => sum + market.quoteVolume, 0);
-    const weightedPrice = quoteVolume > 0
-      ? markets.reduce((sum, market) => sum + market.price * market.quoteVolume, 0) / quoteVolume
-      : null;
-    return {
-      marketCap: impliedMarketCap(weightedPrice, circulatingSupply),
-      quoteVolume,
-      weightedPrice,
-      zkasVolume: combinedMarket.zkasVolume + otcMarket.zkasVolume,
-    };
-  }, [circulatingSupply, combinedMarket, otcMarket]);
-  const averagePriceKas = allMarketsSummary.weightedPrice !== null && otcKasUsd !== null && otcKasUsd > 0
-    ? allMarketsSummary.weightedPrice / otcKasUsd
+  }, [circulatingSupply, feeds, errors]);
+  const allMarketsSummary = combinedMarket;
+  const averagePriceKas = allMarketsSummary.weightedPrice !== null && kasUsd !== null && kasUsd > 0
+    ? allMarketsSummary.weightedPrice / kasUsd
     : null;
   return (
     <div className="page-stack exchanges-page">
       <div className={`exchange-status ${liveCount === 0 ? 'error' : 'live'}`}>
         <span className="exchange-status-dot" />
-        <div><b>{liveCount ? `${liveCount} live exchange ${liveCount === 1 ? 'market' : 'markets'} connected` : 'Exchange feeds retrying'}</b><span>{liveCount ? 'NeoxEX and NonKYC public market data refresh every 10 seconds.' : Object.values(errors)[0] || 'Unable to load exchange data.'}</span></div>
+        <div><b>{liveCount ? `${liveCount} live exchange ${liveCount === 1 ? 'market' : 'markets'} connected` : 'Exchange feeds retrying'}</b><span>{liveCount ? 'NonKYC public market data refresh every 10 seconds.' : Object.values(errors)[0] || 'Unable to load exchange data.'}</span></div>
         <span className="exchange-refresh"><RefreshCw size={13} className={loading ? 'spinning' : ''} /> 10 sec refresh</span>
       </div>
 
       <section className="exchange-combined-summary" aria-live="polite">
         <div className="exchange-combined-copy">
-          <span>Average market cap (24h) <small>NeoxEX + NonKYC</small></span>
+          <span>Implied market cap (24h VWAP) <small>NonKYC · 24h VWAP</small></span>
           <strong>{usd(allMarketsSummary.marketCap, 0)}</strong>
           <em>{usd(allMarketsSummary.weightedPrice)} · {kas(averagePriceKas)} per ZKAS</em>
         </div>
         <div className="exchange-combined-stat">
           <span>Total 24h volume</span>
           <b>{allMarketsSummary.quoteVolume > 0 ? `${usd(allMarketsSummary.quoteVolume, 2)} USDT` : '—'}</b>
-          <small>NeoxEX, NonKYC and OTC combined</small>
+          <small>NonKYC only · OTC suspended</small>
         </div>
         <div className="exchange-combined-stat">
           <span>Total ZKAS traded (24h)</span>
           <b>{allMarketsSummary.zkasVolume > 0 ? `${amount(allMarketsSummary.zkasVolume)} ZKAS` : '—'}</b>
-          <small>NeoxEX, NonKYC and OTC combined</small>
+          <small>NonKYC only · OTC suspended</small>
         </div>
       </section>
 
       <div className="exchange-selector" aria-label="Select chart exchange">
         {exchangeIds.map((exchangeId) => {
-          const item = feeds[exchangeId];
+          const item = errors[exchangeId] ? undefined : feeds[exchangeId];
           const marketCap = impliedMarketCap(item?.ticker?.lastPrice, circulatingSupply);
           return <button key={exchangeId} className={selected === exchangeId ? 'active' : ''} onClick={() => setSelected(exchangeId)}><span>{exchangeNames[exchangeId]} <i className={item ? 'online' : ''} /></span><b>{usd(item?.ticker?.lastPrice)}</b><small>{errors[exchangeId] || `ZKAS / USDT · Implied MC ${usd(marketCap, 0)}`}</small></button>;
         })}
@@ -374,12 +322,12 @@ export function ExchangesPage({ circulatingSupply }: { circulatingSupply: number
       <section className="panel exchange-list-panel">
         <div className="panel-head"><div><span className="panel-icon"><Activity size={20} /></span><h2>ZKAS exchange markets</h2></div><span className="range-chip">{liveCount} LIVE</span></div>
         <div className="exchange-table-scroll"><table><thead><tr><th>Exchange</th><th>Pair</th><th>Last price</th><th>Implied market cap</th><th>Best bid</th><th>Best ask</th><th>24h USDT volume</th><th>Status</th><th /></tr></thead><tbody>{exchangeIds.map((exchangeId) => {
-          const item = feeds[exchangeId];
+          const item = errors[exchangeId] ? undefined : feeds[exchangeId];
           const marketCap = impliedMarketCap(item?.ticker?.lastPrice, circulatingSupply);
           const referralUrl = referralUrls[exchangeId];
           return <tr key={exchangeId}><td><b>{exchangeNames[exchangeId]}</b></td><td>ZKAS/USDT</td><td>{usd(item?.ticker?.lastPrice)}</td><td>{usd(marketCap, 0)}</td><td className="bid-text">{usd(item?.ticker?.bestBid)}</td><td className="ask-text">{usd(item?.ticker?.bestAsk)}</td><td>{item?.ticker ? usd(item.ticker.quoteVolume24h, 2) : '—'}</td><td>{item ? <span className="exchange-live-chip"><i /> Live</span> : <span className="exchange-retry-chip">Retrying</span>}</td><td><div className="exchange-actions"><a href={item?.exchange.tradeUrl || fallbackTradeUrls[exchangeId]} target="_blank" rel="noreferrer">Trade <ExternalLink size={13} /></a>{referralUrl && <a className="exchange-referral-link" href={referralUrl} target="_blank" rel="noreferrer sponsored">Sign up with referral <ExternalLink size={11} /></a>}</div></td></tr>;
         })}</tbody></table></div>
-        <p className="source-note"><TriangleAlert size={15} /> Implied market cap uses each exchange's last trade price × the same live circulating ZKAS supply. Low-liquidity trades can move the estimate substantially. Exchange data remains separate from completed OTC trades.</p>
+        <p className="source-note"><TriangleAlert size={15} /> Implied market cap uses each exchange's last trade price × the same live circulating ZKAS supply. Low-liquidity trades can move the estimate substantially. The 24h summary uses reported USDT turnover divided by ZKAS volume; suspended OTC trades are excluded. USDT is used as a USD proxy.</p>
         <p className="source-note exchange-referral-disclosure"><ExternalLink size={15} /> Referral disclosure: ZKAS.stream may earn a portion of trading fees when new users register through eligible referral links, at no extra cost to the user.</p>
       </section>
 
