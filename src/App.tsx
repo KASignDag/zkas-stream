@@ -61,9 +61,10 @@ import { NetworkMap } from './components/NetworkMap';
 import { ShareZkasUpdate } from './components/ShareZkasUpdate';
 import { useGenesisArchive } from './genesisHistory';
 
-type Tab = 'intelligence' | 'merged' | 'health' | 'nodes' | 'events' | 'explorer' | 'otc' | 'otcPreview' | 'exchanges' | 'importer' | 'history' | 'supply' | 'reference' | 'supporters';
+type Tab = 'live' | 'intelligence' | 'merged' | 'health' | 'nodes' | 'events' | 'explorer' | 'otc' | 'otcPreview' | 'exchanges' | 'importer' | 'history' | 'supply' | 'reference' | 'supporters';
 
 const tabHashes: Record<Tab, string> = {
+  live: 'live',
   intelligence: '',
   merged: 'merged-mining',
   health: 'network-health',
@@ -590,6 +591,7 @@ function stabilizeLiveSnapshot(previous: DashboardData, incoming: DashboardData)
 }
 
 const heroTitles: Record<Tab, string> = {
+  live: 'Explore the live ZKAS BlockDAG',
   intelligence: 'Merged-mining & network intelligence',
   merged: 'Mining & merged-mining intelligence',
   health: 'Network health signals',
@@ -607,6 +609,7 @@ const heroTitles: Record<Tab, string> = {
 };
 
 const heroDescriptions: Record<Tab, string> = {
+  live: 'Watch public mainnet blocks, verified parent connections and observed network activity.',
   intelligence: 'Public ZKas intelligence with a focus on Kaspa ↔ ZKas merged mining, network work, peer signals and security context.',
   merged: 'Public mining signals, producer distribution and practical solo merged-mining estimates for the ZKas network.',
   health: 'Current public network capacity, consensus activity, peer reachability and relay health in one view.',
@@ -766,6 +769,7 @@ function App() {
 
   const nav: Array<[Tab, string]> = [
     ['intelligence', 'Intelligence'],
+    ['live', 'Live'],
     ['merged', 'Merged Mining'],
     ['health', 'Network Health'],
     ['events', 'Events'],
@@ -873,6 +877,7 @@ function App() {
           <IntelligenceHome data={data} txValues={txValues} pulseTimes={pulseTimes} onReference={() => navigateToTab('reference')} />
         )}
 
+        {tab === 'live' && <LiveNetworkPage data={data} onSelect={(value) => void doSearch(value)} />}
         {tab === 'merged' && <MergedIntelligencePage data={data} />}
         {tab === 'health' && <NetworkHealthPage data={data} diffValues={diffValues} txValues={txValues} pulseTimes={pulseTimes} onOpenNodes={() => navigateToTab('nodes')} />}
         {tab === 'nodes' && <NodesPage data={data} />}
@@ -2348,6 +2353,28 @@ function compactTerahash(value: number) {
 }
 
 const dagRelationshipCache = new Map<string, BlockRelationships>();
+
+function LiveNetworkPage({ data, onSelect }: { data: DashboardData; onSelect: (hash: string) => void }) {
+  const [frozen, setFrozen] = useState<DashboardData | null>(null);
+  const snapshot = frozen ?? data;
+  const blocks = snapshot.blocks.slice(0, 48);
+  const transactions = blocks.reduce((sum, block) => sum + block.txCount, 0);
+  return (
+    <section className="page-stack explorer-page">
+      <div className="privacy-callout"><LockKeyhole size={21} /><div><b>Public network activity, private payments</b><span>Explore public block records and parent links without revealing shielded payment amounts or identities.</span></div></div>
+      <div className="page-tools"><div><b>{frozen ? 'Paused snapshot' : 'Auto-refreshing snapshot'}</b><span> · {snapshot.updatedAt > 0 ? new Date(snapshot.updatedAt).toLocaleTimeString() : 'Waiting for data'}</span></div><div className="segmented"><button onClick={() => setFrozen(frozen ? null : data)}>{frozen ? 'Resume' : 'Pause'}</button></div></div>
+      <div className="metric-grid explorer-metrics">
+        <MetricCard icon={<Activity size={19} />} label="Observed block rate" value={snapshot.bps === null ? '—' : `${fmt.format(snapshot.bps)} BPS`} sub="15m observed" accent />
+        <MetricCard icon={<Boxes size={19} />} label="Recent blocks" value={displayNumber(blocks.length || null)} sub="Public explorer sample" />
+        <MetricCard icon={<LockKeyhole size={19} />} label="Sample transactions" value={displayNumber(blocks.length ? transactions : null)} sub="Includes reward transactions" />
+        <MetricCard icon={<Gauge size={19} />} label="DAA tip" value={displayNumber(snapshot.daaScore, true)} sub="Consensus score" />
+      </div>
+      <DagSnapshot blocks={blocks} onSelect={onSelect} />
+      <BlocksPage blocks={blocks} onSelect={onSelect} />
+      <p className="table-footnote">Source: ZKAS public explorer. This is a periodically refreshed sample, not a complete block stream. Select a block to inspect its public record.</p>
+    </section>
+  );
+}
 
 function ExplorerPage({ data, txs, onSelect }: {
   data: DashboardData;
