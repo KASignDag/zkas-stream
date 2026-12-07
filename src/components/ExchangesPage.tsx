@@ -29,8 +29,9 @@ type MarketFeed = {
   updatedAt: number;
 };
 
-const exchangeIds: ExchangeId[] = ['nonkyc', 'xt'];
-const combinedMarketExchangeIds: ExchangeId[] = ['nonkyc', 'xt'];
+// Enable additional markets only after independent confirmation of active trading.
+const exchangeIds: ExchangeId[] = ['nonkyc'];
+const combinedMarketExchangeIds = exchangeIds;
 const exchangeNames: Record<ExchangeId, string> = { nonkyc: 'NonKYC', xt: 'XT.COM' };
 const fallbackTradeUrls: Record<ExchangeId, string> = {
   xt: 'https://www.xt.com/en/trade/zkas_usdt',
