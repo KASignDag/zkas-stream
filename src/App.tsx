@@ -1,3 +1,4 @@
+import './facelift.css';
 import { LanguagePicker, TranslationNote } from './i18n/LanguagePicker';
 import { FormEvent, type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -778,7 +779,7 @@ function App() {
   ];
 
   return (
-    <div className="app-shell">
+    <div className={`app-shell ${tab === 'intelligence' ? 'stream-home' : ''}`}>
       <header className="topbar">
         <button className="brand" onClick={() => navigateToTab('intelligence')} aria-label="ZKAS Stream home">
           <span className="brand-mark"><ShieldCheck size={22} /></span>
@@ -803,17 +804,23 @@ function App() {
           <a className="icon-btn header-telegram" href="https://t.me/zkasofficial" target="_blank" rel="noreferrer" aria-label="Join ZKAS Telegram" title="Join ZKAS Telegram"><Send size={18} /></a>
           <a className="icon-btn header-x" href="https://x.com/zkas_x" target="_blank" rel="noreferrer" aria-label="Follow ZKAS on X" title="Follow @zkas_x on X"><span className="x-mark" aria-hidden="true">X</span></a>
           <button className="icon-btn" onClick={() => setDark((v) => !v)} aria-label="Toggle theme">{dark ? <Sun size={18} /> : <Moon size={18} />}</button>
-          <button className="icon-btn mobile-menu" onClick={() => setMenuOpen((v) => !v)} aria-label="Open navigation">{menuOpen ? <X size={20} /> : <Menu size={20} />}</button>
+          <button className="icon-btn mobile-menu" onClick={() => setMenuOpen((v) => !v)} aria-label={menuOpen ? 'Close navigation' : 'Open navigation'} aria-expanded={menuOpen}>{menuOpen ? <X size={20} /> : <Menu size={20} />}</button>
         </div>
       </header>
       <TranslationNote />
 
       <main>
-        <section className="hero-strip">
-          <div>
+        <section className={tab === 'intelligence' ? 'hero-strip stream-hero' : 'hero-strip'}>
+          <div className="stream-hero-copy">
             <div className="eyebrow"><span className="pulse-dot" /> ZKas public network intelligence</div>
             <h1>{heroTitles[tab]}</h1>
             <p>{heroDescriptions[tab]}</p>
+            {tab === 'intelligence' && (
+              <div className="stream-hero-actions">
+                <button className="stream-action-primary" onClick={() => navigateToTab('explorer')}>Open explorer <Search size={17} /></button>
+                <button onClick={() => navigateToTab('merged')}>Merged mining <GitMerge size={17} /></button>
+              </div>
+            )}
           </div>
           <div className="hero-tools">
             <div className="desktop-social-links" aria-label="ZKAS social media links">
@@ -840,7 +847,26 @@ function App() {
               <span>Updated</span><b>{new Date(data.updatedAt).toLocaleTimeString()}</b>
             </div>}
           </div>
+          {tab === 'intelligence' && (
+            <section className="stream-pulse" aria-label="Mainnet transaction activity">
+              <div className="stream-pulse-top">
+                <span><Activity size={17} /> ZKAS MAINNET</span>
+                <span className={`stream-pulse-status ${status}`}><i />{status === 'live' ? 'LIVE' : status === 'stale' ? 'LAST SNAPSHOT' : 'CONNECTING'}</span>
+              </div>
+              <h2>Transaction activity</h2>
+              <span className="stream-pulse-range">15-minute window</span>
+              <div className="stream-pulse-plot"><SparkChart values={txValues} labels={pulseTimes} height={165} /></div>
+            </section>
+          )}
         </section>
+        {tab === 'intelligence' && (
+          <section className="stream-stat-strip" aria-label="Network overview">
+            <div><span>Block flow</span><b>{data.bps === null ? '—' : `${fmt.format(data.bps)} BPS`}</b></div>
+            <div><span>Network work</span><b>{displayHashrate(data.hashrate)}</b></div>
+            <div><span>Visible peers</span><b>{displayNumber(data.relay.activePeers ?? data.nodes)}</b></div>
+            <div><span>Mainnet difficulty</span><b>{displayNumber(data.difficulty, true)}</b></div>
+          </section>
+        )}
 
         {tab !== 'otc' && tab !== 'otcPreview' && tab !== 'exchanges' && tab !== 'importer' && tab !== 'supporters' && <>
           <form className="searchbar" onSubmit={onSearch}>
@@ -870,7 +896,7 @@ function App() {
         )}
 
         {tab === 'intelligence' && (
-          <IntelligenceHome data={data} txValues={txValues} pulseTimes={pulseTimes} onReference={() => navigateToTab('reference')} />
+          <IntelligenceHome data={data} onReference={() => navigateToTab('reference')} />
         )}
 
         {tab === 'merged' && <MergedIntelligencePage data={data} />}
@@ -1010,7 +1036,7 @@ function attributionLabel(group: AttributionGroup, index: number) {
   return `${country} · Source ${index + 1}`;
 }
 
-function IntelligenceHome({ data, txValues, pulseTimes, onReference }: { data: DashboardData; txValues: Array<number | null>; pulseTimes: number[]; onReference: () => void }) {
+function IntelligenceHome({ data, onReference }: { data: DashboardData; onReference: () => void }) {
   const groups = attributionGroups(data);
   const attributedBlocks = data.merged.attributionMatched ?? (groups.reduce((sum, g) => sum + g.blocks, 0) || null);
   const weightedConfidence = weightedAttributionConfidence(groups);
@@ -1088,8 +1114,7 @@ function IntelligenceHome({ data, txValues, pulseTimes, onReference }: { data: D
 
       <AttributionBreakdown data={data} limit={8} />
 
-      <section className="two-col intel-charts">
-        <div className="panel"><div className="panel-head"><div><span className="panel-icon"><Waves size={20} /></span><h2>Transaction activity</h2></div><span className="range-chip">15M</span></div><SparkChart values={txValues} labels={pulseTimes} /></div>
+      <section className="intel-charts">
         <MergedCountryBreakdown data={data} />
       </section>
 
