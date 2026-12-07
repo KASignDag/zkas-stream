@@ -826,7 +826,7 @@ function App() {
                   <a href="https://zkas.info" target="_blank" rel="noreferrer"><span>ZKAS website</span><small>zkas.info</small></a>
                   <a href="https://services.zkas.info" target="_blank" rel="noreferrer"><span>Services index</span><small>services.zkas.info</small></a>
                   <a href="https://zkas.io" target="_blank" rel="noreferrer"><span>ZKAS.io</span><small>Community education website</small></a>
-                  <a href="https://zkas.info/code" target="_blank" rel="noreferrer"><span>BTCPay Plugin</span><small>Merchant payment integration</small></a>
+                  <a href="https://zkas.info/code/btcpay" target="_blank" rel="noreferrer"><span>BTCPay Plugin</span><small>Merchant payment integration</small></a>
                   <a href="https://docs.zkas.info" target="_blank" rel="noreferrer"><span>Developer Documentation</span><small>Official technical guides</small></a>
                   <a href="https://services.zkas.info/?filter=store" target="_blank" rel="noreferrer"><span>Wallets</span><small>Available wallets</small></a>
                   <a href="https://explorer.zkas.info" target="_blank" rel="noreferrer"><span>Block explorer</span><small>explorer.zkas.info</small></a>
@@ -860,7 +860,7 @@ function App() {
               <a className="secondary-link" href="https://docs.zkas.info/integrate/#btcpay-server-plugin" target="_blank" rel="noreferrer">Official integration guide ↗</a>
             </div>
             <p className="feature-intro">Merchants can accept ZKAS through the payment gateway, WooCommerce or BTCPay Server. The gateway tracks invoices and sends payment notifications; BTCPay does not hold spending keys.</p>
-            <p><a href="https://zkas.info/code" target="_blank" rel="noreferrer">BTCPay plugin source directory ↗</a></p>
+            <p><a href="https://zkas.info/code/btcpay" target="_blank" rel="noreferrer">BTCPay plugin source directory ↗</a></p>
             <details>
               <summary>Network upgrade history</summary>
               <p>At mainnet DAA 6,983,500, ZKrise ended the 5% development share. Miners now receive the entire block subsidy. The issuance schedule was unchanged.</p>
@@ -892,7 +892,7 @@ function App() {
 
       <footer>
         <div className="footer-brand"><ShieldCheck size={17} /> ZKAS Stream <span>v0.8.0</span></div>
-        <div>Merged-mining, network & OTC intelligence • Public display • Private API credentials remain server-side</div>
+        <div>Merged-mining, network & exchange intelligence • Public display • Private API credentials remain server-side</div>
         <VisitorCounter />
         <div className="footer-socials" aria-label="Official ZKAS contacts">
           <a className="footer-social" href="https://zkas.info" target="_blank" rel="noreferrer"><Globe2 size={15} /> Official site</a>
