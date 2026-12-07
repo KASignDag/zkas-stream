@@ -3,7 +3,7 @@ import { Activity, BarChart3, BookOpen, ExternalLink, RefreshCw, TriangleAlert }
 import { fetchKasUsd } from '../otc';
 
 type Interval = '5m' | '15m' | '1h' | '4h' | '1d';
-type ExchangeId = 'nonkyc' | 'xt';
+type ExchangeId = 'nonkyc';
 type Candle = { time: number; open: number; high: number; low: number; close: number; volume: number };
 type Level = { price: number; quantity: number; orders: number };
 type Trade = { trade_id: string; side: 'buy' | 'sell'; quantity: number; price: number; total: number; executed_at: string };
@@ -18,9 +18,9 @@ type MarketFeed = {
     low24h: number;
     volume24h: number;
     quoteVolume24h: number;
-    trades24h: number | null;
-    bestBid: number | null;
-    bestAsk: number | null;
+    trades24h: number;
+    bestBid: number;
+    bestAsk: number;
   } | null;
   orderbook: { bids: Level[]; asks: Level[] };
   candles: Candle[];
@@ -29,11 +29,10 @@ type MarketFeed = {
   updatedAt: number;
 };
 
-const exchangeIds: ExchangeId[] = ['nonkyc', 'xt'];
-const combinedMarketExchangeIds: ExchangeId[] = ['nonkyc', 'xt'];
-const exchangeNames: Record<ExchangeId, string> = { nonkyc: 'NonKYC', xt: 'XT.COM' };
+const exchangeIds: ExchangeId[] = ['nonkyc'];
+const combinedMarketExchangeIds: ExchangeId[] = ['nonkyc'];
+const exchangeNames: Record<ExchangeId, string> = { nonkyc: 'NonKYC' };
 const fallbackTradeUrls: Record<ExchangeId, string> = {
-  xt: 'https://www.xt.com/en/trade/zkas_usdt',
   nonkyc: 'https://nonkyc.io/market/ZKAS_USDT',
 };
 const referralUrls: Partial<Record<ExchangeId, string>> = {
@@ -228,14 +227,11 @@ export function ExchangesPage({ circulatingSupply }: { circulatingSupply: number
     return () => { stopped = true; controller?.abort(); window.clearInterval(timer); };
   }, []);
 
-  const xtActive = Boolean(feeds.xt?.ticker && !errors.xt);
-  const visibleExchangeIds = exchangeIds.filter(id => id !== 'xt' || xtActive);
-  const activeSelected = selected === 'xt' && !xtActive ? 'nonkyc' : selected;
-  const feed = errors[activeSelected] ? null : feeds[activeSelected] ?? null;
+  const feed = errors[selected] ? null : feeds[selected] ?? null;
   const ticker = feed?.ticker ?? null;
   const selectedMarketCap = impliedMarketCap(ticker?.lastPrice, circulatingSupply);
-  const bidBelowAsk = ticker?.bestAsk && (ticker.bestBid ?? 0) > 0
-    ? ((ticker.bestAsk - (ticker.bestBid ?? 0)) / ticker.bestAsk) * 100
+  const bidBelowAsk = ticker?.bestAsk && ticker.bestBid > 0
+    ? ((ticker.bestAsk - ticker.bestBid) / ticker.bestAsk) * 100
     : null;
   const lowLiquidity = bidBelowAsk !== null && bidBelowAsk >= 10;
   const liveCount = exchangeIds.filter((exchangeId) => feeds[exchangeId]?.ticker && !errors[exchangeId]).length;
@@ -263,40 +259,40 @@ export function ExchangesPage({ circulatingSupply }: { circulatingSupply: number
     <div className="page-stack exchanges-page">
       <div className={`exchange-status ${liveCount === 0 ? 'error' : 'live'}`}>
         <span className="exchange-status-dot" />
-        <div><b>{liveCount ? `${liveCount} live exchange ${liveCount === 1 ? 'market' : 'markets'} connected` : 'Exchange feeds retrying'}</b><span>{liveCount ? (xtActive ? 'NonKYC and XT.COM public market data refresh every 10 seconds.' : 'NonKYC public market data refresh every 10 seconds.') : Object.values(errors)[0] || 'Unable to load exchange data.'}</span></div>
+        <div><b>{liveCount ? `${liveCount} live exchange ${liveCount === 1 ? 'market' : 'markets'} connected` : 'Exchange feeds retrying'}</b><span>{liveCount ? 'NonKYC public market data refresh every 10 seconds.' : Object.values(errors)[0] || 'Unable to load exchange data.'}</span></div>
         <span className="exchange-refresh"><RefreshCw size={13} className={loading ? 'spinning' : ''} /> 10 sec refresh</span>
       </div>
 
       <section className="exchange-combined-summary" aria-live="polite">
         <div className="exchange-combined-copy">
-          <span>Implied market cap (24h VWAP) <small>{xtActive ? 'NonKYC + XT.COM' : 'NonKYC'} · 24h VWAP</small></span>
+          <span>Implied market cap (24h VWAP) <small>NonKYC · 24h VWAP</small></span>
           <strong>{usd(allMarketsSummary.marketCap, 0)}</strong>
           <em>{usd(allMarketsSummary.weightedPrice)} · {kas(averagePriceKas)} per ZKAS</em>
         </div>
         <div className="exchange-combined-stat">
           <span>Total 24h volume</span>
           <b>{allMarketsSummary.quoteVolume > 0 ? `${usd(allMarketsSummary.quoteVolume, 2)} USDT` : '—'}</b>
-          <small>{xtActive ? 'NonKYC + XT.COM' : 'NonKYC only'} · OTC suspended</small>
+          <small>NonKYC only · OTC suspended</small>
         </div>
         <div className="exchange-combined-stat">
           <span>Total ZKAS traded (24h)</span>
           <b>{allMarketsSummary.zkasVolume > 0 ? `${amount(allMarketsSummary.zkasVolume)} ZKAS` : '—'}</b>
-          <small>{xtActive ? 'NonKYC + XT.COM' : 'NonKYC only'} · OTC suspended</small>
+          <small>NonKYC only · OTC suspended</small>
         </div>
       </section>
 
       <div className="exchange-selector" aria-label="Select chart exchange">
-        {visibleExchangeIds.map((exchangeId) => {
+        {exchangeIds.map((exchangeId) => {
           const item = errors[exchangeId] ? undefined : feeds[exchangeId];
           const marketCap = impliedMarketCap(item?.ticker?.lastPrice, circulatingSupply);
-          return <button key={exchangeId} className={activeSelected === exchangeId ? 'active' : ''} onClick={() => setSelected(exchangeId)}><span>{exchangeNames[exchangeId]} <i className={item ? 'online' : ''} /></span><b>{usd(item?.ticker?.lastPrice)}</b><small>{errors[exchangeId] || `ZKAS / USDT · Implied MC ${usd(marketCap, 0)}`}</small></button>;
+          return <button key={exchangeId} className={selected === exchangeId ? 'active' : ''} onClick={() => setSelected(exchangeId)}><span>{exchangeNames[exchangeId]} <i className={item ? 'online' : ''} /></span><b>{usd(item?.ticker?.lastPrice)}</b><small>{errors[exchangeId] || `ZKAS / USDT · Implied MC ${usd(marketCap, 0)}`}</small></button>;
         })}
       </div>
 
       {lowLiquidity && <div className="exchange-warning"><TriangleAlert size={19} /><div><b>Low-liquidity market</b><span>The last trade can differ substantially from the price available to buyers or sellers. Check the live bid and ask before using the last price as a market value.</span></div></div>}
 
       <section className="exchange-price-dock" aria-live="polite">
-        <div><span>{feed?.exchange.name || exchangeNames[activeSelected]} · ZKAS / USDT</span><small>Live exchange market</small></div>
+        <div><span>{feed?.exchange.name || exchangeNames[selected]} · ZKAS / USDT</span><small>Live exchange market</small></div>
         <div><small>LAST TRADE</small><strong>{usd(ticker?.lastPrice)}</strong><em className={(ticker?.changePercent ?? 0) >= 0 ? 'positive' : 'negative'}>{ticker ? `${ticker.changePercent >= 0 ? '+' : ''}${ticker.changePercent.toFixed(2)}% 24h` : '—'}</em></div>
       </section>
 
@@ -325,7 +321,7 @@ export function ExchangesPage({ circulatingSupply }: { circulatingSupply: number
 
       <section className="panel exchange-list-panel">
         <div className="panel-head"><div><span className="panel-icon"><Activity size={20} /></span><h2>ZKAS exchange markets</h2></div><span className="range-chip">{liveCount} LIVE</span></div>
-        <div className="exchange-table-scroll"><table><thead><tr><th>Exchange</th><th>Pair</th><th>Last price</th><th>Implied market cap</th><th>Best bid</th><th>Best ask</th><th>24h USDT volume</th><th>Status</th><th /></tr></thead><tbody>{visibleExchangeIds.map((exchangeId) => {
+        <div className="exchange-table-scroll"><table><thead><tr><th>Exchange</th><th>Pair</th><th>Last price</th><th>Implied market cap</th><th>Best bid</th><th>Best ask</th><th>24h USDT volume</th><th>Status</th><th /></tr></thead><tbody>{exchangeIds.map((exchangeId) => {
           const item = errors[exchangeId] ? undefined : feeds[exchangeId];
           const marketCap = impliedMarketCap(item?.ticker?.lastPrice, circulatingSupply);
           const referralUrl = referralUrls[exchangeId];
