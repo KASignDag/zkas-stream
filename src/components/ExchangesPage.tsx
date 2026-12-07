@@ -229,7 +229,7 @@ export function ExchangesPage({ circulatingSupply }: { circulatingSupply: number
   }, []);
 
   const xtActive = Boolean(feeds.xt?.ticker && !errors.xt);
-  const visibleExchangeIds = exchangeIds.filter(id => id !== 'xt' || xtActive);
+  const visibleExchangeIds = exchangeIds;
   const activeSelected = selected === 'xt' && !xtActive ? 'nonkyc' : selected;
   const feed = errors[activeSelected] ? null : feeds[activeSelected] ?? null;
   const ticker = feed?.ticker ?? null;
@@ -287,9 +287,10 @@ export function ExchangesPage({ circulatingSupply }: { circulatingSupply: number
 
       <div className="exchange-selector" aria-label="Select chart exchange">
         {visibleExchangeIds.map((exchangeId) => {
-          const item = errors[exchangeId] ? undefined : feeds[exchangeId];
+          const pending = exchangeId === 'xt' && !xtActive;
+          const item = pending || errors[exchangeId] ? undefined : feeds[exchangeId];
           const marketCap = impliedMarketCap(item?.ticker?.lastPrice, circulatingSupply);
-          return <button key={exchangeId} className={activeSelected === exchangeId ? 'active' : ''} onClick={() => setSelected(exchangeId)}><span>{exchangeNames[exchangeId]} <i className={item ? 'online' : ''} /></span><b>{usd(item?.ticker?.lastPrice)}</b><small>{errors[exchangeId] || `ZKAS / USDT · Implied MC ${usd(marketCap, 0)}`}</small></button>;
+          return <button key={exchangeId} className={activeSelected === exchangeId ? 'active' : ''} disabled={pending} onClick={() => setSelected(exchangeId)}><span>{exchangeNames[exchangeId]} <i className={item ? 'online' : ''} /></span><b>{usd(item?.ticker?.lastPrice)}</b><small>{pending ? 'ZKAS / USDT · Awaiting live trading' : errors[exchangeId] || `ZKAS / USDT · Implied MC ${usd(marketCap, 0)}`}</small></button>;
         })}
       </div>
 
@@ -326,10 +327,11 @@ export function ExchangesPage({ circulatingSupply }: { circulatingSupply: number
       <section className="panel exchange-list-panel">
         <div className="panel-head"><div><span className="panel-icon"><Activity size={20} /></span><h2>ZKAS exchange markets</h2></div><span className="range-chip">{liveCount} LIVE</span></div>
         <div className="exchange-table-scroll"><table><thead><tr><th>Exchange</th><th>Pair</th><th>Last price</th><th>Implied market cap</th><th>Best bid</th><th>Best ask</th><th>24h USDT volume</th><th>Status</th><th /></tr></thead><tbody>{visibleExchangeIds.map((exchangeId) => {
-          const item = errors[exchangeId] ? undefined : feeds[exchangeId];
+          const pending = exchangeId === 'xt' && !xtActive;
+          const item = pending || errors[exchangeId] ? undefined : feeds[exchangeId];
           const marketCap = impliedMarketCap(item?.ticker?.lastPrice, circulatingSupply);
           const referralUrl = referralUrls[exchangeId];
-          return <tr key={exchangeId}><td><b>{exchangeNames[exchangeId]}</b></td><td>ZKAS/USDT</td><td>{usd(item?.ticker?.lastPrice)}</td><td>{usd(marketCap, 0)}</td><td className="bid-text">{usd(item?.ticker?.bestBid)}</td><td className="ask-text">{usd(item?.ticker?.bestAsk)}</td><td>{item?.ticker ? usd(item.ticker.quoteVolume24h, 2) : '—'}</td><td>{item ? <span className="exchange-live-chip"><i /> Live</span> : <span className="exchange-retry-chip">Retrying</span>}</td><td><div className="exchange-actions"><a href={item?.exchange.tradeUrl || fallbackTradeUrls[exchangeId]} target="_blank" rel="noreferrer">Trade <ExternalLink size={13} /></a>{referralUrl && <a className="exchange-referral-link" href={referralUrl} target="_blank" rel="noreferrer sponsored">Sign up with referral <ExternalLink size={11} /></a>}</div></td></tr>;
+          return <tr key={exchangeId}><td><b>{exchangeNames[exchangeId]}</b></td><td>ZKAS/USDT</td><td>{usd(item?.ticker?.lastPrice)}</td><td>{usd(marketCap, 0)}</td><td className="bid-text">{usd(item?.ticker?.bestBid)}</td><td className="ask-text">{usd(item?.ticker?.bestAsk)}</td><td>{item?.ticker ? usd(item.ticker.quoteVolume24h, 2) : '—'}</td><td>{pending ? <span className="exchange-retry-chip">Awaiting live trading</span> : item ? <span className="exchange-live-chip"><i /> Live</span> : <span className="exchange-retry-chip">Retrying</span>}</td><td><div className="exchange-actions"><a href={pending ? 'https://www.xt.com' : item?.exchange.tradeUrl || fallbackTradeUrls[exchangeId]} target="_blank" rel="noreferrer">{pending ? 'Visit XT.COM' : 'Trade'} <ExternalLink size={13} /></a>{referralUrl && <a className="exchange-referral-link" href={referralUrl} target="_blank" rel="noreferrer sponsored">Sign up with referral <ExternalLink size={11} /></a>}</div></td></tr>;
         })}</tbody></table></div>
         <p className="source-note"><TriangleAlert size={15} /> Implied market cap uses each exchange's last trade price × the same live circulating ZKAS supply. Low-liquidity trades can move the estimate substantially. The 24h summary uses reported USDT turnover divided by ZKAS volume; suspended OTC trades are excluded. USDT is used as a USD proxy.</p>
         <p className="source-note exchange-referral-disclosure"><ExternalLink size={15} /> Referral disclosure: ZKAS.stream may earn a portion of trading fees when new users register through eligible referral links, at no extra cost to the user.</p>
