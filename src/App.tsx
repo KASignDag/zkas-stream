@@ -826,11 +826,11 @@ function App() {
                   <a href="https://zkas.info" target="_blank" rel="noreferrer"><span>ZKAS website</span><small>zkas.info</small></a>
                   <a href="https://services.zkas.info" target="_blank" rel="noreferrer"><span>Services index</span><small>services.zkas.info</small></a>
                   <a href="https://zkas.io" target="_blank" rel="noreferrer"><span>ZKAS.io</span><small>Community education website</small></a>
-                  <a href="https://zkas.info/code#btcpay-plugin" target="_blank" rel="noreferrer"><span>BTCPay Plugin</span><small>Merchant payment integration</small></a>
+                  <a href="https://zkas.info/code" target="_blank" rel="noreferrer"><span>BTCPay Plugin</span><small>Merchant payment integration</small></a>
                   <a href="https://docs.zkas.info" target="_blank" rel="noreferrer"><span>Developer Documentation</span><small>Official technical guides</small></a>
                   <a href="https://services.zkas.info/?filter=store" target="_blank" rel="noreferrer"><span>Wallets</span><small>Available wallets</small></a>
                   <a href="https://explorer.zkas.info" target="_blank" rel="noreferrer"><span>Block explorer</span><small>explorer.zkas.info</small></a>
-                  <a href="https://zkas.info/code" target="_blank" rel="noreferrer"><span>Core source</span><small>Official Radicle repositories</small></a>
+                  <a href="https://zkas.info/code" target="_blank" rel="noreferrer"><span>Source code</span><small>Official Radicle repositories</small></a>
                   <a href="https://zkas.info/whitepaper.html" target="_blank" rel="noreferrer"><span>Whitepaper</span><small>Project documentation</small></a>
                 </div>
               </details>
@@ -860,7 +860,7 @@ function App() {
               <a className="secondary-link" href="https://docs.zkas.info/integrate/#btcpay-server-plugin" target="_blank" rel="noreferrer">Official integration guide ↗</a>
             </div>
             <p className="feature-intro">Merchants can accept ZKAS through the payment gateway, WooCommerce or BTCPay Server. The gateway tracks invoices and sends payment notifications; BTCPay does not hold spending keys.</p>
-            <p><a href="https://zkas.info/code#btcpay-plugin" target="_blank" rel="noreferrer">BTCPay plugin source and setup ↗</a></p>
+            <p><a href="https://zkas.info/code" target="_blank" rel="noreferrer">BTCPay plugin source directory ↗</a></p>
             <details>
               <summary>Network upgrade history</summary>
               <p>At mainnet DAA 6,983,500, ZKrise ended the 5% development share. Miners now receive the entire block subsidy. The issuance schedule was unchanged.</p>
@@ -2133,7 +2133,7 @@ function ReferencePage({ data, txs, onSelect }: { data: DashboardData; txs: Arra
           <a className="secondary-link" href="https://services.zkas.info" target="_blank" rel="noreferrer">All official services ↗</a>
         </div>
         <div className="get-started-grid">
-          <a href="https://zkas.info/downloads" target="_blank" rel="noreferrer"><span className="status-badge live">OFFICIAL DOWNLOAD</span><b>ZKAS Wallet</b><small>Download the current self-custody wallet release from the official repository.</small></a>
+          <a href="https://zkas.info/downloads/" target="_blank" rel="noreferrer"><span className="status-badge live">OFFICIAL DOWNLOAD</span><b>ZKAS Wallet</b><small>Download the current self-custody wallet from the official downloads page.</small></a>
           <a href="https://zkas.info/paper-wallet.html" target="_blank" rel="noreferrer"><span className="status-badge live">OFFLINE OPTION</span><b>Paper Wallet</b><small>Generate a shielded address and seed locally for offline storage.</small></a>
           <a href="https://services.zkas.info" target="_blank" rel="noreferrer"><span className="status-badge live">LIVE OPTIONS</span><b>Mining Pools</b><small>Compare the official directory of ZKAS-compatible pools and payout options.</small></a>
           <a href="https://docs.zkas.info" target="_blank" rel="noreferrer"><span className="status-badge live">SELF-HOSTED</span><b>Node & Solo Mining</b><small>Use the official node, wallet-daemon and solo-mining instructions.</small></a>
