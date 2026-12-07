@@ -877,7 +877,7 @@ function App() {
           <IntelligenceHome data={data} txValues={txValues} pulseTimes={pulseTimes} onReference={() => navigateToTab('reference')} />
         )}
 
-        {tab === 'live' && <LiveNetworkPage data={data} onSelect={(value) => void doSearch(value)} />}
+        {tab === 'live' && <LiveNetworkPage data={data} />}
         {tab === 'merged' && <MergedIntelligencePage data={data} />}
         {tab === 'health' && <NetworkHealthPage data={data} diffValues={diffValues} txValues={txValues} pulseTimes={pulseTimes} onOpenNodes={() => navigateToTab('nodes')} />}
         {tab === 'nodes' && <NodesPage data={data} />}
@@ -2354,24 +2354,37 @@ function compactTerahash(value: number) {
 
 const dagRelationshipCache = new Map<string, BlockRelationships>();
 
-function LiveNetworkPage({ data, onSelect }: { data: DashboardData; onSelect: (hash: string) => void }) {
+function LiveNetworkPage({ data }: { data: DashboardData }) {
   const [frozen, setFrozen] = useState<DashboardData | null>(null);
+  const [elapsed, setElapsed] = useState(0);
+  const [speed, setSpeed] = useState(1);
   const snapshot = frozen ?? data;
-  const blocks = snapshot.blocks.slice(0, 48);
-  const transactions = blocks.reduce((sum, block) => sum + block.txCount, 0);
+  useEffect(() => {
+    if (frozen) return;
+    const timer = window.setInterval(() => setElapsed(t => t + 0.1 * speed), 100);
+    return () => window.clearInterval(timer);
+  }, [frozen, speed]);
+  const networks = [
+    { name: 'ZKAS', seconds: 1, color: '#20bda5' },
+    { name: 'Kaspa', seconds: 0.1, color: '#70c7ed' },
+    { name: 'Ethereum', seconds: 12, color: '#9d91e8' },
+    { name: 'Zcash', seconds: 75, color: '#d9ae49' },
+    { name: 'Monero', seconds: 120, color: '#e58b49' },
+    { name: 'Bitcoin', seconds: 600, color: '#e7a343' },
+  ];
   return (
-    <section className="page-stack explorer-page">
-      <div className="privacy-callout"><LockKeyhole size={21} /><div><b>Public network activity, private payments</b><span>Explore public block records and parent links without revealing shielded payment amounts or identities.</span></div></div>
-      <div className="page-tools"><div><b>{frozen ? 'Paused snapshot' : 'Auto-refreshing snapshot'}</b><span> · {snapshot.updatedAt > 0 ? new Date(snapshot.updatedAt).toLocaleTimeString() : 'Waiting for data'}</span></div><div className="segmented"><button onClick={() => setFrozen(frozen ? null : data)}>{frozen ? 'Resume' : 'Pause'}</button></div></div>
-      <div className="metric-grid explorer-metrics">
-        <MetricCard icon={<Activity size={19} />} label="Observed block rate" value={snapshot.bps === null ? '—' : `${fmt.format(snapshot.bps)} BPS`} sub="15m observed" accent />
-        <MetricCard icon={<Boxes size={19} />} label="Recent blocks" value={displayNumber(blocks.length || null)} sub="Public explorer sample" />
-        <MetricCard icon={<LockKeyhole size={19} />} label="Sample transactions" value={displayNumber(blocks.length ? transactions : null)} sub="Includes reward transactions" />
-        <MetricCard icon={<Gauge size={19} />} label="DAA tip" value={displayNumber(snapshot.daaScore, true)} sub="Consensus score" />
+    <section className="panel page-stack" style={{background:'var(--panel, #101c21)', padding:24}}>
+      <div className="panel-head"><div><span className="panel-icon"><Activity size={20} /></span><h2>Network block cadence</h2></div><span className="range-chip">TARGET RATE DEMO</span></div>
+      <p>Compare nominal block or slot intervals. Moving markers are simulated, not observed blocks. Ethereum uses slots; missed slots can reduce actual block production.</p>
+      <div className="page-tools"><div><b>ZKAS observed: {snapshot.bps === null ? 'Unavailable' : fmt.format(snapshot.bps) + ' BPS'}</b><span> · 15-minute explorer estimate · {snapshot.updatedAt > 0 ? new Date(snapshot.updatedAt).toLocaleTimeString() : 'Waiting for data'}</span></div>
+      <div className="segmented"><button onClick={() => setFrozen(frozen ? null : data)}>{frozen ? 'Resume' : 'Pause'}</button>{[1,10,60].map(n=><button key={n} className={speed===n?'on':''} onClick={()=>setSpeed(n)}>{n}×</button>)}<button onClick={e=>{const panel=e.currentTarget.closest('section'); if(document.fullscreenElement) void document.exitFullscreen().catch(()=>{}); else if(panel?.requestFullscreen) void panel.requestFullscreen().catch(()=>{});}}>Full screen</button></div></div>
+      <div style={{background:'#0d181e',color:'#e1efed',padding:16,borderRadius:12,overflowX:'auto'}}>
+        <svg viewBox="0 0 900 360" role="img" aria-label="Simulated target block cadence comparison" style={{width:'100%',minWidth:520,display:'block'}}>
+          {networks.map((n,i)=>{const y=34+i*58; const spacing=620*n.seconds/60; const phase=(elapsed*620/60)%spacing; const count=Math.min(620,Math.ceil(620/spacing));return <g key={n.name}><text x={8} y={y+5} fill={n.color} fontSize={16} fontWeight={700}>{n.name}</text><line x1={120} x2={740} y1={y} y2={y} stroke="#34454c"/>{Array.from({length:count},(_,k)=>740-phase-k*spacing).filter(x=>x>=120).map((x,k)=><rect key={k} x={x-2} y={y-5} width={Math.min(5,spacing*0.8)} height={10} rx={1} fill={n.color}/>)}<text x={890} y={y+5} textAnchor="end" fill="#e1efed" fontSize={13}>{n.seconds < 1 ? n.seconds*1000+' ms' : n.seconds+' s'}</text></g>;})}
+        </svg>
+        <small>60-second visual window · simulated protocol targets · {speed}× playback</small>
       </div>
-      <DagSnapshot blocks={blocks} onSelect={onSelect} />
-      <BlocksPage blocks={blocks} onSelect={onSelect} />
-      <p className="table-footnote">Source: ZKAS public explorer. This is a periodically refreshed sample, not a complete block stream. Select a block to inspect its public record.</p>
+      <p className="table-footnote">Only ZKAS observed BPS is sourced from the current explorer snapshot. Other networks show nominal reference intervals, not live measurements. Block cadence does not measure TPS, security or finality.</p>
     </section>
   );
 }
