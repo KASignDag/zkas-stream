@@ -1017,6 +1017,10 @@ function IntelligenceHome({ data, txValues, pulseTimes, onReference }: { data: D
   const topShare = fractionPercent(groups[0]?.share ?? null);
   const mergeRate = pct(data.merged.found, data.merged.checked);
   const attributionActive = (attributedBlocks ?? 0) > 0 && groups.length > 0;
+  const attributionTimestamp = data.merged.attributionUpdatedAt;
+  const attributionAgeMs = attributionTimestamp && attributionTimestamp > 0 ? Date.now() - (attributionTimestamp < 10_000_000_000 ? attributionTimestamp * 1000 : attributionTimestamp) : null;
+  // One hour is a UI freshness threshold, not an official scanner SLA.
+  const attributionFresh = attributionActive && attributionAgeMs !== null && attributionAgeMs >= 0 && attributionAgeMs <= 3600000;
   const countries = data.publicNodes.totals.countries;
   return (
     <>
@@ -1024,7 +1028,7 @@ function IntelligenceHome({ data, txValues, pulseTimes, onReference }: { data: D
         <section className="panel intelligence-primary attribution-primary">
           <div className="panel-head">
             <div><span className="panel-icon"><GitMerge size={22} /></span><h2>Observed merged-mining attribution</h2></div>
-            <span className={`security-chip ${attributionActive ? 'good' : ''}`}><i />{attributionActive ? 'BLOCK ATTRIBUTION ACTIVE' : 'WAITING FOR ATTRIBUTION'}</span>
+            <span className={`security-chip ${attributionFresh ? 'good' : ''}`}><i />{attributionFresh ? 'BLOCK ATTRIBUTION ACTIVE' : attributionActive ? 'LAST AVAILABLE ATTRIBUTION' : 'ATTRIBUTION UNAVAILABLE'}</span>
           </div>
           <div className="attribution-flow">
             <div className="chain kas"><span>KASPA</span><b>Parent proof-of-work</b></div>
@@ -1049,7 +1053,7 @@ function IntelligenceHome({ data, txValues, pulseTimes, onReference }: { data: D
                 <small>{displayNumber(group.blocks, true)} blocks · {confidence === null ? 'confidence unavailable' : `${fmt.format(confidence)}% confidence`}</small>
               </div>;
             })}
-            {!groups.length && <div className="empty-mini">Waiting for public block-attribution data.</div>}
+            {!groups.length && <div className="empty-mini">The public attribution feed has no usable groups in this snapshot. Network statistics are separate; missing attribution does not mean mining has stopped.</div>}
           </div>
           <p className="source-note"><ShieldCheck size={15} /> Shares are deduplicated by public Kaspa payout attribution so duplicate peer rows are not counted twice. Confidence is the API-reported attribution confidence.</p>
         </section>
@@ -1061,7 +1065,7 @@ function IntelligenceHome({ data, txValues, pulseTimes, onReference }: { data: D
             <Signal label="Network work" value={displayHashrate(data.hashrate)} note="public consensus estimate" />
             <Signal label="Visible peers" value={displayNumber(data.relay.activePeers ?? data.nodes)} note={`${displayNumber(countries)} countries in public view`} />
             <Signal label="Attributed blocks" value={displayNumber(attributedBlocks, true)} note={`${displayNumber(groups.length || null)} unique attribution groups`} />
-            <Signal label="Attribution updated" value={scanAge(data.merged.attributionUpdatedAt)} note="public attribution pipeline" />
+            <Signal label="Attribution updated" value={attributionTimestamp ? scanAge(attributionTimestamp) : 'Unavailable'} note={attributionFresh ? 'public attribution pipeline' : 'last reported attribution update'} />
           </div>
         </section>
       </section>
