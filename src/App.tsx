@@ -2355,38 +2355,60 @@ function compactTerahash(value: number) {
 const dagRelationshipCache = new Map<string, BlockRelationships>();
 
 function LiveNetworkPage({ data }: { data: DashboardData }) {
-  const [frozen, setFrozen] = useState<DashboardData | null>(null);
-  const [elapsed, setElapsed] = useState(0);
-  const [speed, setSpeed] = useState(1);
-  const snapshot = frozen ?? data;
+  const [windowSeconds, setWindowSeconds] = useState(60);
+  const [paused, setPaused] = useState(false);
+  const [now, setNow] = useState(Date.now());
+  const [zkas, setZkas] = useState<Record<string, number>>({});
+  const [bitcoin, setBitcoin] = useState<number[] | null>(null);
+  const [bitcoinOk, setBitcoinOk] = useState(false);
   useEffect(() => {
-    if (frozen) return;
-    const timer = window.setInterval(() => setElapsed(t => t + 0.1 * speed), 100);
-    return () => window.clearInterval(timer);
-  }, [frozen, speed]);
+    if (paused) return;
+    setZkas(previous => {
+      const next = {...previous};
+      for (const block of data.blocks) {
+        const t = block.timestamp < 1e12 ? block.timestamp * 1000 : block.timestamp;
+        if (Number.isFinite(t) && t > Date.now()-900000 && t <= Date.now()) next[block.hash] = t;
+      }
+      return Object.fromEntries(Object.entries(next).filter(([,t])=>t>Date.now()-900000));
+    });
+  }, [data.blocks, paused]);
+  useEffect(() => {
+    if (paused) return;
+    const timer = window.setInterval(()=>setNow(Date.now()),1000);
+    const controller = new AbortController();
+    const load = async () => {
+      try {
+        const response = await fetch('https://mempool.space/api/blocks', {signal:controller.signal});
+        if (!response.ok) throw new Error('Bitcoin feed unavailable');
+        const rows = await response.json();
+        if (!Array.isArray(rows)) throw new Error('Invalid blocks');
+        const times = rows.filter(row=>typeof row.id==='string' && typeof row.timestamp==='number').map(row=>row.timestamp*1000);
+        if (!times.length) throw new Error('No blocks');
+        if (!controller.signal.aborted) {setBitcoin(times);setBitcoinOk(true);}
+      } catch {if (!controller.signal.aborted) setBitcoinOk(false);}
+    };
+    void load();
+    const poll=window.setInterval(load,30000);
+    return ()=>{controller.abort();window.clearInterval(timer);window.clearInterval(poll);};
+  }, [paused]);
   const networks = [
-    { name: 'ZKAS', seconds: 1, color: '#20bda5' },
-    { name: 'Kaspa', seconds: 0.1, color: '#70c7ed' },
-    { name: 'Ethereum', seconds: 12, color: '#9d91e8' },
-    { name: 'Zcash', seconds: 75, color: '#d9ae49' },
-    { name: 'Monero', seconds: 120, color: '#e58b49' },
-    { name: 'Bitcoin', seconds: 600, color: '#e7a343' },
+    {name:'ZKAS',color:'#20bda5',times:Object.values(zkas),ok:Object.keys(zkas).length>0,source:'ZKAS explorer'},
+    {name:'Kaspa',color:'#70c7ed',times:[],ok:false,source:'Feed not connected'},
+    {name:'Ethereum',color:'#9d91e8',times:[],ok:false,source:'Feed not connected'},
+    {name:'Zcash',color:'#d9ae49',times:[],ok:false,source:'Feed not connected'},
+    {name:'Monero',color:'#e58b49',times:[],ok:false,source:'Feed not connected'},
+    {name:'Bitcoin',color:'#e7a343',times:bitcoin??[],ok:bitcoinOk,source:'mempool.space'},
   ];
-  return (
-    <section className="panel page-stack" style={{background:'var(--panel, #101c21)', padding:24}}>
-      <div className="panel-head"><div><span className="panel-icon"><Activity size={20} /></span><h2>Network block cadence</h2></div><span className="range-chip">TARGET RATE DEMO</span></div>
-      <p>Compare nominal block or slot intervals. Moving markers are simulated, not observed blocks. Ethereum uses slots; missed slots can reduce actual block production.</p>
-      <div className="page-tools"><div><b>ZKAS observed: {snapshot.bps === null ? 'Unavailable' : fmt.format(snapshot.bps) + ' BPS'}</b><span> · 15-minute explorer estimate · {snapshot.updatedAt > 0 ? new Date(snapshot.updatedAt).toLocaleTimeString() : 'Waiting for data'}</span></div>
-      <div className="segmented"><button onClick={() => setFrozen(frozen ? null : data)}>{frozen ? 'Resume' : 'Pause'}</button>{[1,10,60].map(n=><button key={n} className={speed===n?'on':''} onClick={()=>setSpeed(n)}>{n}×</button>)}<button onClick={e=>{const panel=e.currentTarget.closest('section'); if(document.fullscreenElement) void document.exitFullscreen().catch(()=>{}); else if(panel?.requestFullscreen) void panel.requestFullscreen().catch(()=>{});}}>Full screen</button></div></div>
-      <div style={{background:'#0d181e',color:'#e1efed',padding:16,borderRadius:12,overflowX:'auto'}}>
-        <svg viewBox="0 0 900 360" role="img" aria-label="Simulated target block cadence comparison" style={{width:'100%',minWidth:520,display:'block'}}>
-          {networks.map((n,i)=>{const y=34+i*58; const spacing=620*n.seconds/60; const phase=(elapsed*620/60)%spacing; const count=Math.min(620,Math.ceil(620/spacing));return <g key={n.name}><text x={8} y={y+5} fill={n.color} fontSize={16} fontWeight={700}>{n.name}</text><line x1={120} x2={740} y1={y} y2={y} stroke="#34454c"/>{Array.from({length:count},(_,k)=>740-phase-k*spacing).filter(x=>x>=120).map((x,k)=><rect key={k} x={x-2} y={y-5} width={Math.min(5,spacing*0.8)} height={10} rx={1} fill={n.color}/>)}<text x={890} y={y+5} textAnchor="end" fill="#e1efed" fontSize={13}>{n.seconds < 1 ? n.seconds*1000+' ms' : n.seconds+' s'}</text></g>;})}
-        </svg>
-        <small>60-second visual window · simulated protocol targets · {speed}× playback</small>
-      </div>
-      <p className="table-footnote">Only ZKAS observed BPS is sourced from the current explorer snapshot. Other networks show nominal reference intervals, not live measurements. Block cadence does not measure TPS, security or finality.</p>
-    </section>
-  );
+  return <section className="panel page-stack" style={{padding:16}}>
+    <div className="panel-head"><div><span className="panel-icon"><Activity size={20}/></span><h2>Observed block cadence</h2></div><span className="range-chip">{paused?'PAUSED':'PUBLIC SNAPSHOTS'}</span></div>
+    <div className="page-tools"><div><b>ZKAS: {data.bps===null?'—':fmt.format(data.bps)+' BPS'}</b><span> · 15-minute explorer estimate</span></div><div className="segmented">{[60,300,600].map(n=><button key={n} className={windowSeconds===n?'on':''} onClick={()=>setWindowSeconds(n)}>{n/60}m</button>)}<button onClick={()=>setPaused(p=>!p)}>{paused?'Resume':'Pause'}</button><button onClick={e=>{const panel=e.currentTarget.closest('section');if(document.fullscreenElement)void document.exitFullscreen().catch(()=>{});else if(panel?.requestFullscreen)void panel.requestFullscreen().catch(()=>{});}}>Full screen</button></div></div>
+    <div style={{background:'#0d181e',color:'#e1efed',padding:12,borderRadius:12,overflowX:'auto'}}>
+      <svg viewBox="0 0 900 275" role="img" aria-label="Observed block timestamp samples" style={{width:'100%',minWidth:620,maxHeight:'48vh',display:'block'}}>
+        {networks.map((n,i)=>{const y=22+i*43;const visible=n.times.filter(t=>t<=now&&t>=now-windowSeconds*1000);const latest=n.times.length?Math.max(...n.times):null;return <g key={n.name}><text x={8} y={y+4} fill={n.color} fontSize={15} fontWeight={700}>{n.name}</text><line x1={115} x2={690} y1={y} y2={y} stroke="#34454c"/>{n.ok&&visible.map((t,k)=><rect key={k} x={115+575*(1-(now-t)/(windowSeconds*1000))} y={y-5} width={2} height={10} fill={n.color}/>)}<text x={705} y={y+4} fill="#e1efed" fontSize={11}>{n.ok?visible.length+' sampled · '+(latest===null?'—':Math.max(0,Math.floor((now-latest)/1000))+'s ago'):'Data unavailable'}</text></g>;})}
+      </svg><small>Left: older · Right: now · actual block timestamps, not arrival times</small>
+    </div>
+    <p className="table-footnote">Counts are sampled records, not complete network totals. ZKAS accumulates recent explorer snapshots while this page is open. Bitcoin uses the public mempool.space recent-block endpoint. Unconnected or failed feeds show no markers. Block cadence is not TPS or finality.</p>
+  </section>;
 }
 
 function ExplorerPage({ data, txs, onSelect }: {
