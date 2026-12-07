@@ -877,7 +877,7 @@ function App() {
           <IntelligenceHome data={data} txValues={txValues} pulseTimes={pulseTimes} onReference={() => navigateToTab('reference')} />
         )}
 
-        {tab === 'live' && <LiveNetworkPage data={data} onSelect={(value) => void doSearch(value)} />}
+        {tab === 'live' && <LiveNetworkPage data={data} />}
         {tab === 'merged' && <MergedIntelligencePage data={data} />}
         {tab === 'health' && <NetworkHealthPage data={data} diffValues={diffValues} txValues={txValues} pulseTimes={pulseTimes} onOpenNodes={() => navigateToTab('nodes')} />}
         {tab === 'nodes' && <NodesPage data={data} />}
@@ -2354,26 +2354,61 @@ function compactTerahash(value: number) {
 
 const dagRelationshipCache = new Map<string, BlockRelationships>();
 
-function LiveNetworkPage({ data, onSelect }: { data: DashboardData; onSelect: (hash: string) => void }) {
-  const [frozen, setFrozen] = useState<DashboardData | null>(null);
-  const snapshot = frozen ?? data;
-  const blocks = snapshot.blocks.slice(0, 48);
-  const transactions = blocks.reduce((sum, block) => sum + block.txCount, 0);
-  return (
-    <section className="page-stack explorer-page">
-      <div className="privacy-callout"><LockKeyhole size={21} /><div><b>Public network activity, private payments</b><span>Explore public block records and parent links without revealing shielded payment amounts or identities.</span></div></div>
-      <div className="page-tools"><div><b>{frozen ? 'Paused snapshot' : 'Auto-refreshing snapshot'}</b><span> · {snapshot.updatedAt > 0 ? new Date(snapshot.updatedAt).toLocaleTimeString() : 'Waiting for data'}</span></div><div className="segmented"><button onClick={() => setFrozen(frozen ? null : data)}>{frozen ? 'Resume' : 'Pause'}</button></div></div>
-      <div className="metric-grid explorer-metrics">
-        <MetricCard icon={<Activity size={19} />} label="Observed block rate" value={snapshot.bps === null ? '—' : `${fmt.format(snapshot.bps)} BPS`} sub="15m observed" accent />
-        <MetricCard icon={<Boxes size={19} />} label="Recent blocks" value={displayNumber(blocks.length || null)} sub="Public explorer sample" />
-        <MetricCard icon={<LockKeyhole size={19} />} label="Sample transactions" value={displayNumber(blocks.length ? transactions : null)} sub="Includes reward transactions" />
-        <MetricCard icon={<Gauge size={19} />} label="DAA tip" value={displayNumber(snapshot.daaScore, true)} sub="Consensus score" />
-      </div>
-      <DagSnapshot blocks={blocks} onSelect={onSelect} />
-      <BlocksPage blocks={blocks} onSelect={onSelect} />
-      <p className="table-footnote">Source: ZKAS public explorer. This is a periodically refreshed sample, not a complete block stream. Select a block to inspect its public record.</p>
-    </section>
-  );
+function LiveNetworkPage({ data }: { data: DashboardData }) {
+  const [windowSeconds, setWindowSeconds] = useState(60);
+  const [paused, setPaused] = useState(false);
+  const [now, setNow] = useState(Date.now());
+  const [zkas, setZkas] = useState<Record<string, number>>({});
+  const [bitcoin, setBitcoin] = useState<number[] | null>(null);
+  const [bitcoinOk, setBitcoinOk] = useState(false);
+  useEffect(() => {
+    if (paused) return;
+    setZkas(previous => {
+      const next = {...previous};
+      for (const block of data.blocks) {
+        const t = block.timestamp < 1e12 ? block.timestamp * 1000 : block.timestamp;
+        if (Number.isFinite(t) && t > Date.now()-900000 && t <= Date.now()) next[block.hash] = t;
+      }
+      return Object.fromEntries(Object.entries(next).filter(([,t])=>t>Date.now()-900000));
+    });
+  }, [data.blocks, paused]);
+  useEffect(() => {
+    if (paused) return;
+    const timer = window.setInterval(()=>setNow(Date.now()),1000);
+    const controller = new AbortController();
+    const load = async () => {
+      try {
+        const response = await fetch('https://mempool.space/api/blocks', {signal:controller.signal});
+        if (!response.ok) throw new Error('Bitcoin feed unavailable');
+        const rows = await response.json();
+        if (!Array.isArray(rows)) throw new Error('Invalid blocks');
+        const times = rows.filter(row=>typeof row.id==='string' && typeof row.timestamp==='number').map(row=>row.timestamp*1000);
+        if (!times.length) throw new Error('No blocks');
+        if (!controller.signal.aborted) {setBitcoin(times);setBitcoinOk(true);}
+      } catch {if (!controller.signal.aborted) setBitcoinOk(false);}
+    };
+    void load();
+    const poll=window.setInterval(load,30000);
+    return ()=>{controller.abort();window.clearInterval(timer);window.clearInterval(poll);};
+  }, [paused]);
+  const networks = [
+    {name:'ZKAS',color:'#20bda5',times:Object.values(zkas),ok:Object.keys(zkas).length>0,source:'ZKAS explorer'},
+    {name:'Kaspa',color:'#70c7ed',times:[],ok:false,source:'Feed not connected'},
+    {name:'Ethereum',color:'#9d91e8',times:[],ok:false,source:'Feed not connected'},
+    {name:'Zcash',color:'#d9ae49',times:[],ok:false,source:'Feed not connected'},
+    {name:'Monero',color:'#e58b49',times:[],ok:false,source:'Feed not connected'},
+    {name:'Bitcoin',color:'#e7a343',times:bitcoin??[],ok:bitcoinOk,source:'mempool.space'},
+  ];
+  return <section className="panel page-stack" style={{padding:16}}>
+    <div className="panel-head"><div><span className="panel-icon"><Activity size={20}/></span><h2>Observed block cadence</h2></div><span className="range-chip">{paused?'PAUSED':'PUBLIC SNAPSHOTS'}</span></div>
+    <div className="page-tools"><div><b>ZKAS: {data.bps===null?'—':fmt.format(data.bps)+' BPS'}</b><span> · 15-minute explorer estimate</span></div><div className="segmented">{[60,300,600].map(n=><button key={n} className={windowSeconds===n?'on':''} onClick={()=>setWindowSeconds(n)}>{n/60}m</button>)}<button onClick={()=>setPaused(p=>!p)}>{paused?'Resume':'Pause'}</button><button onClick={e=>{const panel=e.currentTarget.closest('section');if(document.fullscreenElement)void document.exitFullscreen().catch(()=>{});else if(panel?.requestFullscreen)void panel.requestFullscreen().catch(()=>{});}}>Full screen</button></div></div>
+    <div style={{background:'#0d181e',color:'#e1efed',padding:12,borderRadius:12,overflowX:'auto'}}>
+      <svg viewBox="0 0 900 275" role="img" aria-label="Observed block timestamp samples" style={{width:'100%',minWidth:620,maxHeight:'48vh',display:'block'}}>
+        {networks.map((n,i)=>{const y=22+i*43;const visible=n.times.filter(t=>t<=now&&t>=now-windowSeconds*1000);const latest=n.times.length?Math.max(...n.times):null;return <g key={n.name}><text x={8} y={y+4} fill={n.color} fontSize={15} fontWeight={700}>{n.name}</text><line x1={115} x2={690} y1={y} y2={y} stroke="#34454c"/>{n.ok&&visible.map((t,k)=><rect key={k} x={115+575*(1-(now-t)/(windowSeconds*1000))} y={y-5} width={2} height={10} fill={n.color}/>)}<text x={705} y={y+4} fill="#e1efed" fontSize={11}>{n.ok?visible.length+' sampled · '+(latest===null?'—':Math.max(0,Math.floor((now-latest)/1000))+'s ago'):'Data unavailable'}</text></g>;})}
+      </svg><small>Left: older · Right: now · actual block timestamps, not arrival times</small>
+    </div>
+    <p className="table-footnote">Counts are sampled records, not complete network totals. ZKAS accumulates recent explorer snapshots while this page is open. Bitcoin uses the public mempool.space recent-block endpoint. Unconnected or failed feeds show no markers. Block cadence is not TPS or finality.</p>
+  </section>;
 }
 
 function ExplorerPage({ data, txs, onSelect }: {
