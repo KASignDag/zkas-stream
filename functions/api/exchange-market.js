@@ -1,4 +1,5 @@
 const EXCHANGES = {
+  xt: { name: 'XT.COM', website: 'https://www.xt.com', tradeUrl: 'https://www.xt.com/en/trade/zkas_usdt', pairs: ['ZKAS_USDT'] },
   neoxex: {
     name: 'NeoxEX',
     website: 'https://neoxa.exchange',
@@ -202,6 +203,28 @@ async function nonkycMarket(pair, interval) {
   };
 }
 
+async function xtMarket(pair, interval) {
+  const base = 'https://sapi.xt.com/v4/public';
+  const symbol = pair.toLowerCase();
+  async function get(endpoint, extra = '') {
+    const payload = await readJson(base + endpoint + '?symbol=' + encodeURIComponent(symbol) + extra);
+    if (payload?.rc !== 0) throw new Error('XT public API unavailable');
+    return payload.result;
+  }
+  const info = await get('/symbol');
+  const market = info?.symbols?.find(row => row.symbol === symbol && row.baseCurrency === 'zkas' && row.quoteCurrency === 'usdt');
+  if (!market || market.state !== 'ONLINE' || market.tradingEnabled !== true) return { ticker: null, orderbook: { bids: [], asks: [] }, candles: [], trades: [], chartSource: 'Awaiting active listing' };
+  const rows = await get('/ticker/24h');
+  const t = rows?.find(row => row.s === symbol);
+  if (!t || numeric(t.c) <= 0 || numeric(t.q) <= 0 || numeric(t.v) <= 0 || Math.abs(Date.now() - numeric(t.t)) > 300000) return { ticker: null, orderbook: { bids: [], asks: [] }, candles: [], trades: [], chartSource: 'Awaiting valid trading data' };
+  const [depth, klines] = await Promise.allSettled([get('/depth', '&limit=100'), get('/kline', '&interval=' + encodeURIComponent(interval) + '&limit=500')]);
+  const levels = rows => (Array.isArray(rows) ? rows : []).map(([p,q]) => ({price:numeric(p), quantity:numeric(q), orders:1})).filter(row => row.price > 0 && row.quantity > 0);
+  const bids = levels(depth.status === 'fulfilled' ? depth.value?.bids : []).sort((a,b)=>b.price-a.price);
+  const asks = levels(depth.status === 'fulfilled' ? depth.value?.asks : []).sort((a,b)=>a.price-b.price);
+  const candles = (klines.status === 'fulfilled' && Array.isArray(klines.value) ? klines.value : []).map(k=>({time:Math.floor(numeric(k.t)/1000),open:numeric(k.o),high:numeric(k.h),low:numeric(k.l),close:numeric(k.c),volume:numeric(k.q)})).filter(k=>k.time>0&&k.open>0&&k.high>0&&k.low>0&&k.close>0).sort((a,b)=>a.time-b.time);
+  return {ticker:{lastPrice:numeric(t.c),changePercent:numeric(t.o)>0?(numeric(t.c)/numeric(t.o)-1)*100:0,high24h:numeric(t.h, null),low24h:numeric(t.l, null),volume24h:numeric(t.q),quoteVolume24h:numeric(t.v),trades24h:null,bestBid:bids[0]?.price??null,bestAsk:asks[0]?.price??null},orderbook:{bids,asks},candles,trades:[],chartSource:'XT exchange OHLCV candles'};
+}
+
 export async function onRequestGet(context) {
   const url = new URL(context.request.url);
   const exchangeId = (url.searchParams.get('exchange') || 'neoxex').toLowerCase();
@@ -214,7 +237,7 @@ export async function onRequestGet(context) {
   if (!intervals.has(interval)) return json({ error: 'unsupported_interval' }, 400);
 
   try {
-    const market = exchangeId === 'noirtrade'
+    const market = exchangeId === 'xt' ? await xtMarket(pair, interval) : exchangeId === 'noirtrade'
       ? await noirtradeMarket(pair, interval)
       : exchangeId === 'nonkyc'
         ? await nonkycMarket(pair, interval)
