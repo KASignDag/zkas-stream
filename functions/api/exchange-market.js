@@ -227,21 +227,17 @@ async function xtMarket(pair, interval) {
 
 export async function onRequestGet(context) {
   const url = new URL(context.request.url);
-  const exchangeId = (url.searchParams.get('exchange') || 'neoxex').toLowerCase();
+  const exchangeId = (url.searchParams.get('exchange') || 'nonkyc').toLowerCase();
   const pair = (url.searchParams.get('pair') || 'ZKAS_USDT').toUpperCase();
   const interval = url.searchParams.get('interval') || '15m';
   const exchange = EXCHANGES[exchangeId];
 
-  if (!exchange) return json({ error: 'unsupported_exchange' }, 400);
+  if (exchangeId !== 'nonkyc' || !exchange) return json({ error: 'unsupported_exchange' }, 400);
   if (!exchange.pairs.includes(pair)) return json({ error: 'unsupported_pair' }, 400);
   if (!intervals.has(interval)) return json({ error: 'unsupported_interval' }, 400);
 
   try {
-    const market = exchangeId === 'xt' ? await xtMarket(pair, interval) : exchangeId === 'noirtrade'
-      ? await noirtradeMarket(pair, interval)
-      : exchangeId === 'nonkyc'
-        ? await nonkycMarket(pair, interval)
-        : await neoxexMarket(pair, interval);
+    const market = await nonkycMarket(pair, interval);
     return json({ exchange: exchangeInfo(exchangeId), pair, interval, ...market, updatedAt: Date.now() });
   } catch (error) {
     return json({
