@@ -1,9 +1,9 @@
 const SOURCES = [
   {
-    name: 'NeoxEX ZKAS/USDT',
-    url: 'https://neoxa.exchange/api/exchange/ticker/ZKAS_USDT',
+    name: 'NonKYC ZKAS/USDT',
+    url: 'https://api.nonkyc.io/api/v2/market/getbysymbol/ZKAS_USDT',
     read(payload) {
-      return Number(payload?.ticker?.lastPrice);
+      return Number(payload?.lastPriceNumber ?? payload?.lastPrice);
     },
   },
 ];
@@ -34,7 +34,7 @@ async function fetchQuote(source) {
 
 export async function onRequestGet(context) {
   const cache = caches.default;
-  const cacheUrl = new URL('/__cache/zkas-usd-last-good', context.request.url);
+  const cacheUrl = new URL('/__cache/zkas-usd-last-good-nonkyc-v1', context.request.url);
   const cacheKey = new Request(cacheUrl.toString(), { method: 'GET' });
 
   try {
@@ -42,14 +42,14 @@ export async function onRequestGet(context) {
     context.waitUntil(cache.put(cacheKey, json(quote, 200, 'public, max-age=604800')));
     return json(quote);
   } catch {
-    // Try the last known good edge snapshot if both exchange feeds are unavailable.
+    // Try the last known good edge snapshot if the active exchange feed is unavailable.
   }
 
   try {
     const cachedResponse = await cache.match(cacheKey);
     if (cachedResponse) {
       const quote = await cachedResponse.json();
-      return json({ ...quote, stale: true });
+      if (quote.source === SOURCES[0].name && Number.isFinite(quote.priceUsdt) && quote.priceUsdt > 0) return json({ ...quote, stale: true });
     }
   } catch {
     // Return the normal temporary error below when the edge cache is unavailable.
