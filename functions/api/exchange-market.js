@@ -1,17 +1,4 @@
 const EXCHANGES = {
-  xt: { name: 'XT.COM', website: 'https://www.xt.com', tradeUrl: 'https://www.xt.com/en/trade/zkas_usdt', pairs: ['ZKAS_USDT'] },
-  neoxex: {
-    name: 'NeoxEX',
-    website: 'https://neoxa.exchange',
-    tradeUrl: 'https://neoxa.exchange/trade/ZKAS_USDT',
-    pairs: ['ZKAS_USDT', 'ZKAS_XMR'],
-  },
-  noirtrade: {
-    name: 'NoirTrade',
-    website: 'https://noirtrade.com',
-    tradeUrl: 'https://noirtrade.com/trade?pair=ZKAS_USDT',
-    pairs: ['ZKAS_USDT'],
-  },
   nonkyc: {
     name: 'NonKYC',
     website: 'https://nonkyc.io',
@@ -54,53 +41,6 @@ function exchangeInfo(exchangeId) {
   return { id: exchangeId, name: exchange.name, website: exchange.website, tradeUrl: exchange.tradeUrl };
 }
 
-async function neoxexMarket(pair, interval) {
-  const baseUrl = 'https://neoxa.exchange/api/exchange';
-  const encodedPair = encodeURIComponent(pair);
-  const [ticker, orderbook, candles, trades] = await Promise.all([
-    readJson(`${baseUrl}/ticker/${encodedPair}`),
-    readJson(`${baseUrl}/orderbook/${encodedPair}`),
-    readJson(`${baseUrl}/candles/${encodedPair}?interval=${encodeURIComponent(interval)}&limit=500`),
-    readJson(`${baseUrl}/trades/${encodedPair}`),
-  ]);
-  return {
-    ticker: ticker?.ticker ?? null,
-    orderbook: { bids: orderbook?.bids ?? [], asks: orderbook?.asks ?? [] },
-    candles: candles?.candles ?? [],
-    trades: trades?.trades ?? [],
-    chartSource: 'Exchange OHLCV candles',
-  };
-}
-
-function normalizeNoirTrades(payload) {
-  const rows = [...(payload?.buy ?? []), ...(payload?.sell ?? [])]
-    .map((trade) => {
-      const timestampMs = numeric(trade.trade_timestamp);
-      return {
-        trade_id: `NOIR-${trade.trade_id}`,
-        side: trade.type === 'sell' ? 'sell' : 'buy',
-        quantity: numeric(trade.base_volume),
-        price: numeric(trade.price),
-        total: numeric(trade.target_volume),
-        timestampMs,
-        executed_at: timestampMs > 0 ? new Date(timestampMs).toISOString() : '',
-      };
-    })
-    .filter((trade) => trade.timestampMs > 0 && trade.price > 0 && trade.quantity > 0)
-    .sort((a, b) => a.timestampMs - b.timestampMs);
-
-  const deduped = [];
-  for (const trade of rows) {
-    const duplicate = deduped.at(-1);
-    if (duplicate
-      && Math.abs(duplicate.timestampMs - trade.timestampMs) <= 1000
-      && duplicate.price === trade.price
-      && duplicate.quantity === trade.quantity) continue;
-    deduped.push(trade);
-  }
-  return deduped;
-}
-
 function tradesToCandles(trades, interval) {
   const seconds = intervalSeconds[interval];
   const buckets = new Map();
@@ -117,43 +57,6 @@ function tradesToCandles(trades, interval) {
     }
   }
   return [...buckets.values()].sort((a, b) => a.time - b.time).slice(-500);
-}
-
-async function noirtradeMarket(pair, interval) {
-  const pairId = encodeURIComponent(pair);
-  const [tickers, orderbook, history] = await Promise.all([
-    readJson('https://noirtrade.com/api/v1/tickers'),
-    readJson(`https://noirtrade.com/api/v1/orderbook?ticker_id=${pairId}&depth=100`),
-    readJson(`https://noirtrade.com/api/v1/historical_trades?ticker_id=${pairId}&limit=500`),
-  ]);
-  const rawTicker = Array.isArray(tickers) ? tickers.find((ticker) => ticker.ticker_id === pair) : null;
-  if (!rawTicker) throw new Error('NoirTrade market not found');
-  const trades = normalizeNoirTrades(history);
-  const cutoff = Date.now() - 24 * 60 * 60 * 1000;
-  const recentTrades = trades.filter((trade) => trade.timestampMs >= cutoff);
-  const first24h = recentTrades[0]?.price ?? numeric(rawTicker.last_price);
-  const lastPrice = numeric(rawTicker.last_price);
-  const changePercent = first24h > 0 ? ((lastPrice - first24h) / first24h) * 100 : 0;
-  return {
-    ticker: {
-      lastPrice,
-      changePercent,
-      high24h: numeric(rawTicker.high),
-      low24h: numeric(rawTicker.low),
-      volume24h: numeric(rawTicker.base_volume),
-      quoteVolume24h: numeric(rawTicker.target_volume),
-      trades24h: recentTrades.length,
-      bestBid: numeric(rawTicker.bid),
-      bestAsk: numeric(rawTicker.ask),
-    },
-    orderbook: {
-      bids: (orderbook?.bids ?? []).map(([price, quantity]) => ({ price: numeric(price), quantity: numeric(quantity), orders: 1 })),
-      asks: (orderbook?.asks ?? []).map(([price, quantity]) => ({ price: numeric(price), quantity: numeric(quantity), orders: 1 })),
-    },
-    candles: tradesToCandles(trades, interval),
-    trades: trades.map(({ timestampMs, ...trade }) => trade),
-    chartSource: 'Candles calculated from completed trades',
-  };
 }
 
 async function nonkycMarket(pair, interval) {
@@ -201,28 +104,6 @@ async function nonkycMarket(pair, interval) {
     trades: trades.map(({ timestampMs, ...trade }) => trade),
     chartSource: 'Candles calculated from NonKYC completed trades',
   };
-}
-
-async function xtMarket(pair, interval) {
-  const base = 'https://sapi.xt.com/v4/public';
-  const symbol = pair.toLowerCase();
-  async function get(endpoint, extra = '') {
-    const payload = await readJson(base + endpoint + '?symbol=' + encodeURIComponent(symbol) + extra);
-    if (payload?.rc !== 0) throw new Error('XT public API unavailable');
-    return payload.result;
-  }
-  const info = await get('/symbol');
-  const market = info?.symbols?.find(row => row.symbol === symbol && row.baseCurrency === 'zkas' && row.quoteCurrency === 'usdt');
-  if (!market || market.state !== 'ONLINE' || market.tradingEnabled !== true) return { ticker: null, orderbook: { bids: [], asks: [] }, candles: [], trades: [], chartSource: 'Awaiting active listing' };
-  const rows = await get('/ticker/24h');
-  const t = rows?.find(row => row.s === symbol);
-  if (!t || numeric(t.c) <= 0 || numeric(t.q) <= 0 || numeric(t.v) <= 0 || Math.abs(Date.now() - numeric(t.t)) > 300000) return { ticker: null, orderbook: { bids: [], asks: [] }, candles: [], trades: [], chartSource: 'Awaiting valid trading data' };
-  const [depth, klines] = await Promise.allSettled([get('/depth', '&limit=100'), get('/kline', '&interval=' + encodeURIComponent(interval) + '&limit=500')]);
-  const levels = rows => (Array.isArray(rows) ? rows : []).map(([p,q]) => ({price:numeric(p), quantity:numeric(q), orders:1})).filter(row => row.price > 0 && row.quantity > 0);
-  const bids = levels(depth.status === 'fulfilled' ? depth.value?.bids : []).sort((a,b)=>b.price-a.price);
-  const asks = levels(depth.status === 'fulfilled' ? depth.value?.asks : []).sort((a,b)=>a.price-b.price);
-  const candles = (klines.status === 'fulfilled' && Array.isArray(klines.value) ? klines.value : []).map(k=>({time:Math.floor(numeric(k.t)/1000),open:numeric(k.o),high:numeric(k.h),low:numeric(k.l),close:numeric(k.c),volume:numeric(k.q)})).filter(k=>k.time>0&&k.open>0&&k.high>0&&k.low>0&&k.close>0).sort((a,b)=>a.time-b.time);
-  return {ticker:{lastPrice:numeric(t.c),changePercent:numeric(t.o)>0?(numeric(t.c)/numeric(t.o)-1)*100:0,high24h:numeric(t.h, null),low24h:numeric(t.l, null),volume24h:numeric(t.q),quoteVolume24h:numeric(t.v),trades24h:null,bestBid:bids[0]?.price??null,bestAsk:asks[0]?.price??null},orderbook:{bids,asks},candles,trades:[],chartSource:'XT exchange OHLCV candles'};
 }
 
 export async function onRequestGet(context) {
