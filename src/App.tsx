@@ -2137,7 +2137,7 @@ function ReferencePage({ data, txs, onSelect }: { data: DashboardData; txs: Arra
           <a href="https://zkas.info/paper-wallet.html" target="_blank" rel="noreferrer"><span className="status-badge live">OFFLINE OPTION</span><b>Paper Wallet</b><small>Generate a shielded address and seed locally for offline storage.</small></a>
           <a href="https://services.zkas.info" target="_blank" rel="noreferrer"><span className="status-badge live">LIVE OPTIONS</span><b>Mining Pools</b><small>Compare the official directory of ZKAS-compatible pools and payout options.</small></a>
           <a href="https://docs.zkas.info" target="_blank" rel="noreferrer"><span className="status-badge live">SELF-HOSTED</span><b>Node & Solo Mining</b><small>Use the official node, wallet-daemon and solo-mining instructions.</small></a>
-          <a href="https://services.zkas.info" target="_blank" rel="noreferrer"><span className="status-badge preview">PREVIEW / TESTING</span><b>Developer Tools</b><small>Find the ZKAS SDK and the payment-gateway project with their current status.</small></a>
+          <a href="https://docs.zkas.info" target="_blank" rel="noreferrer"><span className="status-badge live">OFFICIAL DOCS</span><b>Developer Tools</b><small>Find the SDK, protocol reference and merchant integration guides.</small></a>
           <a href="https://zkas.info/legal/zkas-legal-position-draft-v2.pdf" target="_blank" rel="noreferrer"><span className="status-badge roadmap">DRAFT V2</span><b>Legal Position Memorandum</b><small>Read the project’s August 29, 2026 draft—not final legal advice.</small></a>
         </div>
       </section>
