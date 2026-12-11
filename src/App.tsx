@@ -2775,12 +2775,16 @@ function HashrateComparison() {
 }
 
 function DagSnapshot({ blocks, onSelect }: { blocks: BlockRow[]; onSelect: (hash: string) => void }) {
-  const graphBlocks = useMemo(() => blocks.slice(0, 18), [blocks]);
-  const graphKey = graphBlocks.map((block) => block.hash).join('|');
   const [relationships, setRelationships] = useState<Map<string, BlockRelationships>>(() => new Map());
   const [pending, setPending] = useState(0);
   const [failed, setFailed] = useState(0);
   const [showAllParents, setShowAllParents] = useState(false);
+  const [flow, setFlow] = useState(true);
+  const [zoom, setZoom] = useState(1);
+  const [pausedBlocks, setPausedBlocks] = useState<BlockRow[] | null>(null);
+
+  const graphBlocks = useMemo(() => (pausedBlocks ?? blocks).slice(0, 18), [blocks, pausedBlocks]);
+  const graphKey = graphBlocks.map((block) => block.hash).join('|');
 
   useEffect(() => {
     const controller = new AbortController();
@@ -2853,7 +2857,7 @@ function DagSnapshot({ blocks, onSelect }: { blocks: BlockRow[]; onSelect: (hash
     <section className="panel dag-panel">
       <div className="panel-head">
         <div><span className="panel-icon"><GitMerge size={20} /></span><h2>Recent BlockDAG snapshot</h2></div>
-        <span className="live-mini"><i /> LIVE SNAPSHOT</span>
+        <span className="live-mini"><i /> {pausedBlocks ? "PAUSED" : "LIVE SNAPSHOT"}</span>
       </div>
       <div className="dag-key">
         <span><i className="dag-key-line selected" /> Selected-parent link</span>
@@ -2864,7 +2868,24 @@ function DagSnapshot({ blocks, onSelect }: { blocks: BlockRow[]; onSelect: (hash
         <button className={!showAllParents ? 'on' : ''} aria-pressed={!showAllParents} onClick={() => setShowAllParents(false)}>Selected links</button>
         <button className={showAllParents ? 'on' : ''} aria-pressed={showAllParents} onClick={() => setShowAllParents(true)}>All parent links</button>
       </div>
-      {graphBlocks.length ? (
+      <div className="dag-link-filter" role="group" aria-label="DAG display controls">
+        <button aria-pressed={flow} className={flow ? 'on' : ''} onClick={() => setFlow(true)}>Flow view</button>
+        <button aria-pressed={!flow} className={!flow ? 'on' : ''} onClick={() => setFlow(false)}>Classic view</button>
+        <button onClick={() => setPausedBlocks(pausedBlocks ? null : graphBlocks)}>{pausedBlocks ? 'Resume' : 'Pause'}</button>
+        {flow && <><button disabled={zoom <= 0.75} onClick={() => setZoom(z => Math.max(0.75, z - 0.25))}>Zoom −</button><button disabled={zoom >= 2} onClick={() => setZoom(z => Math.min(2, z + 0.25))}>Zoom +</button><button onClick={() => setZoom(1)}>Reset zoom</button><button onClick={e => { const panel = e.currentTarget.closest('section'); if (document.fullscreenElement) void document.exitFullscreen().catch(() => {}); else if (panel?.requestFullscreen) void panel.requestFullscreen().catch(() => {}); }}>Full screen</button></>}
+      </div>
+      {flow && graphBlocks.length ? (
+        <div style={{overflowX:'auto', padding:'16px 0'}}>
+          <svg role="group" aria-label="Horizontal BlockDAG with verified parent links" viewBox={`0 0 ${Math.max(720, graph.height)} 340`} style={{display:'block',width:`${Math.max(720, graph.height) * zoom}px`,maxWidth:'none',height:'340px',color:'inherit'}}>
+            {graph.edges.filter(edge => showAllParents || edge.selected).map(edge => {
+              const x1=graph.height-edge.child.y, x2=graph.height-edge.parent.y, y1=40+edge.child.x*0.26, y2=40+edge.parent.x*0.26;
+              return <path key={edge.childHash+'-'+edge.parentHash} d={`M ${x1} ${y1} C ${(x1+x2)/2} ${y1}, ${(x1+x2)/2} ${y2}, ${x2} ${y2}`} fill="none" stroke={edge.selected?'#19bca5':'currentColor'} strokeOpacity={edge.selected?0.9:0.28} strokeWidth={edge.selected?2:1}/>;
+            })}
+            {graphBlocks.map((block,index) => { const p=graph.positions.get(block.hash); if(!p)return null; return <g key={block.hash} transform={`translate(${graph.height-p.y},${40+p.x*0.26})`} role="button" tabIndex={0} aria-label={`Inspect block ${block.hash}`} onClick={()=>onSelect(block.hash)} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();onSelect(block.hash);}}} style={{cursor:'pointer'}}><title>{block.hash}</title><rect x={-13} y={-13} width={26} height={26} rx={5} fill={index===0?'#19bca5':'#244d50'} stroke={p.parallel?'#e7ad65':'#66d9c8'} strokeWidth={2}/><text y={28} textAnchor="middle" fill="currentColor" fontSize={10}>{short(block.hash,4)}</text></g>; })}
+          </svg>
+          <div className="dag-graph-status"><span>Older blocks → Newer blocks</span><b>{pausedBlocks?'Paused snapshot':pending?`Verifying ${pending} parent records…`:failed?`${failed} parent records unavailable`:'Parent links verified'}</b></div>
+        </div>
+      ) : graphBlocks.length ? (
         <div className="dag-graph-scroll">
           <div className="dag-graph-status">
             <span><i /> Newest</span>
