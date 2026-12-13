@@ -1,8 +1,11 @@
+import './facelift.css';
+import './inner-tabs.css';
 import { LanguagePicker, TranslationNote } from './i18n/LanguagePicker';
 import { FormEvent, type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Activity,
   Boxes,
+  BookOpen,
   ChevronDown,
   CircleDollarSign,
   Clock3,
@@ -764,6 +767,15 @@ function App() {
 
   function onSearch(e: FormEvent) { e.preventDefault(); void doSearch(); }
 
+  const innerTabs = ['merged', 'health', 'events', 'explorer', 'exchanges', 'history', 'supply', 'reference'];
+  const innerIndex = innerTabs.indexOf(tab);
+  const searchForm = (
+    <form className="searchbar" onSubmit={onSearch}>
+      <Search size={21} />
+      <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search public block hash or transaction ID" aria-label="Search public block hash or transaction ID" />
+      <button disabled={searching}>{searching ? 'Searching…' : 'Search'}</button>
+    </form>
+  );
   const nav: Array<[Tab, string]> = [
     ['intelligence', 'Intelligence'],
     ['merged', 'Merged Mining'],
@@ -778,7 +790,7 @@ function App() {
   ];
 
   return (
-    <div className="app-shell">
+    <div className={`app-shell ${tab === 'intelligence' ? 'stream-home' : innerIndex >= 0 ? 'stream-inner' : ''}`}>
       <header className="topbar">
         <button className="brand" onClick={() => navigateToTab('intelligence')} aria-label="ZKAS Stream home">
           <span className="brand-mark"><ShieldCheck size={22} /></span>
@@ -803,18 +815,25 @@ function App() {
           <a className="icon-btn header-telegram" href="https://t.me/zkasofficial" target="_blank" rel="noreferrer" aria-label="Join ZKAS Telegram" title="Join ZKAS Telegram"><Send size={18} /></a>
           <a className="icon-btn header-x" href="https://x.com/zkas_x" target="_blank" rel="noreferrer" aria-label="Follow ZKAS on X" title="Follow @zkas_x on X"><span className="x-mark" aria-hidden="true">X</span></a>
           <button className="icon-btn" onClick={() => setDark((v) => !v)} aria-label="Toggle theme">{dark ? <Sun size={18} /> : <Moon size={18} />}</button>
-          <button className="icon-btn mobile-menu" onClick={() => setMenuOpen((v) => !v)} aria-label="Open navigation">{menuOpen ? <X size={20} /> : <Menu size={20} />}</button>
+          <button className="icon-btn mobile-menu" onClick={() => setMenuOpen((v) => !v)} aria-label={menuOpen ? 'Close navigation' : 'Open navigation'} aria-expanded={menuOpen}>{menuOpen ? <X size={20} /> : <Menu size={20} />}</button>
         </div>
       </header>
       <TranslationNote />
 
-      <main>
-        <section className="hero-strip">
-          <div>
-            <div className="eyebrow"><span className="pulse-dot" /> ZKas public network intelligence</div>
+      <main data-stream-tab={tab}>
+        <section className={tab === 'intelligence' ? 'hero-strip stream-hero' : innerIndex >= 0 ? 'hero-strip stream-section-hero' : 'hero-strip'}>
+          <div className="stream-hero-copy">
+            <div className="eyebrow"><span className="pulse-dot" />{innerIndex >= 0 ? <>ZKAS STREAM <span className="stream-section-index">/ {String(innerIndex + 1).padStart(2, '0')}</span></> : ' ZKas public network intelligence'}</div>
             <h1>{heroTitles[tab]}</h1>
             <p>{heroDescriptions[tab]}</p>
+            {tab === 'intelligence' && (
+              <div className="stream-hero-actions">
+                <button className="stream-action-primary" onClick={() => navigateToTab('explorer')}>Open explorer <Search size={17} /></button>
+                <button onClick={() => navigateToTab('merged')}>Merged mining <GitMerge size={17} /></button>
+              </div>
+            )}
           </div>
+          {innerIndex >= 0 && <InnerTabOverview tab={tab} data={data} searchForm={searchForm} />}
           <div className="hero-tools">
             <div className="desktop-social-links" aria-label="ZKAS social media links">
               <a href="https://discord.gg/jysMS4XNFT" target="_blank" rel="noreferrer" aria-label="Join ZKAS Discord"><MessageCircle size={17} /><span>Discord</span></a>
@@ -840,14 +859,29 @@ function App() {
               <span>Updated</span><b>{new Date(data.updatedAt).toLocaleTimeString()}</b>
             </div>}
           </div>
+          {tab === 'intelligence' && (
+            <section className="stream-pulse" aria-label="Mainnet transaction activity">
+              <div className="stream-pulse-top">
+                <span><Activity size={17} /> ZKAS MAINNET</span>
+                <span className={`stream-pulse-status ${status}`}><i />{status === 'live' ? 'LIVE' : status === 'stale' ? 'LAST SNAPSHOT' : 'CONNECTING'}</span>
+              </div>
+              <h2>Transaction activity</h2>
+              <span className="stream-pulse-range">15-minute window</span>
+              <div className="stream-pulse-plot"><SparkChart values={txValues} labels={pulseTimes} height={165} /></div>
+            </section>
+          )}
         </section>
+        {tab === 'intelligence' && (
+          <section className="stream-stat-strip" aria-label="Network overview">
+            <div><span>Block flow</span><b>{data.bps === null ? '—' : `${fmt.format(data.bps)} BPS`}</b></div>
+            <div><span>Network work</span><b>{displayHashrate(data.hashrate)}</b></div>
+            <div><span>Visible peers</span><b>{displayNumber(data.relay.activePeers ?? data.nodes)}</b></div>
+            <div><span>Mainnet difficulty</span><b>{displayNumber(data.difficulty, true)}</b></div>
+          </section>
+        )}
 
         {tab !== 'otc' && tab !== 'otcPreview' && tab !== 'exchanges' && tab !== 'importer' && tab !== 'supporters' && <>
-          <form className="searchbar" onSubmit={onSearch}>
-            <Search size={21} />
-            <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search public block hash or transaction ID" aria-label="Search public block hash or transaction ID" />
-            <button disabled={searching}>{searching ? 'Searching…' : 'Search'}</button>
-          </form>
+          {tab !== 'explorer' && searchForm}
           {searchError && <div className="inline-error">{searchError}</div>}
         </>}
         {tab !== 'otc' && tab !== 'otcPreview' && tab !== 'exchanges' && tab !== 'importer' && tab !== 'supporters' && status === 'stale' && <div className="demo-banner"><b>Live refresh delayed.</b> Showing the last good public mainnet snapshot while the API retries. {error && <span>{error}</span>}</div>}
@@ -870,7 +904,7 @@ function App() {
         )}
 
         {tab === 'intelligence' && (
-          <IntelligenceHome data={data} txValues={txValues} pulseTimes={pulseTimes} onReference={() => navigateToTab('reference')} />
+          <IntelligenceHome data={data} onReference={() => navigateToTab('reference')} />
         )}
 
         {tab === 'merged' && <MergedIntelligencePage data={data} />}
@@ -908,6 +942,44 @@ function App() {
       {detail && <DetailDrawer detail={detail} onClose={() => setDetail(null)} onSelect={(value) => void doSearch(value)} />}
     </div>
   );
+}
+
+function InnerTabOverview({ tab, data, searchForm }: { tab: Tab; data: DashboardData; searchForm: ReactNode }) {
+  const stats = (entries: [string, string][]) => (
+    <dl className="stream-section-readouts">{entries.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
+  );
+  let icon: ReactNode;
+  let label: string;
+  let body: ReactNode;
+  switch (tab) {
+    case 'merged':
+      icon = <GitMerge size={18} />; label = 'MERGED MINING';
+      body = <><div className="stream-merge-path"><b>Kaspa</b><span>Shared work</span><b>ZKAS</b></div>{stats([['ZKAS network work', displayHashrate(data.hashrate)], ['Attributed blocks', displayNumber(data.merged.attributionMatched, true)]])}</>;
+      break;
+    case 'health':
+      icon = <Activity size={18} />; label = 'NETWORK SNAPSHOT';
+      body = stats([['Visible peers', displayNumber(data.relay.activePeers ?? data.nodes)], ['Countries observed', displayNumber(data.publicNodes.totals.countries)], ['Mempool transactions', displayNumber(data.mempool)]]); break;
+    case 'events':
+      icon = <Zap size={18} />; label = 'LATEST CONSENSUS SIGNAL';
+      body = stats([['Observed block flow', data.bps === null ? '—' : `${fmt.format(data.bps)} BPS`], ['Consensus DAA', displayNumber(data.daaScore, true)]]); break;
+    case 'explorer':
+      icon = <Search size={18} />; label = 'LOOK UP A BLOCK OR TRANSACTION';
+      body = <>{searchForm}{stats([['Consensus DAA', displayNumber(data.daaScore, true)], ['Blocks in snapshot', displayNumber(data.blocks.length || null)]])}</>; break;
+    case 'exchanges':
+      icon = <CircleDollarSign size={18} />; label = 'MARKET VIEW';
+      body = <ul className="stream-section-guide"><li><b>Price</b><span>Compare ZKAS trading pairs</span></li><li><b>Volume</b><span>Check reported 24-hour activity</span></li><li><b>Markets</b><span>Find exchange links below</span></li></ul>; break;
+    case 'history':
+      icon = <History size={18} />; label = 'HISTORICAL TRENDS';
+      body = <><strong className="stream-section-feature">From 1 hour to 30 days</strong><p>Use the range selector below to compare network work, difficulty and observer history.</p></>; break;
+    case 'supply':
+      icon = <LockKeyhole size={18} />; label = 'SUPPLY & SHIELDED ACTIVITY';
+      body = stats([['Circulating ZKAS', displayNumber(data.supply, true)], ['Shielded notes', displayNumber(data.shieldedNotes, true)]]); break;
+    case 'reference':
+      icon = <BookOpen size={18} />; label = 'OFFICIAL RESOURCES';
+      body = <div className="stream-section-links"><a href="https://zkas.info/whitepaper.html" target="_blank" rel="noreferrer">Whitepaper <ExternalLink size={15} /></a><a href="https://docs.zkas.info" target="_blank" rel="noreferrer">Developer docs <ExternalLink size={15} /></a></div>; break;
+    default: return null;
+  }
+  return <aside className="stream-section-overview" aria-label={label}><div className="stream-section-label">{icon}{label}</div>{body}</aside>;
 }
 
 function VisitorCounter() {
@@ -1010,7 +1082,7 @@ function attributionLabel(group: AttributionGroup, index: number) {
   return `${country} · Source ${index + 1}`;
 }
 
-function IntelligenceHome({ data, txValues, pulseTimes, onReference }: { data: DashboardData; txValues: Array<number | null>; pulseTimes: number[]; onReference: () => void }) {
+function IntelligenceHome({ data, onReference }: { data: DashboardData; onReference: () => void }) {
   const groups = attributionGroups(data);
   const attributedBlocks = data.merged.attributionMatched ?? (groups.reduce((sum, g) => sum + g.blocks, 0) || null);
   const weightedConfidence = weightedAttributionConfidence(groups);
@@ -1088,8 +1160,7 @@ function IntelligenceHome({ data, txValues, pulseTimes, onReference }: { data: D
 
       <AttributionBreakdown data={data} limit={8} />
 
-      <section className="two-col intel-charts">
-        <div className="panel"><div className="panel-head"><div><span className="panel-icon"><Waves size={20} /></span><h2>Transaction activity</h2></div><span className="range-chip">15M</span></div><SparkChart values={txValues} labels={pulseTimes} /></div>
+      <section className="intel-charts">
         <MergedCountryBreakdown data={data} />
       </section>
 
