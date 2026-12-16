@@ -123,7 +123,7 @@ async function xtMarket(pair, interval) {
   const t = Array.isArray(rows) && rows.find(x=>x.s?.toLowerCase()===symbol);
   const pos = x => x != null && x !== '' && Number.isFinite(Number(x)) && Number(x)>0;
   if ((market && (market.state !== 'ONLINE' || market.tradingEnabled !== true)) || !t ||
-      ![t.c,t.o,t.h,t.l,t.q,t.v,t.t].every(pos) || Math.abs(Date.now()-Number(t.t))>300000)
+      ![t.c,t.o,t.h,t.l,t.q,t.v,t.t].every(pos) || Number(t.t)>Date.now()+300000 || Date.now()-Number(t.t)>86400000)
     throw new Error('XT active market data not verified');
   const levels = rows => {
     if (!Array.isArray(rows)) return [];
@@ -133,7 +133,7 @@ async function xtMarket(pair, interval) {
   const asks=levels(depth?.asks).sort((a,b)=>a.price-b.price);
   const candles=(Array.isArray(klines) ? klines : []).filter(x=>[x.t,x.o,x.h,x.l,x.c].every(pos)&&x.q!=null&&Number.isFinite(Number(x.q))&&Number(x.q)>=0)
     .map(x=>({time:Math.floor(Number(x.t)/1000),open:Number(x.o),high:Number(x.h),low:Number(x.l),close:Number(x.c),volume:Number(x.q)})).sort((a,b)=>a.time-b.time);
-  return {ticker:{lastPrice:Number(t.c),changePercent:(Number(t.c)/Number(t.o)-1)*100,high24h:Number(t.h),low24h:Number(t.l),volume24h:Number(t.q),quoteVolume24h:Number(t.v),trades24h:null,bestBid:bids[0]?.price??null,bestAsk:asks[0]?.price??null},orderbook:{bids,asks},candles,trades:[],chartSource:'XT public spot candles'};
+  return {ticker:{sourceTimestamp:Number(t.t),lastPrice:Number(t.c),changePercent:(Number(t.c)/Number(t.o)-1)*100,high24h:Number(t.h),low24h:Number(t.l),volume24h:Number(t.q),quoteVolume24h:Number(t.v),trades24h:null,bestBid:bids[0]?.price??null,bestAsk:asks[0]?.price??null},orderbook:{bids,asks},candles,trades:[],chartSource:'XT public spot candles'};
 }
 
 export async function onRequestGet(context) {
