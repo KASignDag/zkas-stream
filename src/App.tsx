@@ -1281,7 +1281,7 @@ function MiningDistributionPanel({ data }: { data: DashboardData }) {
   }, [windowRange]);
 
   const official = distribution?.source === 'official' && distribution.producers.length > 0;
-  const rows = official ? distribution.producers.slice(0, 6) : [];
+  const rows = official ? distribution.producers : [];
   const networkHashrate = distribution?.networkHashrate ?? data.hashrate;
   const windowText = distribution?.windowSeconds !== null && distribution?.windowSeconds !== undefined
     ? duration(distribution.windowSeconds)
@@ -1319,7 +1319,6 @@ function MiningDistributionPanel({ data }: { data: DashboardData }) {
               <i className="distribution-track"><span style={{ width: `${Math.max(1.5, Math.min(100, share))}%` }} /></i>
             </div>;
           })}
-          {distribution.producers.length > rows.length && <div className="distribution-tail">+ {distribution.producers.length - rows.length} additional observed producers</div>}
         </div>
         <p className="source-note"><ShieldCheck size={15} /> Distribution is inferred from the producer/payout identity each observed block publicly names in its coinbase. This measures block-production share over the selected window; it does not enumerate individual ASICs or prove how many people operate behind a pool.</p>
       </> : <div className="distribution-unavailable">
