@@ -58,7 +58,6 @@ import { ExchangesPage } from './components/ExchangesPage';
 import { KasUsdConverter, ZkasUsdConverter } from './components/KasUsdConverter';
 import { CoinGeckoZkasChart } from './components/CoinGeckoZkasChart';
 import { NetworkMap } from './components/NetworkMap';
-import { ShareZkasUpdate } from './components/ShareZkasUpdate';
 import { useGenesisArchive } from './genesisHistory';
 
 type Tab = 'intelligence' | 'merged' | 'health' | 'nodes' | 'events' | 'explorer' | 'otc' | 'otcPreview' | 'exchanges' | 'importer' | 'history' | 'supply' | 'reference' | 'supporters';
@@ -888,7 +887,6 @@ function App() {
         {tab === 'supporters' && <GenesisSupportersPage />}
       </main>
 
-      <ShareZkasUpdate data={data} />
 
       <footer>
         <div className="footer-brand"><ShieldCheck size={17} /> ZKAS Stream <span>v0.8.0</span></div>
