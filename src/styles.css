@@ -1972,8 +1972,8 @@ footer { width: min(1320px, calc(100% - 40px)); margin: 0 auto; padding: 22px 0 
 .market-trackers-panel { display: flex; flex-direction: column; align-items: stretch; gap: 16px; padding: 20px; }
 .market-trackers-panel > div { align-items: center; }
 .market-trackers-panel p { font-size: 12px; }
-.market-trackers-panel nav { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; width: 100%; }
-.market-trackers-panel nav a { display: flex; justify-content: center; align-items: center; gap: 8px; min-height: 58px; padding: 12px 8px; border-radius: 12px; font-size: 12px; text-align: center; transition: background .15s, border-color .15s; }
+.market-trackers-panel nav { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; width: 100%; }
+.market-trackers-panel nav a { display: flex; justify-content: center; align-items: center; gap: 7px; min-height: 56px; padding: 11px 7px; border-radius: 12px; font-size: 11px; text-align: center; transition: background .15s, border-color .15s; }
 .market-trackers-panel nav a svg { flex-shrink: 0; }
 .market-trackers-panel nav a:hover, .market-trackers-panel nav a:focus-visible { background: var(--accent-soft); border-color: var(--accent); }
 @media (max-width: 1000px) { .market-trackers-panel nav { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
