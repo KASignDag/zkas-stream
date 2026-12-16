@@ -346,6 +346,12 @@ export function ExchangesPage({ circulatingSupply }: { circulatingSupply: number
           <a href="https://coincheckup.com/coins/zkas" target="_blank" rel="noreferrer">CoinCheckup <ExternalLink size={12} /></a>
           <a href="https://www.coincarp.com/currencies/zkas/" target="_blank" rel="noreferrer">CoinCarp <ExternalLink size={12} /></a>
           <a href="https://www.coingecko.com/en/coins/zkas" target="_blank" rel="noreferrer">CoinGecko <ExternalLink size={12} /></a>
+          <a href="https://www.theblock.co/price/zkas" target="_blank" rel="noreferrer">The Block <ExternalLink size={12} /></a>
+          <a href="https://coinstats.app/coins/zkas/" target="_blank" rel="noreferrer">CoinStats <ExternalLink size={12} /></a>
+          <a href="https://defillama.com/token/ZKAS" target="_blank" rel="noreferrer">DefiLlama <ExternalLink size={12} /></a>
+          <a href="https://coingeography.com/markets/zkas" target="_blank" rel="noreferrer">CoinGeography <ExternalLink size={12} /></a>
+          <a href="https://www.coinaltura.com/coins/zkas" target="_blank" rel="noreferrer">CoinAltura <ExternalLink size={12} /></a>
+          <a href="https://www.coinfolytics.com/coins/zkas" target="_blank" rel="noreferrer">Coinfolytics <ExternalLink size={12} /></a>
         </nav>
       </section>
     </div>
