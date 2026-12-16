@@ -424,7 +424,9 @@ function hasCompletedMergedScan(value: DashboardData) {
 function hasProbeNodeDetails(value: DashboardData['merged']) {
   const found = value.found ?? 0;
   if (found <= 0) return true;
-  return value.nodes.filter((node) => node.kaspaDetected).length >= found;
+  const detailed = value.nodes.filter((node) => node.kaspaDetected).length;
+  // Aggregate scans remain valid when the public API withholds per-peer matches.
+  return detailed >= found || ((value.scannedAt ?? 0) > 0 && (value.checked ?? 0) > 0);
 }
 
 function hasAttributionValue(value: DashboardData['merged']) {
@@ -1013,14 +1015,13 @@ function attributionLabel(group: AttributionGroup, index: number) {
 function IntelligenceHome({ data, txValues, pulseTimes, onReference }: { data: DashboardData; txValues: Array<number | null>; pulseTimes: number[]; onReference: () => void }) {
   const groups = attributionGroups(data);
   const attributedBlocks = data.merged.attributionMatched ?? (groups.reduce((sum, g) => sum + g.blocks, 0) || null);
-  const weightedConfidence = weightedAttributionConfidence(groups);
-  const topShare = fractionPercent(groups[0]?.share ?? null);
   const mergeRate = pct(data.merged.found, data.merged.checked);
-  const attributionActive = (attributedBlocks ?? 0) > 0 && groups.length > 0;
+  const attributionSummaryActive = (attributedBlocks ?? 0) > 0;
+  const attributionDetailed = attributionSummaryActive && groups.length > 0;
   const attributionTimestamp = data.merged.attributionUpdatedAt;
   const attributionAgeMs = attributionTimestamp && attributionTimestamp > 0 ? Date.now() - (attributionTimestamp < 10_000_000_000 ? attributionTimestamp * 1000 : attributionTimestamp) : null;
   // One hour is a UI freshness threshold, not an official scanner SLA.
-  const attributionFresh = attributionActive && attributionAgeMs !== null && attributionAgeMs >= 0 && attributionAgeMs <= 3600000;
+  const attributionFresh = attributionSummaryActive && attributionAgeMs !== null && attributionAgeMs >= 0 && attributionAgeMs <= 3600000;
   const countries = data.publicNodes.totals.countries;
   return (
     <>
@@ -1028,20 +1029,17 @@ function IntelligenceHome({ data, txValues, pulseTimes, onReference }: { data: D
         <section className="panel intelligence-primary attribution-primary">
           <div className="panel-head">
             <div><span className="panel-icon"><GitMerge size={22} /></span><h2>Observed merged-mining attribution</h2></div>
-            <span className={`security-chip ${attributionFresh ? 'good' : ''}`}><i />{attributionFresh ? 'BLOCK ATTRIBUTION ACTIVE' : attributionActive ? 'LAST AVAILABLE ATTRIBUTION' : 'ATTRIBUTION UNAVAILABLE'}</span>
+            <span className={`security-chip ${attributionFresh ? 'good' : ''}`}><i />{attributionFresh ? (attributionDetailed ? 'BLOCK ATTRIBUTION ACTIVE' : 'ATTRIBUTION SUMMARY ACTIVE') : attributionSummaryActive ? 'LAST AVAILABLE SUMMARY' : 'ATTRIBUTION UNAVAILABLE'}</span>
           </div>
           <div className="attribution-flow">
             <div className="chain kas"><span>KASPA</span><b>Parent proof-of-work</b></div>
             <div className="merge-arrow"><Zap size={25} /><span>AuxPoW</span></div>
             <div className="chain zkas"><span>ZKAS</span><b>Observed child blocks</b></div>
             <div className="attribution-arrow">→</div>
-            <div className="chain attribution"><span>PUBLIC PIPELINE</span><b>Attribution groups</b></div>
+            <div className="chain attribution"><span>PUBLIC PIPELINE</span><b>{groups.length ? 'Attribution groups' : 'Attribution summary'}</b></div>
           </div>
-          <div className="intel-stat-row attribution-stat-row">
+          <div className="intel-stat-row attribution-stat-row attribution-summary-only">
             <div><span>Attributed blocks</span><b>{displayNumber(attributedBlocks, true)}</b></div>
-            <div><span>Unique attribution groups</span><b>{displayNumber(groups.length || null)}</b></div>
-            <div><span>Weighted confidence</span><b>{weightedConfidence === null ? '—' : `${fmt.format(fractionPercent(weightedConfidence) ?? 0)}%`}</b></div>
-            <div><span>Largest observed share</span><b>{topShare === null ? '—' : `${fmt.format(topShare)}%`}</b></div>
           </div>
           <div className="attribution-mini-list">
             {groups.slice(0, 4).map((group, index) => {
@@ -1053,9 +1051,9 @@ function IntelligenceHome({ data, txValues, pulseTimes, onReference }: { data: D
                 <small>{displayNumber(group.blocks, true)} blocks · {confidence === null ? 'confidence unavailable' : `${fmt.format(confidence)}% confidence`}</small>
               </div>;
             })}
-            {!groups.length && <div className="empty-mini">The public attribution feed has no usable groups in this snapshot. Network statistics are separate; missing attribution does not mean mining has stopped.</div>}
+            {!groups.length && <div className="empty-mini">{attributionSummaryActive ? `The public summary currently reports ${displayNumber(attributedBlocks, true)} matched block.` : 'No public attribution summary is currently available. Network statistics are separate; missing attribution does not mean mining has stopped.'}</div>}
           </div>
-          <p className="source-note"><ShieldCheck size={15} /> Shares are deduplicated by public Kaspa payout attribution so duplicate peer rows are not counted twice. Confidence is the API-reported attribution confidence.</p>
+          <p className="source-note"><ShieldCheck size={15} /> Attributed blocks are deduplicated by public Kaspa payout attribution so duplicate peer rows are not counted twice.</p>
         </section>
 
         <section className="panel signal-board">
@@ -1064,8 +1062,8 @@ function IntelligenceHome({ data, txValues, pulseTimes, onReference }: { data: D
             <Signal label="Block flow" value={data.bps === null ? '—' : `${fmt.format(data.bps)} BPS`} note="15-minute observed rate" />
             <Signal label="Network work" value={displayHashrate(data.hashrate)} note="public consensus estimate" />
             <Signal label="Visible peers" value={displayNumber(data.relay.activePeers ?? data.nodes)} note={`${displayNumber(countries)} countries in public view`} />
-            <Signal label="Attributed blocks" value={displayNumber(attributedBlocks, true)} note={`${displayNumber(groups.length || null)} unique attribution groups`} />
-            <Signal label="Attribution updated" value={attributionTimestamp ? scanAge(attributionTimestamp) : 'Unavailable'} note={attributionFresh ? 'public attribution pipeline' : 'last reported attribution update'} />
+            <Signal label="Attributed blocks" value={displayNumber(attributedBlocks, true)} note="deduplicated public pipeline" />
+            <Signal label="Attribution updated" value={attributionTimestamp ? scanAge(attributionTimestamp) : 'Unavailable'} note={attributionFresh ? (attributionDetailed ? 'public attribution pipeline' : 'aggregate public summary') : 'last reported attribution update'} />
           </div>
         </section>
       </section>
@@ -1180,6 +1178,7 @@ function WalletFeedbackForm() {
 
 function AttributionBreakdown({ data, limit }: { data: DashboardData; limit?: number }) {
   const groups = attributionGroups(data);
+  if (!groups.length) return null;
   const visible = typeof limit === 'number' ? groups.slice(0, limit) : groups;
   const matched = data.merged.attributionMatched ?? (groups.reduce((sum, g) => sum + g.blocks, 0) || null);
   return (
@@ -1250,7 +1249,7 @@ type KaspaMiningSnapshot = {
   source: string | null;
 };
 
-function NativeMergedVisibility({ matched }: { matched: number | null }) {
+function NativeMergedVisibility() {
   return (
     <section className="panel mining-visibility-panel">
       <div className="panel-head">
@@ -1260,7 +1259,6 @@ function NativeMergedVisibility({ matched }: { matched: number | null }) {
       <div className="mining-visibility-grid">
         <div><span>Native ZKas mining</span><b>Supported</b><small>Native kHeavyHash remains consensus-valid.</small></div>
         <div><span>AuxPoW merged mining</span><b>Supported</b><small>Kaspa parent proof-of-work can secure ZKas.</small></div>
-        <div><span>Observed merged attribution</span><b>{displayNumber(matched, true)}</b><small>Matched blocks in the public attribution pipeline.</small></div>
         <div><span>Solo miner count</span><b>Not public</b><small>Unique native miners cannot be enumerated reliably.</small></div>
       </div>
       <p className="source-note"><ShieldCheck size={15} /> The current public explorer API does not expose an authoritative per-block native-vs-AuxPoW classification, so ZKAS.stream does not invent a native block share or a solo-miner count.</p>
@@ -1485,7 +1483,7 @@ function SoloMiningIntelligence({ data }: { data: DashboardData }) {
           <div className="solo-live-condition"><span>ZKAS network hashrate</span><b>{displayHashrate(networkHps)}</b><small>public consensus work estimate</small></div>
           <div className="solo-live-condition"><span>ZKAS block flow</span><b>{liveBps === null ? '—' : `${fmt.format(liveBps)} BPS`}</b><small>observed public rate</small></div>
           <div className="solo-live-condition"><span>ZKAS difficulty</span><b>{displayNumber(data.difficulty, true)}</b><small>current consensus target difficulty</small></div>
-          <div className="solo-live-condition"><span>ZKAS miner payout</span><b>{payout === null ? '—' : `${fmt.format(payout)} ZKAS`}</b><small>100% of gross block emission · ZKrise</small></div>
+          <div className="solo-live-condition"><span>ZKAS miner payout</span><b>{payout === null ? '—' : `${fmt.format(payout)} ZKAS`}</b><small>100% of gross block emission</small></div>
           <div className="solo-live-condition"><span>Kaspa network hashrate</span><b>{displayHashrate(kaspa.hashrateHps)}</b><small>{kaspa.status === 'unavailable' ? 'live Kaspa input unavailable' : (kaspa.source ?? 'public Kaspa network estimate')}</small></div>
           <div className="solo-live-condition"><span>Kaspa block reward</span><b>{kaspa.blockRewardKas === null ? '—' : `${displayMiningEstimate(kaspa.blockRewardKas)} KAS`}</b><small>current public reward per block</small></div>
           <div className="solo-live-condition"><span>Kaspa price</span><b>{displayUsd(kaspa.priceUsd)}</b><small>current public USD price</small></div>
@@ -1529,12 +1527,6 @@ function SoloMiningIntelligence({ data }: { data: DashboardData }) {
 }
 function MergedIntelligencePage({ data }: { data: DashboardData }) {
   const genesis = useGenesisArchive();
-  const groups = attributionGroups(data);
-  const ratio = pct(data.merged.found, data.merged.checked);
-  const weightedConfidence = weightedAttributionConfidence(groups);
-  const topShare = fractionPercent(groups[0]?.share ?? null);
-  const matched = data.merged.attributionMatched ?? (groups.reduce((sum, g) => sum + g.blocks, 0) || null);
-  const mergedNodes = data.merged.nodes.filter((n) => n.kaspaDetected);
   return (
     <section className="page-stack">
       <section className="community-mining-tool">
@@ -1545,15 +1537,9 @@ function MergedIntelligencePage({ data }: { data: DashboardData }) {
         </div>
         <a href="https://zkas-mining.web.app" target="_blank" rel="noreferrer">Open calculator <ExternalLink size={16} /></a>
       </section>
-      <div className="privacy-callout"><GitMerge size={21} /><div><b>Merged-mining evidence + solo estimates, kept separate</b><span>Block attribution links observed merge-mined blocks to Kaspa payout attribution; the peer co-location probe is supporting evidence. The solo calculator is probability math based on the hashrate you enter and live public network estimates—it does not identify or monitor any specific miner.</span></div></div>
+      <div className="privacy-callout"><Gauge size={21} /><div><b>Mining estimates and public history, kept separate</b><span>The solo calculator uses the hashrate you enter and live public network estimates—it does not identify or monitor any specific miner.</span></div></div>
 
-      <div className="metric-grid mining-metrics attribution-metrics">
-        <MetricCard icon={<Boxes size={19} />} label="Attributed blocks" value={displayNumber(matched, true)} sub="Deduplicated public pipeline" accent />
-        <MetricCard icon={<GitMerge size={19} />} label="Attribution groups" value={displayNumber(groups.length || null)} sub="Unique payout groupings" />
-        <MetricCard icon={<ShieldCheck size={19} />} label="Weighted confidence" value={weightedConfidence === null ? '—' : `${fmt.format(fractionPercent(weightedConfidence) ?? 0)}%`} sub="Block-weighted API confidence" />
-        <MetricCard icon={<Zap size={19} />} label="Largest observed share" value={topShare === null ? '—' : `${fmt.format(topShare)}%`} sub="Of attributed blocks" />
-      </div>
-      <NativeMergedVisibility matched={matched} />
+      <NativeMergedVisibility />
       <section className="panel genesis-context-panel">
         <div className="panel-head">
           <div><span className="panel-icon"><Database size={20} /></span><h2>Network-wide payout history</h2></div>
@@ -1569,16 +1555,6 @@ function MergedIntelligencePage({ data }: { data: DashboardData }) {
       </section>
       <MiningDistributionPanel data={data} />
       <SoloMiningIntelligence data={data} />
-      <AttributionBreakdown data={data} />
-      <MergedPanel data={data} />
-      <div className="metric-grid mining-metrics co-location-metrics">
-        <MetricCard icon={<GitMerge size={19} />} label="Co-located peers" value={displayNumber(data.merged.found)} sub="Kaspa node detected in last probe" />
-        <MetricCard icon={<Network size={19} />} label="Peers checked" value={displayNumber(data.merged.checked)} sub={`of ${displayNumber(data.merged.peers)} visible peers`} />
-        <MetricCard icon={<Zap size={19} />} label="Observable co-location" value={ratio === null ? '—' : `${fmt.format(ratio)}%`} sub="Probe signal, not block share" />
-        <MetricCard icon={<Clock3 size={19} />} label="Last completed probe" value={scanAge(data.merged.scannedAt)} sub="Public scanner cadence" />
-      </div>
-      <section className="two-col"><MergedCountryBreakdown data={data} /><MergedClientSummary nodes={mergedNodes} /></section>
-      <MergedPeersTable nodes={data.merged.nodes} ports={data.merged.ports} />
     </section>
   );
 }
@@ -1598,7 +1574,7 @@ function MergedClientSummary({ nodes }: { nodes: DashboardData['merged']['nodes'
   );
 }
 
-function MergedPeersTable({ nodes, ports }: { nodes: DashboardData['merged']['nodes']; ports: number[] }) {
+function MergedPeersTable({ nodes, ports, aggregateFound }: { nodes: DashboardData['merged']['nodes']; ports: number[]; aggregateFound: number | null }) {
   return (
     <section className="panel table-panel expanded">
       <div className="panel-head"><div><span className="panel-icon"><GitMerge size={20} /></span><h2>Visible co-location signals</h2></div><span className="privacy-chip"><ShieldCheck size={14} /> MASKED</span></div>
@@ -1609,7 +1585,7 @@ function MergedPeersTable({ nodes, ports }: { nodes: DashboardData['merged']['no
           const payout = (n.attributionAddresses ?? [])[0]?.address;
           return <tr key={`${n.id}-${i}`}><td><code className="soft-code">{short(n.id, 6)}</code></td><td>{n.countryName || n.countryCode || 'Unknown'}</td><td><code className="soft-code">{n.network || '—'}</code></td><td><span className="pill">{n.checked === null ? 'Waiting' : n.checked ? 'Checked' : 'Pending'}</span></td><td><span className={`pill ${n.kaspaDetected ? 'positive-pill' : ''}`}>{n.kaspaDetected ? 'Observed' : '—'}</span></td><td>{displayNumber(n.attributedBlocks, true)}</td><td>{share === null ? '—' : `${fmt.format(share)}%`}</td><td>{confidence === null ? '—' : `${fmt.format(confidence)}%`}</td><td><code className="soft-code">{payout ? short(payout, 8) : '—'}</code></td></tr>;
         })}
-        {!nodes.length && <tr><td colSpan={9} className="empty-cell">Waiting for public merged-mining data.</td></tr>}
+        {!nodes.length && <tr><td colSpan={9} className="empty-cell">{(aggregateFound ?? 0) > 0 ? `Aggregate scan reports ${displayNumber(aggregateFound)} co-located peers; per-peer match details are not published in this snapshot.` : 'Waiting for public merged-mining data.'}</td></tr>}
       </tbody></table></div>
       <p className="table-footnote">Kaspa ports scanned by the peer-probe backend: {ports.length ? ports.join(', ') : 'not reported'}. Attribution values come from the separate public block-observation pipeline; identical payout attributions can appear on multiple peer rows and are deduplicated in the share charts above.</p>
     </section>
@@ -1936,8 +1912,6 @@ function HistoryPage({ data, history, range, onRange }: { data: DashboardData; h
         <HistoryMetric icon={<Gauge size={19} />} label="Difficulty" value={displayNumber(latestDifficulty, true)} delta={difficultyDelta === null ? 'Chain history loading' : `${signed(difficultyDelta)} · chain-derived`} />
         <HistoryMetric icon={<Network size={19} />} label="Visible nodes" value={displayNumber(last?.visibleNodes ?? null)} delta={signed(nodesDelta, '')} />
         <HistoryMetric icon={<GitMerge size={19} />} label="Attributed blocks" value={displayNumber(last?.attributedBlocks ?? null, true)} delta={signed(attributedDelta, '')} />
-        <HistoryMetric icon={<TrendingUp size={19} />} label="Largest observed share" value={last?.largestSharePct === null || last?.largestSharePct === undefined ? '—' : `${fmt.format(last.largestSharePct)}%`} delta={shareDelta === null ? 'Collecting observer history' : `${signed(shareDelta, '')} pts`} />
-        <HistoryMetric icon={<ShieldCheck size={19} />} label="Weighted confidence" value={last?.weightedConfidencePct === null || last?.weightedConfidencePct === undefined ? '—' : `${fmt.format(last.weightedConfidencePct)}%`} delta="Observer-tracked attribution confidence" />
         <HistoryMetric icon={<Zap size={19} />} label="Observable co-location" value={last?.coLocationPct === null || last?.coLocationPct === undefined ? '—' : `${fmt.format(last.coLocationPct)}%`} delta={coLocationDelta === null ? 'Collecting observer history' : `${signed(coLocationDelta, '')} pts`} />
         <HistoryMetric icon={<Server size={19} />} label="Co-located peers" value={displayNumber(last?.coLocatedPeers ?? null)} delta={last?.peersChecked ? `${displayNumber(last.coLocatedPeers)} of ${displayNumber(last.peersChecked)} checked · observer history` : 'Observer history'} />
       </div>
@@ -3002,7 +2976,7 @@ function MiningPage({ data, diffValues, pulseTimes }: { data: DashboardData; dif
       <div className="metric-grid mining-metrics">
         <MetricCard icon={<Gauge size={19} />} label="Network hashrate" value={displayHashrate(data.hashrate)} sub="Public network estimate" accent />
         <MetricCard icon={<Activity size={19} />} label="BPS" value={displayNumber(data.bps)} sub="Block production" />
-        <MetricCard icon={<CircleDollarSign size={19} />} label="Miner payout" value={`${displayNumber(minerPayout(data.reward))} ZKAS`} sub="100% of gross block emission · ZKrise" />
+        <MetricCard icon={<CircleDollarSign size={19} />} label="Miner payout" value={`${displayNumber(minerPayout(data.reward))} ZKAS`} sub="100% of gross block emission" />
         <MetricCard icon={<GitMerge size={19} />} label="Co-located peers" value={displayNumber(data.merged.found)} sub="Kaspa node detected" />
       </div>
       <div className="panel"><div className="panel-head"><div><span className="panel-icon"><Gauge size={20} /></span><h2>Network difficulty</h2></div><span className="range-chip">15M</span></div><SparkChart values={diffValues} labels={pulseTimes} height={240} /></div>

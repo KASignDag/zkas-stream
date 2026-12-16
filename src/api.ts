@@ -256,6 +256,28 @@ async function getJson(path: string, signal?: AbortSignal, timeoutMs = 8000): Pr
   }
 }
 
+async function getSameOriginJson(path: string, signal?: AbortSignal, timeoutMs = 8000): Promise<unknown> {
+  const controller = new AbortController();
+  const timeout = window.setTimeout(() => controller.abort(), timeoutMs);
+  const forwardAbort = () => controller.abort();
+  signal?.addEventListener('abort', forwardAbort, { once: true });
+
+  try {
+    const response = await fetch(path, {
+      signal: controller.signal,
+      headers: { Accept: 'application/json' },
+      cache: 'no-store',
+    });
+    if (!response.ok) throw new Error(`${response.status} ${response.statusText}`);
+    if (response.status === 204) return null;
+    const text = await response.text();
+    return text ? JSON.parse(text) : null;
+  } finally {
+    window.clearTimeout(timeout);
+    signal?.removeEventListener('abort', forwardAbort);
+  }
+}
+
 function normalizeTimestamp(value: unknown): number {
   const n = numberish(value);
   if (n !== null) return n < 10_000_000_000 ? n * 1000 : n;
@@ -460,7 +482,7 @@ function normalizeMerged(raw: unknown) {
     reachable: rows.length ? rows.filter((r) => r.reachable).length : null,
     found: pickNumber(root, ['merged', 'foundCount', 'mergedCount', 'peersFound']) ?? (rows.filter((r) => r.kaspaDetected).length || null),
     attributionMatched: pickNumber(root, ['attributionMatched']),
-    attributionUpdatedAt: pickNumber(root, ['attribution', 'attributionUpdatedAt']),
+    attributionUpdatedAt: pickNumber(root, ['attributionUpdatedAt', 'attribution.attributionUpdatedAt', 'attribution']),
     ports,
     nodes: rows,
   };
@@ -619,6 +641,13 @@ export async function fetchDashboard(signal?: AbortSignal): Promise<DashboardDat
     const batchResults = await Promise.all(
       batch.map(async ([key, path]) => {
         try {
+          if (key === 'merged') {
+            try {
+              return [key, await getSameOriginJson('/api/merged-mining', signal)] as const;
+            } catch {
+              return [key, await getJson(path, signal)] as const;
+            }
+          }
           return [key, await getJson(path, signal)] as const;
         } catch {
           return [key, null] as const;
