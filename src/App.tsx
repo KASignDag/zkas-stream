@@ -913,7 +913,9 @@ function VisitorCounter() {
 
   useEffect(() => {
     const controller = new AbortController();
-    fetch('https://counterapi.com/api/zkas.stream/view/site-visitors?unique=true', {
+    fetch('/api/visitors', {
+      method: 'POST',
+      credentials: 'same-origin',
       signal: controller.signal,
     })
       .then((response) => {
@@ -929,9 +931,9 @@ function VisitorCounter() {
   }, []);
 
   return (
-    <div className="desktop-visitor-count" title="Unique visitors counted since September 2026">
+    <div className="desktop-visitor-count" title="Approximate browser visits, including a manually initialized baseline of 5,000">
       <UsersRound size={15} />
-      <span>Visitors</span>
+      <span>Visitors (est.)</span>
       <b>{visitors === null ? '—' : visitors.toLocaleString()}</b>
     </div>
   );
