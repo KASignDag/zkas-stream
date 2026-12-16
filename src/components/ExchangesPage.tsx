@@ -337,7 +337,7 @@ export function ExchangesPage({ circulatingSupply }: { circulatingSupply: number
       <section className="panel market-trackers-panel" aria-labelledby="market-trackers-title">
         <div>
           <span className="panel-icon"><ExternalLink size={19} /></span>
-          <div><h2 id="market-trackers-title">Market Trackers</h2><p>Independent ZKAS market profiles and pricing pages.</p></div>
+          <div><h2 id="market-trackers-title">ZKAS Market Trackers</h2><p>Independent ZKAS market profiles and pricing pages.</p></div>
         </div>
         <nav aria-label="ZKAS market tracker links">
           <a href="https://coincodex.com/crypto/zkas/" target="_blank" rel="noreferrer"><img src="https://www.google.com/s2/favicons?domain=coincodex.com&amp;sz=64" alt="" width={28} height={28} loading="lazy" referrerPolicy="no-referrer" onError={(event) => { event.currentTarget.style.display = 'none'; }} /><span>CoinCodex</span><ExternalLink size={12} /></a>
