@@ -12,6 +12,7 @@ type MarketFeed = {
   pair: string;
   interval: Interval;
   ticker: {
+    sourceTimestamp?: number;
     lastPrice: number;
     changePercent: number;
     high24h: number;
@@ -298,7 +299,7 @@ export function ExchangesPage({ circulatingSupply }: { circulatingSupply: number
       {lowLiquidity && <div className="exchange-warning"><TriangleAlert size={19} /><div><b>Low-liquidity market</b><span>The last trade can differ substantially from the price available to buyers or sellers. Check the live bid and ask before using the last price as a market value.</span></div></div>}
 
       <section className="exchange-price-dock" aria-live="polite">
-        <div><span>{feed?.exchange.name || exchangeNames[activeSelected]} · ZKAS / USDT</span><small>Live exchange market</small></div>
+        <div><span>{feed?.exchange.name || exchangeNames[activeSelected]} · ZKAS / USDT</span><small>{ticker?.sourceTimestamp ? `XT ticker timestamp: ${new Date(ticker.sourceTimestamp).toLocaleString()}` : feed ? 'Live exchange market' : 'Market feed unavailable'}</small></div>
         <div><small>LAST TRADE</small><strong>{usd(ticker?.lastPrice)}</strong><em className={(ticker?.changePercent ?? 0) >= 0 ? 'positive' : 'negative'}>{ticker ? `${ticker.changePercent >= 0 ? '+' : ''}${ticker.changePercent.toFixed(2)}% 24h` : '—'}</em></div>
       </section>
 
