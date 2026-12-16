@@ -239,7 +239,6 @@ export function ExchangesPage({ circulatingSupply }: { circulatingSupply: number
   const bidBelowAsk = ticker?.bestAsk && (ticker.bestBid ?? 0) > 0
     ? ((ticker.bestAsk - (ticker.bestBid ?? 0)) / ticker.bestAsk) * 100
     : null;
-  const lowLiquidity = bidBelowAsk !== null && bidBelowAsk >= 10;
   const liveCount = exchangeIds.filter((exchangeId) => feeds[exchangeId]?.ticker && !errors[exchangeId]).length;
   const combinedMarket = useMemo(() => {
     const markets = combinedMarketExchangeIds.flatMap((exchangeId) => {
@@ -296,7 +295,6 @@ export function ExchangesPage({ circulatingSupply }: { circulatingSupply: number
         })}
       </div>
 
-      {lowLiquidity && <div className="exchange-warning"><TriangleAlert size={19} /><div><b>Low-liquidity market</b><span>The last trade can differ substantially from the price available to buyers or sellers. Check the live bid and ask before using the last price as a market value.</span></div></div>}
 
       <section className="exchange-price-dock" aria-live="polite">
         <div><span>{feed?.exchange.name || exchangeNames[activeSelected]} · ZKAS / USDT</span><small>{ticker?.sourceTimestamp ? `XT ticker timestamp: ${new Date(ticker.sourceTimestamp).toLocaleString()}` : feed ? 'Live exchange market' : 'Market feed unavailable'}</small></div>
