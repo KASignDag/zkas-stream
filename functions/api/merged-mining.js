@@ -5,7 +5,13 @@ function numberOrNull(value) {
   return Number.isFinite(number) ? number : null;
 }
 
-export async function onRequestGet() {
+export async function onRequest({ request }) {
+  if (request.method !== 'GET') {
+    return new Response('Method Not Allowed', {
+      status: 405,
+      headers: { Allow: 'GET' },
+    });
+  }
   try {
     const response = await fetch(UPSTREAM_URL, {
       headers: { Accept: 'application/json' },
@@ -63,9 +69,3 @@ export async function onRequestGet() {
   }
 }
 
-export function onRequest() {
-  return new Response('Method Not Allowed', {
-    status: 405,
-    headers: { Allow: 'GET' },
-  });
-}
