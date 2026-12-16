@@ -174,7 +174,7 @@ function OrderBook({ feed }: { feed: MarketFeed | null }) {
 
 export function ExchangesPage({ circulatingSupply }: { circulatingSupply: number | null }) {
   const [feeds, setFeeds] = useState<Partial<Record<ExchangeId, MarketFeed>>>({});
-  const [selected, setSelected] = useState<ExchangeId>('xt');
+  const [selected, setSelected] = useState<ExchangeId>('nonkyc');
   const [interval, setInterval] = useState<Interval>('15m');
   const [loading, setLoading] = useState(true);
   const [errors, setErrors] = useState<Partial<Record<ExchangeId, string>>>({});
