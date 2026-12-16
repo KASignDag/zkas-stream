@@ -1966,3 +1966,16 @@ footer { width: min(1320px, calc(100% - 40px)); margin: 0 auto; padding: 22px 0 
 .zkrise-update li b { color: var(--text); }
 .zkrise-update details p { color: var(--muted); font-size: 12px; line-height: 1.65; }
 @media (max-width: 600px) { .zkrise-update .panel-head { align-items: flex-start; flex-wrap: wrap; gap: 12px; } }
+
+
+/* Market tracker cards: scoped to the exchange directory. */
+.market-trackers-panel { display: flex; flex-direction: column; align-items: stretch; gap: 16px; padding: 20px; }
+.market-trackers-panel > div { align-items: center; }
+.market-trackers-panel p { font-size: 12px; }
+.market-trackers-panel nav { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; width: 100%; }
+.market-trackers-panel nav a { display: flex; justify-content: center; align-items: center; gap: 8px; min-height: 58px; padding: 12px 8px; border-radius: 12px; font-size: 12px; text-align: center; transition: background .15s, border-color .15s; }
+.market-trackers-panel nav a svg { flex-shrink: 0; }
+.market-trackers-panel nav a:hover, .market-trackers-panel nav a:focus-visible { background: var(--accent-soft); border-color: var(--accent); }
+@media (max-width: 1000px) { .market-trackers-panel nav { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 600px) { .market-trackers-panel nav { grid-template-columns: repeat(2, minmax(0, 1fr)); } .market-trackers-panel { padding: 15px; } }
+@media (prefers-reduced-motion: reduce) { .market-trackers-panel nav a { transition: none; } }
