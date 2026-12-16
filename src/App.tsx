@@ -2371,6 +2371,8 @@ function RustyKaspaPoolMonitor() {
     };
   }, []);
 
+  if (!loading && failed && !snapshot) return null;
+
   const sourceUrl = snapshot?.sourceUrl || 'https://rkstratum.rustykaspa.org/bridges/rkstratum-pool';
   const statusLabel = snapshot?.stale ? 'STALE SNAPSHOT' : snapshot?.status === 'online' ? 'ONLINE' : failed ? 'UNAVAILABLE' : 'LOADING';
   const stats = snapshot ? [
