@@ -117,22 +117,21 @@ async function xtMarket(pair, interval) {
     return payload.result;
   };
   const [info, rows, depth, klines] = await Promise.all([
-    get('symbol'), get('ticker/24h'), get('depth','&limit=50'), get('kline','&interval='+interval+'&limit=200')
+    get('symbol').catch(() => null), get('ticker/24h'), get('depth','&limit=50').catch(() => null), get('kline','&interval='+interval+'&limit=200').catch(() => null)
   ]);
-  const market = info.symbols?.find(x=>x.symbol?.toLowerCase()===symbol);
+  const market = info?.symbols?.find(x=>x.symbol?.toLowerCase()===symbol);
   const t = Array.isArray(rows) && rows.find(x=>x.s?.toLowerCase()===symbol);
   const pos = x => x != null && x !== '' && Number.isFinite(Number(x)) && Number(x)>0;
-  if (!market || market.state !== 'ONLINE' || market.tradingEnabled !== true || !t ||
+  if ((market && (market.state !== 'ONLINE' || market.tradingEnabled !== true)) || !t ||
       ![t.c,t.o,t.h,t.l,t.q,t.v,t.t].every(pos) || Math.abs(Date.now()-Number(t.t))>300000)
     throw new Error('XT active market data not verified');
   const levels = rows => {
-    if (!Array.isArray(rows)) throw new Error('XT invalid depth');
+    if (!Array.isArray(rows)) return [];
     return rows.filter(x=>Array.isArray(x)&&pos(x[0])&&pos(x[1])).map(x=>({price:Number(x[0]),quantity:Number(x[1]),orders:1}));
   };
-  const bids=levels(depth.bids).sort((a,b)=>b.price-a.price);
-  const asks=levels(depth.asks).sort((a,b)=>a.price-b.price);
-  if (!Array.isArray(klines)) throw new Error('XT invalid candles');
-  const candles=klines.filter(x=>[x.t,x.o,x.h,x.l,x.c].every(pos)&&x.q!=null&&Number.isFinite(Number(x.q))&&Number(x.q)>=0)
+  const bids=levels(depth?.bids).sort((a,b)=>b.price-a.price);
+  const asks=levels(depth?.asks).sort((a,b)=>a.price-b.price);
+  const candles=(Array.isArray(klines) ? klines : []).filter(x=>[x.t,x.o,x.h,x.l,x.c].every(pos)&&x.q!=null&&Number.isFinite(Number(x.q))&&Number(x.q)>=0)
     .map(x=>({time:Math.floor(Number(x.t)/1000),open:Number(x.o),high:Number(x.h),low:Number(x.l),close:Number(x.c),volume:Number(x.q)})).sort((a,b)=>a.time-b.time);
   return {ticker:{lastPrice:Number(t.c),changePercent:(Number(t.c)/Number(t.o)-1)*100,high24h:Number(t.h),low24h:Number(t.l),volume24h:Number(t.q),quoteVolume24h:Number(t.v),trades24h:null,bestBid:bids[0]?.price??null,bestAsk:asks[0]?.price??null},orderbook:{bids,asks},candles,trades:[],chartSource:'XT public spot candles'};
 }
