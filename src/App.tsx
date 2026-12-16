@@ -1053,7 +1053,7 @@ function IntelligenceHome({ data, txValues, pulseTimes, onReference }: { data: D
             })}
             {!groups.length && <div className="empty-mini">{attributionSummaryActive ? `The public summary currently reports ${displayNumber(attributedBlocks, true)} matched block.` : 'No public attribution summary is currently available. Network statistics are separate; missing attribution does not mean mining has stopped.'}</div>}
           </div>
-          <p className="source-note"><ShieldCheck size={15} /> Shares are deduplicated by public Kaspa payout attribution so duplicate peer rows are not counted twice. Confidence is the API-reported attribution confidence.</p>
+          <p className="source-note"><ShieldCheck size={15} /> Attributed blocks are deduplicated by public Kaspa payout attribution so duplicate peer rows are not counted twice.</p>
         </section>
 
         <section className="panel signal-board">
