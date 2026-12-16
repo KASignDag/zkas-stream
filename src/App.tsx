@@ -1042,9 +1042,9 @@ function IntelligenceHome({ data, txValues, pulseTimes, onReference }: { data: D
           </div>
           <div className="intel-stat-row attribution-stat-row">
             <div><span>Attributed blocks</span><b>{displayNumber(attributedBlocks, true)}</b></div>
-            <div><span>Unique attribution groups</span><b>{displayNumber(groups.length || null)}</b></div>
-            <div><span>Weighted confidence</span><b>{weightedConfidence === null ? '—' : `${fmt.format(fractionPercent(weightedConfidence) ?? 0)}%`}</b></div>
-            <div><span>Largest observed share</span><b>{topShare === null ? '—' : `${fmt.format(topShare)}%`}</b></div>
+            <div><span>Unique attribution groups</span><b>{groups.length ? displayNumber(groups.length) : 'Unavailable'}</b></div>
+            <div><span>Weighted confidence</span><b>{weightedConfidence === null ? 'Unavailable' : `${fmt.format(fractionPercent(weightedConfidence) ?? 0)}%`}</b></div>
+            <div><span>Largest observed share</span><b>{topShare === null ? 'Unavailable' : `${fmt.format(topShare)}%`}</b></div>
           </div>
           <div className="attribution-mini-list">
             {groups.slice(0, 4).map((group, index) => {
@@ -1067,7 +1067,7 @@ function IntelligenceHome({ data, txValues, pulseTimes, onReference }: { data: D
             <Signal label="Block flow" value={data.bps === null ? '—' : `${fmt.format(data.bps)} BPS`} note="15-minute observed rate" />
             <Signal label="Network work" value={displayHashrate(data.hashrate)} note="public consensus estimate" />
             <Signal label="Visible peers" value={displayNumber(data.relay.activePeers ?? data.nodes)} note={`${displayNumber(countries)} countries in public view`} />
-            <Signal label="Attributed blocks" value={displayNumber(attributedBlocks, true)} note={`${displayNumber(groups.length || null)} unique attribution groups`} />
+            <Signal label="Attributed blocks" value={displayNumber(attributedBlocks, true)} note={`${groups.length ? displayNumber(groups.length) : 'Unavailable'} unique attribution groups`} />
             <Signal label="Attribution updated" value={attributionTimestamp ? scanAge(attributionTimestamp) : 'Unavailable'} note={attributionFresh ? (attributionDetailed ? 'public attribution pipeline' : 'aggregate public summary') : 'last reported attribution update'} />
           </div>
         </section>
@@ -1552,9 +1552,9 @@ function MergedIntelligencePage({ data }: { data: DashboardData }) {
 
       <div className="metric-grid mining-metrics attribution-metrics">
         <MetricCard icon={<Boxes size={19} />} label="Attributed blocks" value={displayNumber(matched, true)} sub="Deduplicated public pipeline" accent />
-        <MetricCard icon={<GitMerge size={19} />} label="Attribution groups" value={displayNumber(groups.length || null)} sub={matched && !groups.length ? 'Not published in current snapshot' : 'Unique payout groupings'} />
-        <MetricCard icon={<ShieldCheck size={19} />} label="Weighted confidence" value={weightedConfidence === null ? '—' : `${fmt.format(fractionPercent(weightedConfidence) ?? 0)}%`} sub={matched && weightedConfidence === null ? 'Not published in current snapshot' : 'Block-weighted API confidence'} />
-        <MetricCard icon={<Zap size={19} />} label="Largest observed share" value={topShare === null ? '—' : `${fmt.format(topShare)}%`} sub={matched && topShare === null ? 'Not published in current snapshot' : 'Of attributed blocks'} />
+        <MetricCard icon={<GitMerge size={19} />} label="Attribution groups" value={groups.length ? displayNumber(groups.length) : 'Unavailable'} sub={matched && !groups.length ? 'Not published in current snapshot' : 'Unique payout groupings'} />
+        <MetricCard icon={<ShieldCheck size={19} />} label="Weighted confidence" value={weightedConfidence === null ? 'Unavailable' : `${fmt.format(fractionPercent(weightedConfidence) ?? 0)}%`} sub={matched && weightedConfidence === null ? 'Not published in current snapshot' : 'Block-weighted API confidence'} />
+        <MetricCard icon={<Zap size={19} />} label="Largest observed share" value={topShare === null ? 'Unavailable' : `${fmt.format(topShare)}%`} sub={matched && topShare === null ? 'Not published in current snapshot' : 'Of attributed blocks'} />
       </div>
       <NativeMergedVisibility matched={matched} />
       <section className="panel genesis-context-panel">
