@@ -1581,7 +1581,7 @@ function MergedIntelligencePage({ data }: { data: DashboardData }) {
         <MetricCard icon={<Clock3 size={19} />} label="Last completed probe" value={scanAge(data.merged.scannedAt)} sub="Public scanner cadence" />
       </div>
       <section className="two-col"><MergedCountryBreakdown data={data} /><MergedClientSummary nodes={mergedNodes} /></section>
-      <MergedPeersTable nodes={data.merged.nodes} ports={data.merged.ports} />
+      <MergedPeersTable nodes={mergedNodes} ports={data.merged.ports} aggregateFound={data.merged.found} />
     </section>
   );
 }
@@ -1601,7 +1601,7 @@ function MergedClientSummary({ nodes }: { nodes: DashboardData['merged']['nodes'
   );
 }
 
-function MergedPeersTable({ nodes, ports }: { nodes: DashboardData['merged']['nodes']; ports: number[] }) {
+function MergedPeersTable({ nodes, ports, aggregateFound }: { nodes: DashboardData['merged']['nodes']; ports: number[]; aggregateFound: number | null }) {
   return (
     <section className="panel table-panel expanded">
       <div className="panel-head"><div><span className="panel-icon"><GitMerge size={20} /></span><h2>Visible co-location signals</h2></div><span className="privacy-chip"><ShieldCheck size={14} /> MASKED</span></div>
@@ -1612,7 +1612,7 @@ function MergedPeersTable({ nodes, ports }: { nodes: DashboardData['merged']['no
           const payout = (n.attributionAddresses ?? [])[0]?.address;
           return <tr key={`${n.id}-${i}`}><td><code className="soft-code">{short(n.id, 6)}</code></td><td>{n.countryName || n.countryCode || 'Unknown'}</td><td><code className="soft-code">{n.network || '—'}</code></td><td><span className="pill">{n.checked === null ? 'Waiting' : n.checked ? 'Checked' : 'Pending'}</span></td><td><span className={`pill ${n.kaspaDetected ? 'positive-pill' : ''}`}>{n.kaspaDetected ? 'Observed' : '—'}</span></td><td>{displayNumber(n.attributedBlocks, true)}</td><td>{share === null ? '—' : `${fmt.format(share)}%`}</td><td>{confidence === null ? '—' : `${fmt.format(confidence)}%`}</td><td><code className="soft-code">{payout ? short(payout, 8) : '—'}</code></td></tr>;
         })}
-        {!nodes.length && <tr><td colSpan={9} className="empty-cell">Waiting for public merged-mining data.</td></tr>}
+        {!nodes.length && <tr><td colSpan={9} className="empty-cell">{(aggregateFound ?? 0) > 0 ? `Aggregate scan reports ${displayNumber(aggregateFound)} co-located peers; per-peer match details are not published in this snapshot.` : 'Waiting for public merged-mining data.'}</td></tr>}
       </tbody></table></div>
       <p className="table-footnote">Kaspa ports scanned by the peer-probe backend: {ports.length ? ports.join(', ') : 'not reported'}. Attribution values come from the separate public block-observation pipeline; identical payout attributions can appear on multiple peer rows and are deduplicated in the share charts above.</p>
     </section>
