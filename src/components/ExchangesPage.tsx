@@ -3,7 +3,7 @@ import { Activity, BarChart3, BookOpen, ExternalLink, RefreshCw, TriangleAlert }
 import { fetchKasUsd } from '../otc';
 
 type Interval = '5m' | '15m' | '1h' | '4h' | '1d';
-type ExchangeId = 'nonkyc';
+type ExchangeId = 'nonkyc' | 'xt';
 type Candle = { time: number; open: number; high: number; low: number; close: number; volume: number };
 type Level = { price: number; quantity: number; orders: number };
 type Trade = { trade_id: string; side: 'buy' | 'sell'; quantity: number; price: number; total: number; executed_at: string };
@@ -30,11 +30,12 @@ type MarketFeed = {
 };
 
 // Enable additional markets only after independent confirmation of active trading.
-const exchangeIds: ExchangeId[] = ['nonkyc'];
+const exchangeIds: ExchangeId[] = ['nonkyc', 'xt'];
 const combinedMarketExchangeIds = exchangeIds;
-const exchangeNames: Record<ExchangeId, string> = { nonkyc: 'NonKYC' };
+const exchangeNames: Record<ExchangeId, string> = { nonkyc: 'NonKYC', xt: 'XT.COM' };
 const fallbackTradeUrls: Record<ExchangeId, string> = {
   nonkyc: 'https://nonkyc.io/market/ZKAS_USDT',
+  xt: 'https://www.xt.com/en/trade/zkas_usdt',
 };
 const referralUrls: Partial<Record<ExchangeId, string>> = {
   nonkyc: 'https://nonkyc.io?ref=6aa147b8bced0db41698e572',
@@ -154,13 +155,13 @@ function OrderBook({ feed }: { feed: MarketFeed | null }) {
         <span>{usd(level.price * level.quantity, 2)}</span>
       </div>
     ))
-    : <div className="exchange-book-empty">No open {side === 'ask' ? 'sell' : 'buy'} orders</div>;
+    : <div className="exchange-book-empty">{feed ? `No open ${side === 'ask' ? 'sell' : 'buy'} orders` : 'Order book unavailable'}</div>;
 
   return (
     <section className="panel exchange-orderbook-panel">
       <div className="exchange-orderbook-head">
         <div><span className="panel-icon"><BookOpen size={20} /></span><div><h2>Order book</h2><p>{feed?.exchange.name ?? 'Exchange'} · Open ZKAS/USDT orders</p></div></div>
-        <span className="range-chip">LIVE</span>
+        <span className="range-chip">{feed ? "LIVE" : "UNAVAILABLE"}</span>
       </div>
       <div className="exchange-book-columns"><span>Price (USDT)</span><span>Amount (ZKAS)</span><span>Total (USDT)</span></div>
       <div className="exchange-book-side asks">{renderRows(asks, 'ask')}</div>
@@ -184,33 +185,37 @@ export function ExchangesPage({ circulatingSupply }: { circulatingSupply: number
 
   useEffect(() => {
     let stopped = false;
-    let controller: AbortController | null = null;
-    async function refresh() {
-      controller?.abort();
-      controller = new AbortController();
-      const results = await Promise.allSettled(exchangeIds.map(async (exchangeId) => {
-        const response = await fetch(`/api/exchange-market?exchange=${exchangeId}&pair=ZKAS_USDT&interval=${interval}`, { signal: controller?.signal, cache: 'no-store' });
-        if (!response.ok) throw new Error(`${exchangeNames[exchangeId]} feed is temporarily unavailable.`);
-        return await response.json() as MarketFeed;
-      }));
-      if (stopped || controller.signal.aborted) return;
-      const nextErrors: Partial<Record<ExchangeId, string>> = {};
-      setFeeds((previous) => {
-        const next = { ...previous };
-        results.forEach((result, index) => {
-          const exchangeId = exchangeIds[index];
-          if (result.status === 'fulfilled') next[exchangeId] = result.value;
-          else nextErrors[exchangeId] = result.reason instanceof Error ? result.reason.message : `${exchangeNames[exchangeId]} unavailable`;
-        });
-        return next;
-      });
-      setErrors(nextErrors);
-      setLoading(false);
+    const controllers = new Map<ExchangeId, AbortController>();
+    async function refresh(exchangeId: ExchangeId) {
+      if (controllers.has(exchangeId)) return;
+      const controller = new AbortController();
+      controllers.set(exchangeId, controller);
+      const timeout = window.setTimeout(()=>controller.abort(), 9000);
+      try {
+        const response = await fetch(`/api/exchange-market?exchange=${exchangeId}&pair=ZKAS_USDT&interval=${interval}`, {signal:controller.signal,cache:'no-store'});
+        if (!response.ok) throw new Error('Feed unavailable');
+        const value = await response.json() as MarketFeed;
+        if (value.exchange?.id !== exchangeId || !value.ticker || !Number.isFinite(value.ticker.lastPrice) || value.ticker.lastPrice <= 0) throw new Error('Invalid market feed');
+        if (!stopped) {
+          setFeeds(previous=>({...previous,[exchangeId]:value}));
+          setErrors(previous=>{const next={...previous};delete next[exchangeId];return next;});
+        }
+      } catch {
+        if (!stopped) {
+          setFeeds(previous=>{const next={...previous};delete next[exchangeId];return next;});
+          setErrors(previous=>({...previous,[exchangeId]:exchangeNames[exchangeId]+' feed temporarily unavailable.'}));
+        }
+      } finally {
+        window.clearTimeout(timeout);
+        controllers.delete(exchangeId);
+        if (!stopped) setLoading(false);
+      }
     }
+    const refreshAll = () => exchangeIds.forEach(id=>void refresh(id));
     setLoading(true);
-    void refresh();
-    const timer = window.setInterval(refresh, 10_000);
-    return () => { stopped = true; controller?.abort(); window.clearInterval(timer); };
+    refreshAll();
+    const timer=window.setInterval(refreshAll,10000);
+    return ()=>{stopped=true;controllers.forEach(c=>c.abort());window.clearInterval(timer);};
   }, [interval]);
 
   useEffect(() => {
@@ -255,6 +260,7 @@ export function ExchangesPage({ circulatingSupply }: { circulatingSupply: number
     };
   }, [circulatingSupply, feeds, errors]);
   const allMarketsSummary = combinedMarket;
+  const marketSources = exchangeIds.filter(id=>{const t=feeds[id]?.ticker;return !errors[id] && t && Number.isFinite(t.volume24h) && t.volume24h>0 && Number.isFinite(t.quoteVolume24h) && t.quoteVolume24h>0;}).map(id=>exchangeNames[id]).join(' + ') || 'No verified volume';
   const averagePriceKas = allMarketsSummary.weightedPrice !== null && kasUsd !== null && kasUsd > 0
     ? allMarketsSummary.weightedPrice / kasUsd
     : null;
@@ -262,25 +268,25 @@ export function ExchangesPage({ circulatingSupply }: { circulatingSupply: number
     <div className="page-stack exchanges-page">
       <div className={`exchange-status ${liveCount === 0 ? 'error' : 'live'}`}>
         <span className="exchange-status-dot" />
-        <div><b>{liveCount ? `${liveCount} live exchange ${liveCount === 1 ? 'market' : 'markets'} connected` : 'Exchange feeds retrying'}</b><span>{liveCount ? 'NonKYC public market data refresh every 10 seconds.' : Object.values(errors)[0] || 'Unable to load exchange data.'}</span></div>
+        <div><b>{liveCount ? `${liveCount} live exchange ${liveCount === 1 ? 'market' : 'markets'} connected` : 'Exchange feeds retrying'}</b><span>{liveCount ? 'Public market data refreshes every 10 seconds.' : Object.values(errors)[0] || 'Unable to load exchange data.'}</span></div>
         <span className="exchange-refresh"><RefreshCw size={13} className={loading ? 'spinning' : ''} /> 10 sec refresh</span>
       </div>
 
       <section className="exchange-combined-summary" aria-live="polite">
         <div className="exchange-combined-copy">
-          <span>Implied market cap (24h VWAP) <small>NonKYC · 24h VWAP</small></span>
+          <span>Implied market cap (24h VWAP) <small>{marketSources} · 24h VWAP</small></span>
           <strong>{usd(allMarketsSummary.marketCap, 0)}</strong>
           <em>{usd(allMarketsSummary.weightedPrice)} · {kas(averagePriceKas)} per ZKAS</em>
         </div>
         <div className="exchange-combined-stat">
           <span>Total 24h volume</span>
           <b>{allMarketsSummary.quoteVolume > 0 ? `${usd(allMarketsSummary.quoteVolume, 2)} USDT` : '—'}</b>
-          <small>NonKYC only · OTC suspended</small>
+          <small>{marketSources} · OTC suspended</small>
         </div>
         <div className="exchange-combined-stat">
           <span>Total ZKAS traded (24h)</span>
           <b>{allMarketsSummary.zkasVolume > 0 ? `${amount(allMarketsSummary.zkasVolume)} ZKAS` : '—'}</b>
-          <small>NonKYC only · OTC suspended</small>
+          <small>{marketSources} · OTC suspended</small>
         </div>
       </section>
 
@@ -304,7 +310,7 @@ export function ExchangesPage({ circulatingSupply }: { circulatingSupply: number
         <MarketMetric label="Best bid" value={usd(ticker?.bestBid)} detail="Highest live buying offer" tone="bid" />
         <MarketMetric label="Best ask" value={usd(ticker?.bestAsk)} detail="Lowest live selling offer" tone="ask" />
         <MarketMetric label="Actual 24h volume" value={ticker ? `${usd(ticker.quoteVolume24h, 2)} USDT` : '—'} detail={`${amount(ticker?.volume24h)} ZKAS traded`} />
-        <MarketMetric label="24h trades" value={amount(ticker?.trades24h)} detail={bidBelowAsk === null ? 'Spread unavailable' : `Bid ${bidBelowAsk.toFixed(2)}% below ask`} />
+        <MarketMetric label="24h trades (reported/sample)" value={amount(ticker?.trades24h)} detail={bidBelowAsk === null ? 'Spread unavailable' : `Bid ${bidBelowAsk.toFixed(2)}% below ask`} />
         <MarketMetric label="Implied market cap" value={usd(selectedMarketCap, 0)} detail="Last price × live circulating supply" />
       </section>
 
