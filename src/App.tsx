@@ -1015,8 +1015,6 @@ function attributionLabel(group: AttributionGroup, index: number) {
 function IntelligenceHome({ data, txValues, pulseTimes, onReference }: { data: DashboardData; txValues: Array<number | null>; pulseTimes: number[]; onReference: () => void }) {
   const groups = attributionGroups(data);
   const attributedBlocks = data.merged.attributionMatched ?? (groups.reduce((sum, g) => sum + g.blocks, 0) || null);
-  const weightedConfidence = weightedAttributionConfidence(groups);
-  const topShare = fractionPercent(groups[0]?.share ?? null);
   const mergeRate = pct(data.merged.found, data.merged.checked);
   const attributionSummaryActive = (attributedBlocks ?? 0) > 0;
   const attributionDetailed = attributionSummaryActive && groups.length > 0;
@@ -1038,13 +1036,10 @@ function IntelligenceHome({ data, txValues, pulseTimes, onReference }: { data: D
             <div className="merge-arrow"><Zap size={25} /><span>AuxPoW</span></div>
             <div className="chain zkas"><span>ZKAS</span><b>Observed child blocks</b></div>
             <div className="attribution-arrow">→</div>
-            <div className="chain attribution"><span>PUBLIC PIPELINE</span><b>Attribution groups</b></div>
+            <div className="chain attribution"><span>PUBLIC PIPELINE</span><b>{groups.length ? 'Attribution groups' : 'Attribution summary'}</b></div>
           </div>
-          <div className="intel-stat-row attribution-stat-row">
+          <div className="intel-stat-row attribution-stat-row attribution-summary-only">
             <div><span>Attributed blocks</span><b>{displayNumber(attributedBlocks, true)}</b></div>
-            <div><span>Unique attribution groups</span><b>{groups.length ? displayNumber(groups.length) : 'Unavailable'}</b></div>
-            <div><span>Weighted confidence</span><b>{weightedConfidence === null ? 'Unavailable' : `${fmt.format(fractionPercent(weightedConfidence) ?? 0)}%`}</b></div>
-            <div><span>Largest observed share</span><b>{topShare === null ? 'Unavailable' : `${fmt.format(topShare)}%`}</b></div>
           </div>
           <div className="attribution-mini-list">
             {groups.slice(0, 4).map((group, index) => {
@@ -1056,7 +1051,7 @@ function IntelligenceHome({ data, txValues, pulseTimes, onReference }: { data: D
                 <small>{displayNumber(group.blocks, true)} blocks · {confidence === null ? 'confidence unavailable' : `${fmt.format(confidence)}% confidence`}</small>
               </div>;
             })}
-            {!groups.length && <div className="empty-mini">{attributionSummaryActive ? `The public summary reports ${displayNumber(attributedBlocks, true)} matched block, but per-group share and confidence details are not published in this snapshot.` : 'The public attribution feed has no usable groups in this snapshot. Network statistics are separate; missing attribution does not mean mining has stopped.'}</div>}
+            {!groups.length && <div className="empty-mini">{attributionSummaryActive ? `The public summary currently reports ${displayNumber(attributedBlocks, true)} matched block.` : 'No public attribution summary is currently available. Network statistics are separate; missing attribution does not mean mining has stopped.'}</div>}
           </div>
           <p className="source-note"><ShieldCheck size={15} /> Shares are deduplicated by public Kaspa payout attribution so duplicate peer rows are not counted twice. Confidence is the API-reported attribution confidence.</p>
         </section>
@@ -1067,7 +1062,7 @@ function IntelligenceHome({ data, txValues, pulseTimes, onReference }: { data: D
             <Signal label="Block flow" value={data.bps === null ? '—' : `${fmt.format(data.bps)} BPS`} note="15-minute observed rate" />
             <Signal label="Network work" value={displayHashrate(data.hashrate)} note="public consensus estimate" />
             <Signal label="Visible peers" value={displayNumber(data.relay.activePeers ?? data.nodes)} note={`${displayNumber(countries)} countries in public view`} />
-            <Signal label="Attributed blocks" value={displayNumber(attributedBlocks, true)} note={`${groups.length ? displayNumber(groups.length) : 'Unavailable'} unique attribution groups`} />
+            <Signal label="Attributed blocks" value={displayNumber(attributedBlocks, true)} note="deduplicated public pipeline" />
             <Signal label="Attribution updated" value={attributionTimestamp ? scanAge(attributionTimestamp) : 'Unavailable'} note={attributionFresh ? (attributionDetailed ? 'public attribution pipeline' : 'aggregate public summary') : 'last reported attribution update'} />
           </div>
         </section>
@@ -1183,6 +1178,7 @@ function WalletFeedbackForm() {
 
 function AttributionBreakdown({ data, limit }: { data: DashboardData; limit?: number }) {
   const groups = attributionGroups(data);
+  if (!groups.length) return null;
   const visible = typeof limit === 'number' ? groups.slice(0, limit) : groups;
   const matched = data.merged.attributionMatched ?? (groups.reduce((sum, g) => sum + g.blocks, 0) || null);
   return (
@@ -1534,8 +1530,6 @@ function MergedIntelligencePage({ data }: { data: DashboardData }) {
   const genesis = useGenesisArchive();
   const groups = attributionGroups(data);
   const ratio = pct(data.merged.found, data.merged.checked);
-  const weightedConfidence = weightedAttributionConfidence(groups);
-  const topShare = fractionPercent(groups[0]?.share ?? null);
   const matched = data.merged.attributionMatched ?? (groups.reduce((sum, g) => sum + g.blocks, 0) || null);
   const mergedNodes = data.merged.nodes.filter((n) => n.kaspaDetected);
   return (
@@ -1550,11 +1544,8 @@ function MergedIntelligencePage({ data }: { data: DashboardData }) {
       </section>
       <div className="privacy-callout"><GitMerge size={21} /><div><b>Merged-mining evidence + solo estimates, kept separate</b><span>Block attribution links observed merge-mined blocks to Kaspa payout attribution; the peer co-location probe is supporting evidence. The solo calculator is probability math based on the hashrate you enter and live public network estimates—it does not identify or monitor any specific miner.</span></div></div>
 
-      <div className="metric-grid mining-metrics attribution-metrics">
+      <div className="metric-grid mining-metrics attribution-metrics attribution-summary-only">
         <MetricCard icon={<Boxes size={19} />} label="Attributed blocks" value={displayNumber(matched, true)} sub="Deduplicated public pipeline" accent />
-        <MetricCard icon={<GitMerge size={19} />} label="Attribution groups" value={groups.length ? displayNumber(groups.length) : 'Unavailable'} sub={matched && !groups.length ? 'Not published in current snapshot' : 'Unique payout groupings'} />
-        <MetricCard icon={<ShieldCheck size={19} />} label="Weighted confidence" value={weightedConfidence === null ? 'Unavailable' : `${fmt.format(fractionPercent(weightedConfidence) ?? 0)}%`} sub={matched && weightedConfidence === null ? 'Not published in current snapshot' : 'Block-weighted API confidence'} />
-        <MetricCard icon={<Zap size={19} />} label="Largest observed share" value={topShare === null ? 'Unavailable' : `${fmt.format(topShare)}%`} sub={matched && topShare === null ? 'Not published in current snapshot' : 'Of attributed blocks'} />
       </div>
       <NativeMergedVisibility matched={matched} />
       <section className="panel genesis-context-panel">
@@ -1939,8 +1930,6 @@ function HistoryPage({ data, history, range, onRange }: { data: DashboardData; h
         <HistoryMetric icon={<Gauge size={19} />} label="Difficulty" value={displayNumber(latestDifficulty, true)} delta={difficultyDelta === null ? 'Chain history loading' : `${signed(difficultyDelta)} · chain-derived`} />
         <HistoryMetric icon={<Network size={19} />} label="Visible nodes" value={displayNumber(last?.visibleNodes ?? null)} delta={signed(nodesDelta, '')} />
         <HistoryMetric icon={<GitMerge size={19} />} label="Attributed blocks" value={displayNumber(last?.attributedBlocks ?? null, true)} delta={signed(attributedDelta, '')} />
-        <HistoryMetric icon={<TrendingUp size={19} />} label="Largest observed share" value={last?.largestSharePct === null || last?.largestSharePct === undefined ? '—' : `${fmt.format(last.largestSharePct)}%`} delta={shareDelta === null ? 'Collecting observer history' : `${signed(shareDelta, '')} pts`} />
-        <HistoryMetric icon={<ShieldCheck size={19} />} label="Weighted confidence" value={last?.weightedConfidencePct === null || last?.weightedConfidencePct === undefined ? '—' : `${fmt.format(last.weightedConfidencePct)}%`} delta="Observer-tracked attribution confidence" />
         <HistoryMetric icon={<Zap size={19} />} label="Observable co-location" value={last?.coLocationPct === null || last?.coLocationPct === undefined ? '—' : `${fmt.format(last.coLocationPct)}%`} delta={coLocationDelta === null ? 'Collecting observer history' : `${signed(coLocationDelta, '')} pts`} />
         <HistoryMetric icon={<Server size={19} />} label="Co-located peers" value={displayNumber(last?.coLocatedPeers ?? null)} delta={last?.peersChecked ? `${displayNumber(last.coLocatedPeers)} of ${displayNumber(last.peersChecked)} checked · observer history` : 'Observer history'} />
       </div>
