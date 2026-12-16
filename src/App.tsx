@@ -1249,7 +1249,7 @@ type KaspaMiningSnapshot = {
   source: string | null;
 };
 
-function NativeMergedVisibility({ matched }: { matched: number | null }) {
+function NativeMergedVisibility() {
   return (
     <section className="panel mining-visibility-panel">
       <div className="panel-head">
@@ -1259,7 +1259,6 @@ function NativeMergedVisibility({ matched }: { matched: number | null }) {
       <div className="mining-visibility-grid">
         <div><span>Native ZKas mining</span><b>Supported</b><small>Native kHeavyHash remains consensus-valid.</small></div>
         <div><span>AuxPoW merged mining</span><b>Supported</b><small>Kaspa parent proof-of-work can secure ZKas.</small></div>
-        <div><span>Observed merged attribution</span><b>{displayNumber(matched, true)}</b><small>Matched blocks in the public attribution pipeline.</small></div>
         <div><span>Solo miner count</span><b>Not public</b><small>Unique native miners cannot be enumerated reliably.</small></div>
       </div>
       <p className="source-note"><ShieldCheck size={15} /> The current public explorer API does not expose an authoritative per-block native-vs-AuxPoW classification, so ZKAS.stream does not invent a native block share or a solo-miner count.</p>
@@ -1528,10 +1527,6 @@ function SoloMiningIntelligence({ data }: { data: DashboardData }) {
 }
 function MergedIntelligencePage({ data }: { data: DashboardData }) {
   const genesis = useGenesisArchive();
-  const groups = attributionGroups(data);
-  const ratio = pct(data.merged.found, data.merged.checked);
-  const matched = data.merged.attributionMatched ?? (groups.reduce((sum, g) => sum + g.blocks, 0) || null);
-  const mergedNodes = data.merged.nodes.filter((n) => n.kaspaDetected);
   return (
     <section className="page-stack">
       <section className="community-mining-tool">
@@ -1542,12 +1537,9 @@ function MergedIntelligencePage({ data }: { data: DashboardData }) {
         </div>
         <a href="https://zkas-mining.web.app" target="_blank" rel="noreferrer">Open calculator <ExternalLink size={16} /></a>
       </section>
-      <div className="privacy-callout"><GitMerge size={21} /><div><b>Merged-mining evidence + solo estimates, kept separate</b><span>Block attribution links observed merge-mined blocks to Kaspa payout attribution; the peer co-location probe is supporting evidence. The solo calculator is probability math based on the hashrate you enter and live public network estimates—it does not identify or monitor any specific miner.</span></div></div>
+      <div className="privacy-callout"><Gauge size={21} /><div><b>Mining estimates and public history, kept separate</b><span>The solo calculator uses the hashrate you enter and live public network estimates—it does not identify or monitor any specific miner.</span></div></div>
 
-      <div className="metric-grid mining-metrics attribution-metrics attribution-summary-only">
-        <MetricCard icon={<Boxes size={19} />} label="Attributed blocks" value={displayNumber(matched, true)} sub="Deduplicated public pipeline" accent />
-      </div>
-      <NativeMergedVisibility matched={matched} />
+      <NativeMergedVisibility />
       <section className="panel genesis-context-panel">
         <div className="panel-head">
           <div><span className="panel-icon"><Database size={20} /></span><h2>Network-wide payout history</h2></div>
@@ -1563,16 +1555,6 @@ function MergedIntelligencePage({ data }: { data: DashboardData }) {
       </section>
       <MiningDistributionPanel data={data} />
       <SoloMiningIntelligence data={data} />
-      <AttributionBreakdown data={data} />
-      <MergedPanel data={data} />
-      <div className="metric-grid mining-metrics co-location-metrics">
-        <MetricCard icon={<GitMerge size={19} />} label="Co-located peers" value={displayNumber(data.merged.found)} sub="Kaspa node detected in last probe" />
-        <MetricCard icon={<Network size={19} />} label="Peers checked" value={displayNumber(data.merged.checked)} sub={`of ${displayNumber(data.merged.peers)} visible peers`} />
-        <MetricCard icon={<Zap size={19} />} label="Observable co-location" value={ratio === null ? '—' : `${fmt.format(ratio)}%`} sub="Probe signal, not block share" />
-        <MetricCard icon={<Clock3 size={19} />} label="Last completed probe" value={scanAge(data.merged.scannedAt)} sub="Public scanner cadence" />
-      </div>
-      <section className="two-col"><MergedCountryBreakdown data={data} /><MergedClientSummary nodes={mergedNodes} /></section>
-      <MergedPeersTable nodes={mergedNodes} ports={data.merged.ports} aggregateFound={data.merged.found} />
     </section>
   );
 }
