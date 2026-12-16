@@ -342,16 +342,16 @@ export function ExchangesPage({ circulatingSupply }: { circulatingSupply: number
           <div><h2 id="market-trackers-title">Market Trackers</h2><p>Independent ZKAS market profiles and pricing pages.</p></div>
         </div>
         <nav aria-label="ZKAS market tracker links">
-          <a href="https://coincodex.com/crypto/zkas/" target="_blank" rel="noreferrer">CoinCodex <ExternalLink size={12} /></a>
-          <a href="https://coincheckup.com/coins/zkas" target="_blank" rel="noreferrer">CoinCheckup <ExternalLink size={12} /></a>
-          <a href="https://www.coincarp.com/currencies/zkas/" target="_blank" rel="noreferrer">CoinCarp <ExternalLink size={12} /></a>
-          <a href="https://www.coingecko.com/en/coins/zkas" target="_blank" rel="noreferrer">CoinGecko <ExternalLink size={12} /></a>
-          <a href="https://www.theblock.co/price/zkas" target="_blank" rel="noreferrer">The Block <ExternalLink size={12} /></a>
-          <a href="https://coinstats.app/coins/zkas/" target="_blank" rel="noreferrer">CoinStats <ExternalLink size={12} /></a>
-          <a href="https://defillama.com/token/ZKAS" target="_blank" rel="noreferrer">DefiLlama <ExternalLink size={12} /></a>
-          <a href="https://coingeography.com/markets/zkas" target="_blank" rel="noreferrer">CoinGeography <ExternalLink size={12} /></a>
-          <a href="https://www.coinaltura.com/coins/zkas" target="_blank" rel="noreferrer">CoinAltura <ExternalLink size={12} /></a>
-          <a href="https://www.coinfolytics.com/coins/zkas" target="_blank" rel="noreferrer">Coinfolytics <ExternalLink size={12} /></a>
+          <a href="https://coincodex.com/crypto/zkas/" target="_blank" rel="noreferrer"><img src="https://www.google.com/s2/favicons?domain=coincodex.com&amp;sz=64" alt="" width={28} height={28} loading="lazy" referrerPolicy="no-referrer" onError={(event) => { event.currentTarget.style.display = 'none'; }} /><span>CoinCodex</span><ExternalLink size={12} /></a>
+          <a href="https://coincheckup.com/coins/zkas" target="_blank" rel="noreferrer"><img src="https://www.google.com/s2/favicons?domain=coincheckup.com&amp;sz=64" alt="" width={28} height={28} loading="lazy" referrerPolicy="no-referrer" onError={(event) => { event.currentTarget.style.display = 'none'; }} /><span>CoinCheckup</span><ExternalLink size={12} /></a>
+          <a href="https://www.coincarp.com/currencies/zkas/" target="_blank" rel="noreferrer"><img src="https://www.google.com/s2/favicons?domain=www.coincarp.com&amp;sz=64" alt="" width={28} height={28} loading="lazy" referrerPolicy="no-referrer" onError={(event) => { event.currentTarget.style.display = 'none'; }} /><span>CoinCarp</span><ExternalLink size={12} /></a>
+          <a href="https://www.coingecko.com/en/coins/zkas" target="_blank" rel="noreferrer"><img src="https://www.google.com/s2/favicons?domain=www.coingecko.com&amp;sz=64" alt="" width={28} height={28} loading="lazy" referrerPolicy="no-referrer" onError={(event) => { event.currentTarget.style.display = 'none'; }} /><span>CoinGecko</span><ExternalLink size={12} /></a>
+          <a href="https://www.theblock.co/price/zkas" target="_blank" rel="noreferrer"><img src="https://www.google.com/s2/favicons?domain=www.theblock.co&amp;sz=64" alt="" width={28} height={28} loading="lazy" referrerPolicy="no-referrer" onError={(event) => { event.currentTarget.style.display = 'none'; }} /><span>The Block</span><ExternalLink size={12} /></a>
+          <a href="https://coinstats.app/coins/zkas/" target="_blank" rel="noreferrer"><img src="https://www.google.com/s2/favicons?domain=coinstats.app&amp;sz=64" alt="" width={28} height={28} loading="lazy" referrerPolicy="no-referrer" onError={(event) => { event.currentTarget.style.display = 'none'; }} /><span>CoinStats</span><ExternalLink size={12} /></a>
+          <a href="https://defillama.com/token/ZKAS" target="_blank" rel="noreferrer"><img src="https://www.google.com/s2/favicons?domain=defillama.com&amp;sz=64" alt="" width={28} height={28} loading="lazy" referrerPolicy="no-referrer" onError={(event) => { event.currentTarget.style.display = 'none'; }} /><span>DefiLlama</span><ExternalLink size={12} /></a>
+          <a href="https://coingeography.com/markets/zkas" target="_blank" rel="noreferrer"><img src="https://www.google.com/s2/favicons?domain=coingeography.com&amp;sz=64" alt="" width={28} height={28} loading="lazy" referrerPolicy="no-referrer" onError={(event) => { event.currentTarget.style.display = 'none'; }} /><span>CoinGeography</span><ExternalLink size={12} /></a>
+          <a href="https://www.coinaltura.com/coins/zkas" target="_blank" rel="noreferrer"><img src="https://www.google.com/s2/favicons?domain=www.coinaltura.com&amp;sz=64" alt="" width={28} height={28} loading="lazy" referrerPolicy="no-referrer" onError={(event) => { event.currentTarget.style.display = 'none'; }} /><span>CoinAltura</span><ExternalLink size={12} /></a>
+          <a href="https://www.coinfolytics.com/coins/zkas" target="_blank" rel="noreferrer"><img src="https://www.google.com/s2/favicons?domain=www.coinfolytics.com&amp;sz=64" alt="" width={28} height={28} loading="lazy" referrerPolicy="no-referrer" onError={(event) => { event.currentTarget.style.display = 'none'; }} /><span>Coinfolytics</span><ExternalLink size={12} /></a>
         </nav>
       </section>
     </div>
