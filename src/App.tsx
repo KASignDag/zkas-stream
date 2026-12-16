@@ -2111,12 +2111,10 @@ function PublicNodeSummary({ data, onOpen }: { data: DashboardData; onOpen?: () 
   return (
     <section className="panel node-summary">
       <div className="panel-head">
-        <div><span className="panel-icon"><Globe2 size={20} /></span><h2>Public node view</h2></div>
+        <div><span className="panel-icon"><Globe2 size={20} /></span><h2>Connection direction</h2></div>
         {onOpen && <button className="text-btn" onClick={onOpen}>View nodes →</button>}
       </div>
-      <div className="merge-stats node-stats">
-        <div><span>Visible nodes</span><b>{displayNumber(t.nodes ?? data.nodes)}</b></div>
-        <div><span>Countries</span><b>{displayNumber(t.countries)}</b></div>
+      <div className="merge-stats node-stats connection-stats">
         <div><span>Inbound</span><b>{displayNumber(t.inbound)}</b></div>
         <div><span>Outbound</span><b>{displayNumber(t.outbound)}</b></div>
       </div>
