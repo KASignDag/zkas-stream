@@ -1022,10 +1022,9 @@ function IntelligenceHome({ data, txValues, pulseTimes, onReference }: { data: D
   const attributionAgeMs = attributionTimestamp && attributionTimestamp > 0 ? Date.now() - (attributionTimestamp < 10_000_000_000 ? attributionTimestamp * 1000 : attributionTimestamp) : null;
   // One hour is a UI freshness threshold, not an official scanner SLA.
   const attributionFresh = attributionSummaryActive && attributionAgeMs !== null && attributionAgeMs >= 0 && attributionAgeMs <= 3600000;
-  const countries = data.publicNodes.totals.countries;
   return (
     <>
-      <section className="intel-hero-grid">
+      <section className="intel-hero-grid attribution-only">
         <section className="panel intelligence-primary attribution-primary">
           <div className="panel-head">
             <div><span className="panel-icon"><GitMerge size={22} /></span><h2>Observed merged-mining attribution</h2></div>
@@ -1056,16 +1055,6 @@ function IntelligenceHome({ data, txValues, pulseTimes, onReference }: { data: D
           <p className="source-note"><ShieldCheck size={15} /> Attributed blocks are deduplicated by public Kaspa payout attribution so duplicate peer rows are not counted twice.</p>
         </section>
 
-        <section className="panel signal-board">
-          <div className="panel-head"><div><span className="panel-icon"><Activity size={20} /></span><h2>Live network signals</h2></div><span className="live-mini"><i /> PUBLIC</span></div>
-          <div className="signal-list">
-            <Signal label="Block flow" value={data.bps === null ? '—' : `${fmt.format(data.bps)} BPS`} note="15-minute observed rate" />
-            <Signal label="Network work" value={displayHashrate(data.hashrate)} note="public consensus estimate" />
-            <Signal label="Visible peers" value={displayNumber(data.relay.activePeers ?? data.nodes)} note={`${displayNumber(countries)} countries in public view`} />
-            <Signal label="Attributed blocks" value={displayNumber(attributedBlocks, true)} note="deduplicated public pipeline" />
-            <Signal label="Attribution updated" value={attributionTimestamp ? scanAge(attributionTimestamp) : 'Unavailable'} note={attributionFresh ? (attributionDetailed ? 'public attribution pipeline' : 'aggregate public summary') : 'last reported attribution update'} />
-          </div>
-        </section>
       </section>
 
       <div className="converter-grid">
@@ -1074,11 +1063,7 @@ function IntelligenceHome({ data, txValues, pulseTimes, onReference }: { data: D
       </div>
 
       <section className="metric-grid intel-metrics">
-        <MetricCard icon={<Gauge size={19} />} label="Hashrate" value={displayHashrate(data.hashrate)} sub="Network work estimate" accent />
-        <MetricCard icon={<Activity size={19} />} label="BPS" value={displayNumber(data.bps)} sub="15m observed" />
-        <MetricCard icon={<Gauge size={19} />} label="Difficulty" value={displayNumber(data.difficulty, true)} sub="Consensus difficulty" />
-        <MetricCard icon={<Network size={19} />} label="Visible nodes" value={displayNumber(data.publicNodes.totals.nodes ?? data.nodes)} sub="Explorer vantage point" />
-        <MetricCard icon={<GitMerge size={19} />} label="Co-located peers" value={displayNumber(data.merged.found)} sub="Last completed probe" />
+        <MetricCard icon={<GitMerge size={19} />} label="Co-located peers" value={displayNumber(data.merged.found)} sub="Last completed probe" accent />
         <MetricCard icon={<Network size={19} />} label="Peers checked" value={displayNumber(data.merged.checked)} sub="Co-location probe" />
         <MetricCard icon={<Zap size={19} />} label="Observable co-location" value={mergeRate === null ? '—' : `${fmt.format(mergeRate)}%`} sub="Probe signal, not mining share" />
         <MetricCard icon={<Clock3 size={19} />} label="Last probe" value={scanAge(data.merged.scannedAt)} sub="Public co-location scanner" />
@@ -1206,10 +1191,6 @@ function AttributionBreakdown({ data, limit }: { data: DashboardData; limit?: nu
       <p className="source-note"><ShieldCheck size={15} /> “Share” is the public attribution pipeline’s observed share of matched merge-mined blocks, not total ZKas network hashrate. Duplicate peer rows with the same payout attribution are deduplicated here.</p>
     </section>
   );
-}
-
-function Signal({ label, value, note }: { label: string; value: string; note: string }) {
-  return <div className="signal-row"><span>{label}</span><div><b>{value}</b><small>{note}</small></div></div>;
 }
 
 function MergedCountryBreakdown({ data }: { data: DashboardData }) {
@@ -1526,7 +1507,6 @@ function SoloMiningIntelligence({ data }: { data: DashboardData }) {
   );
 }
 function MergedIntelligencePage({ data }: { data: DashboardData }) {
-  const genesis = useGenesisArchive();
   return (
     <section className="page-stack">
       <section className="community-mining-tool">
@@ -1537,22 +1517,9 @@ function MergedIntelligencePage({ data }: { data: DashboardData }) {
         </div>
         <a href="https://zkas-mining.web.app" target="_blank" rel="noreferrer">Open calculator <ExternalLink size={16} /></a>
       </section>
-      <div className="privacy-callout"><Gauge size={21} /><div><b>Mining estimates and public history, kept separate</b><span>The solo calculator uses the hashrate you enter and live public network estimates—it does not identify or monitor any specific miner.</span></div></div>
+      <div className="privacy-callout"><Gauge size={21} /><div><b>Mining estimates use live public inputs</b><span>The solo calculator uses the hashrate you enter and live public network estimates—it does not identify or monitor any specific miner.</span></div></div>
 
       <NativeMergedVisibility />
-      <section className="panel genesis-context-panel">
-        <div className="panel-head">
-          <div><span className="panel-icon"><Database size={20} /></span><h2>Network-wide payout history</h2></div>
-          <span className={`range-chip ${genesis?.source.historyComplete ? 'genesis-verified' : ''}`}>{genesis?.source.historyComplete ? 'GENESIS VERIFIED' : 'LOADING'}</span>
-        </div>
-        <div className="merge-stats node-stats">
-          <div><span>Selected-chain blocks</span><b>{displayNumber(genesis?.totals.blocks ?? null, true)}</b></div>
-          <div><span>Payout destinations</span><b>{displayNumber(genesis?.totals.addresses ?? null, true)}</b></div>
-          <div><span>Public mining payouts</span><b>{genesis ? `${displayNumber(genesis.totals.zkasMined, true)} ZKAS` : '—'}</b></div>
-          <div><span>Historical coverage</span><b>{genesis?.source.historyComplete && genesis.source.historyFromDaaScore === 0 ? '100%' : '—'}</b></div>
-        </div>
-        <p className="source-note"><ShieldCheck size={15} /> These are all-time public coinbase payout destinations, not unique people or current wallet balances. The archive cannot classify every historical block as native or AuxPoW, so it is kept separate from observed merged-mining attribution.</p>
-      </section>
       <MiningDistributionPanel data={data} />
       <SoloMiningIntelligence data={data} />
     </section>
@@ -1597,15 +1564,13 @@ function NetworkHealthPage({ data, diffValues, txValues, pulseTimes, onOpenNodes
     <section className="page-stack">
       <div className="privacy-callout"><Activity size={21} /><div><b>Observed health signals, not an authoritative global score</b><span>These metrics come from the public explorer vantage point and consensus data. They are intended to show changes and anomalies without claiming to see every node on the network.</span></div></div>
       <NetworkMap data={data.publicNodes} onOpenNodes={onOpenNodes} />
-      <div className="metric-grid nodes-metrics">
+      <div className="metric-grid nodes-metrics health-metrics">
         <MetricCard icon={<Activity size={19} />} label="BPS" value={displayNumber(data.bps)} sub="15m block flow" accent />
         <MetricCard icon={<Gauge size={19} />} label="Hashrate" value={displayHashrate(data.hashrate)} sub="Consensus work estimate" />
         <MetricCard icon={<Gauge size={19} />} label="Difficulty" value={displayNumber(data.difficulty, true)} sub="Current difficulty" />
         <MetricCard icon={<Server size={19} />} label="Explorer-connected peers" value={displayNumber(data.relay.activePeers ?? data.nodes)} sub="Connected to the explorer node" />
         <MetricCard icon={<Boxes size={19} />} label="Tip hashes" value={displayNumber(data.relay.tipHashes)} sub="Consensus tips" />
         <MetricCard icon={<Database size={19} />} label="Mempool" value={displayNumber(data.mempool)} sub="Transactions waiting" />
-        <MetricCard icon={<Globe2 size={19} />} label="Countries" value={displayNumber(data.publicNodes.totals.countries)} sub="Visible geography" />
-        <MetricCard icon={<Network size={19} />} label="Visible nodes" value={displayNumber(data.publicNodes.totals.nodes ?? data.nodes)} sub="Explorer vantage point" />
       </div>
       <section className="two-col">
         <div className="panel"><div className="panel-head"><div><span className="panel-icon"><Gauge size={20} /></span><h2>Difficulty signal</h2></div><span className="range-chip">15M</span></div><SparkChart values={diffValues} labels={pulseTimes} height={240} /></div>
@@ -1884,9 +1849,8 @@ function HistoryPage({ data, history, range, onRange }: { data: DashboardData; h
           <div><span>Public mining payouts</span><b>{genesis ? `${displayNumber(genesis.totals.zkasMined, true)} ZKAS` : '—'}</b></div>
           <div><span>Indexed through DAA</span><b>{displayNumber(genesis?.indexedThroughDaaScore ?? null, true)}</b></div>
         </div>
-        {genesisDays.length > 0 ? <section className="two-col history-charts genesis-charts">
+        {genesisDays.length > 0 ? <section className="two-col history-charts genesis-charts single-chart">
           <HistoryChart title="Selected-chain blocks · daily" chip="GENESIS ARCHIVE" values={genesisDays.map((day) => day.blocks)} labels={genesisDays.map((day) => day.time)} />
-          <HistoryChart title="Public coinbase issuance · cumulative" chip="GENESIS ARCHIVE" values={genesisDays.map((day) => day.cumulativeCoinbaseZkas)} labels={genesisDays.map((day) => day.time)} />
         </section> : <p className="genesis-awaiting">The current ranking remains available. Genesis charts will appear after the upgraded Windows indexer completes its next verified upload.</p>}
         <p className="source-note"><ShieldCheck size={15} /> Reconstructed from the node’s verified selected-chain shielded scan archive from DAA 0 through a frozen checkpoint. Only aggregate public consensus data is uploaded; the node RPC remains private.</p>
       </section>
@@ -1987,10 +1951,6 @@ function SupplyPrivacyPage({ data, history, range, onRange }: { data: DashboardD
 
       <div className="metric-grid nodes-metrics">
         <MetricCard icon={<Coins size={19} />} label="Circulating supply" value={displayNumber(data.supply, true)} sub={supplyDelta === null ? 'Consensus-derived issued supply' : `${signed(supplyDelta, ' ZKAS')} in selected observer window`} />
-        <MetricCard icon={<CircleDollarSign size={19} />} label="Gross block emission" value={data.reward === null ? '—' : `${displayNumber(data.reward)} ZKAS`} sub="Consensus emission per block" />
-        <MetricCard icon={<Coins size={19} />} label="Miner payout (100%)" value={minerPayout(data.reward) === null ? '—' : `${displayNumber(minerPayout(data.reward))} ZKAS`} sub="Expected accepted-block miner credit" />
-        <MetricCard icon={<CircleDollarSign size={19} />} label="Development allocation (0%)" value={developmentAllocation(data.reward) === null ? '—' : `${displayNumber(developmentAllocation(data.reward))} ZKAS`} sub="Ended at DAA 6,983,500 · ZKrise" />
-        <MetricCard icon={<TimerReset size={19} />} label="Next reduction" value={countdown(data.nextReductionSeconds)} sub={data.nextReward === null ? 'Consensus schedule' : `Next gross ${displayNumber(data.nextReward)} · miner ${displayNumber(minerPayout(data.nextReward))} ZKAS`} />
         <MetricCard icon={<LockKeyhole size={19} />} label="Shielded notes" value={displayNumber(data.shieldedNotes, true)} sub={notesDelta === null ? 'Backend-observed aggregate' : `+${displayNumber(notesDelta, true)} in selected window`} />
         <MetricCard icon={<LockKeyhole size={19} />} label="Nullifiers / spends" value={displayNumber(data.nullifiers, true)} sub={nullifierReset ? 'Backend counter reset observed' : nullifierDelta === null ? 'Backend-observed aggregate' : `+${displayNumber(nullifierDelta, true)} in selected window`} />
         <MetricCard icon={<Database size={19} />} label="Cumulative shielded issuance" value={displayNumber(data.shieldedValue ?? data.supply, true)} sub="Consensus-derived aggregate · not wallet balances" />
@@ -2151,12 +2111,10 @@ function PublicNodeSummary({ data, onOpen }: { data: DashboardData; onOpen?: () 
   return (
     <section className="panel node-summary">
       <div className="panel-head">
-        <div><span className="panel-icon"><Globe2 size={20} /></span><h2>Public node view</h2></div>
+        <div><span className="panel-icon"><Globe2 size={20} /></span><h2>Connection direction</h2></div>
         {onOpen && <button className="text-btn" onClick={onOpen}>View nodes →</button>}
       </div>
-      <div className="merge-stats node-stats">
-        <div><span>Visible nodes</span><b>{displayNumber(t.nodes ?? data.nodes)}</b></div>
-        <div><span>Countries</span><b>{displayNumber(t.countries)}</b></div>
+      <div className="merge-stats node-stats connection-stats">
         <div><span>Inbound</span><b>{displayNumber(t.inbound)}</b></div>
         <div><span>Outbound</span><b>{displayNumber(t.outbound)}</b></div>
       </div>
@@ -2412,6 +2370,8 @@ function RustyKaspaPoolMonitor() {
       window.clearInterval(interval);
     };
   }, []);
+
+  if (!loading && failed && !snapshot) return null;
 
   const sourceUrl = snapshot?.sourceUrl || 'https://rkstratum.rustykaspa.org/bridges/rkstratum-pool';
   const statusLabel = snapshot?.stale ? 'STALE SNAPSHOT' : snapshot?.status === 'online' ? 'ONLINE' : failed ? 'UNAVAILABLE' : 'LOADING';
