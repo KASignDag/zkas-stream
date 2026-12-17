@@ -2014,5 +2014,7 @@
   "BTCPay plugin source directory ↗": "BTCPay प्लगइन का स्रोत कोड डायरेक्टरी ↗",
   "Network upgrade history": "नेटवर्क अपग्रेड का इतिहास",
   "At mainnet DAA 6,983,500, ZKrise ended the 5% development share. Miners now receive the entire block subsidy. The issuance schedule was unchanged.": "मेननेट पर DAA 6,983,500 पर ZKrise ने विकास के लिए 5% हिस्सा समाप्त कर दिया। माइनर अब पूरी ब्लॉक सब्सिडी प्राप्त करते हैं। जारी करने की समय-सारणी में बदलाव नहीं हुआ।",
-  "Historical release notes ↗": "पुराने रिलीज़ नोट्स ↗"
+  "Historical release notes ↗": "पुराने रिलीज़ नोट्स ↗",
+  "XT ticker timestamp: {0}": "XT टिकर का समय: {0}",
+  "24h trades (reported/sample)": "24 घंटे के ट्रेड (रिपोर्ट किए गए/नमूना)"
 }
