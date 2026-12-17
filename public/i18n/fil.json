@@ -2007,5 +2007,12 @@
   "{0} · OTC suspended": "{0} · Suspendido ang OTC",
   "ZKAS Market Trackers": "Mga tracker ng merkado ng ZKAS",
   "No verified volume": "Walang beripikadong volume",
-  "Public market data refreshes every 10 seconds.": "Nire-refresh ang pampublikong datos ng merkado bawat 10 segundo."
+  "Public market data refreshes every 10 seconds.": "Nire-refresh ang pampublikong datos ng merkado bawat 10 segundo.",
+  "Accept ZKAS payments": "Tumanggap ng mga bayad sa ZKAS",
+  "Official integration guide ↗": "Opisyal na gabay sa integrasyon ↗",
+  "Merchants can accept ZKAS through the payment gateway, WooCommerce or BTCPay Server. The gateway tracks invoices and sends payment notifications; BTCPay does not hold spending keys.": "Maaaring tumanggap ang mga merchant ng ZKAS sa pamamagitan ng payment gateway, WooCommerce, o BTCPay Server. Sinusubaybayan ng gateway ang mga invoice at nagpapadala ng abiso sa pagbabayad; hindi hawak ng BTCPay ang mga susi para sa paggastos.",
+  "BTCPay plugin source directory ↗": "Direktoryo ng source code ng BTCPay plugin ↗",
+  "Network upgrade history": "Kasaysayan ng mga upgrade ng network",
+  "At mainnet DAA 6,983,500, ZKrise ended the 5% development share. Miners now receive the entire block subsidy. The issuance schedule was unchanged.": "Sa mainnet DAA 6,983,500, tinapos ng ZKrise ang 5% na bahagi para sa development. Natatanggap na ngayon ng mga miner ang buong block subsidy. Hindi nagbago ang iskedyul ng pag-isyu.",
+  "Historical release notes ↗": "Mga tala ng mga naunang release ↗"
 }
