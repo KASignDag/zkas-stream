@@ -278,12 +278,12 @@ export function ExchangesPage({ circulatingSupply }: { circulatingSupply: number
         <div className="exchange-combined-stat">
           <span>Total 24h volume</span>
           <b>{allMarketsSummary.quoteVolume > 0 ? `${usd(allMarketsSummary.quoteVolume, 2)} USDT` : '—'}</b>
-          <small>{marketSources} · OTC suspended</small>
+          <small>{`${marketSources} · OTC suspended`}</small>
         </div>
         <div className="exchange-combined-stat">
           <span>Total ZKAS traded (24h)</span>
           <b>{allMarketsSummary.zkasVolume > 0 ? `${amount(allMarketsSummary.zkasVolume)} ZKAS` : '—'}</b>
-          <small>{marketSources} · OTC suspended</small>
+          <small>{`${marketSources} · OTC suspended`}</small>
         </div>
       </section>
 
