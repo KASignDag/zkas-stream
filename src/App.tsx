@@ -2316,13 +2316,17 @@ function ExplorerPage({ data, txs, onSelect }: {
       {view === 'dag' && <>
         <DagSnapshot blocks={recentBlocks} onSelect={onSelect} />
         <HashrateComparison />
-        <RustyKaspaPoolMonitor />
+        {SHOW_LEGACY_RK_STRATUM_POOL && <RustyKaspaPoolMonitor />}
       </>}
       {view === 'blocks' && <BlocksPage blocks={recentBlocks} onSelect={onSelect} />}
       {view === 'transactions' && <TransactionsPage txs={recentTxs} onSelect={onSelect} />}
     </section>
   );
 }
+
+// The operator retired the legacy KAS + ZKAS PPLNS pool. Preserve its monitor
+// for historical/restoration purposes, but do not mount it or poll retired APIs.
+const SHOW_LEGACY_RK_STRATUM_POOL = false;
 
 function RustyKaspaPoolMonitor() {
   const [snapshot, setSnapshot] = useState<RustyKaspaPoolData | null>(null);
