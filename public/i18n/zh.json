@@ -2007,5 +2007,12 @@
   "{0} · OTC suspended": "{0} · OTC 已暂停",
   "ZKAS Market Trackers": "ZKAS 市场追踪器",
   "No verified volume": "无已验证成交量",
-  "Public market data refreshes every 10 seconds.": "公开市场数据每 10 秒刷新一次。"
+  "Public market data refreshes every 10 seconds.": "公开市场数据每 10 秒刷新一次。",
+  "Accept ZKAS payments": "接受 ZKAS 付款",
+  "Official integration guide ↗": "官方集成指南 ↗",
+  "Merchants can accept ZKAS through the payment gateway, WooCommerce or BTCPay Server. The gateway tracks invoices and sends payment notifications; BTCPay does not hold spending keys.": "商家可通过支付网关、WooCommerce 或 BTCPay Server 接受 ZKAS。网关跟踪账单并发送付款通知；BTCPay 不持有支出密钥。",
+  "BTCPay plugin source directory ↗": "BTCPay 插件源代码目录 ↗",
+  "Network upgrade history": "网络升级历史",
+  "At mainnet DAA 6,983,500, ZKrise ended the 5% development share. Miners now receive the entire block subsidy. The issuance schedule was unchanged.": "主网达到 DAA 6,983,500 时，ZKrise 终止了 5% 的开发分成。矿工现在获得全部区块补贴。发行计划保持不变。",
+  "Historical release notes ↗": "历史版本说明 ↗"
 }
