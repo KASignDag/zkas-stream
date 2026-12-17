@@ -2007,5 +2007,12 @@
   "{0} · OTC suspended": "{0} · OTC ditangguhkan",
   "ZKAS Market Trackers": "Pelacak pasar ZKAS",
   "No verified volume": "Tidak ada volume terverifikasi",
-  "Public market data refreshes every 10 seconds.": "Data pasar publik diperbarui setiap 10 detik."
+  "Public market data refreshes every 10 seconds.": "Data pasar publik diperbarui setiap 10 detik.",
+  "Accept ZKAS payments": "Terima pembayaran ZKAS",
+  "Official integration guide ↗": "Panduan integrasi resmi ↗",
+  "Merchants can accept ZKAS through the payment gateway, WooCommerce or BTCPay Server. The gateway tracks invoices and sends payment notifications; BTCPay does not hold spending keys.": "Pedagang dapat menerima ZKAS melalui gateway pembayaran, WooCommerce, atau BTCPay Server. Gateway melacak faktur dan mengirim pemberitahuan pembayaran; BTCPay tidak menyimpan kunci untuk membelanjakan dana.",
+  "BTCPay plugin source directory ↗": "Direktori kode sumber plugin BTCPay ↗",
+  "Network upgrade history": "Riwayat peningkatan jaringan",
+  "At mainnet DAA 6,983,500, ZKrise ended the 5% development share. Miners now receive the entire block subsidy. The issuance schedule was unchanged.": "Di mainnet pada DAA 6,983,500, ZKrise mengakhiri alokasi 5% untuk pengembangan. Penambang kini menerima seluruh subsidi blok. Jadwal penerbitan tidak berubah.",
+  "Historical release notes ↗": "Catatan rilis terdahulu ↗"
 }
