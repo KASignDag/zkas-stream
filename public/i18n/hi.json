@@ -2002,5 +2002,9 @@
   "Mayotte": "मायोते",
   "South Africa": "दक्षिण अफ़्रीका",
   "Zambia": "ज़ाम्बिया",
-  "Unknown Region": "अज्ञात क्षेत्र"
+  "Unknown Region": "अज्ञात क्षेत्र",
+  "Implied market cap (24h VWAP)": "अनुमानित बाज़ार पूंजीकरण (24 घंटे का VWAP)",
+  "{0} · OTC suspended": "{0} · OTC निलंबित",
+  "ZKAS Market Trackers": "ZKAS बाज़ार ट्रैकर",
+  "No verified volume": "कोई सत्यापित ट्रेडिंग वॉल्यूम नहीं"
 }

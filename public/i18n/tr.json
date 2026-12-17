@@ -2002,5 +2002,9 @@
   "Mayotte": "Mayotte",
   "South Africa": "Güney Afrika",
   "Zambia": "Zambiya",
-  "Unknown Region": "Bilinmeyen Bölge"
+  "Unknown Region": "Bilinmeyen Bölge",
+  "Implied market cap (24h VWAP)": "Hesaplanan piyasa değeri (24 saatlik VWAP)",
+  "{0} · OTC suspended": "{0} · OTC askıya alındı",
+  "ZKAS Market Trackers": "ZKAS piyasa takipçileri",
+  "No verified volume": "Doğrulanmış hacim yok"
 }
