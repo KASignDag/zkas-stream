@@ -2014,5 +2014,7 @@
   "BTCPay plugin source directory ↗": "Thư mục mã nguồn plugin BTCPay ↗",
   "Network upgrade history": "Lịch sử nâng cấp mạng",
   "At mainnet DAA 6,983,500, ZKrise ended the 5% development share. Miners now receive the entire block subsidy. The issuance schedule was unchanged.": "Trên mạng chính tại DAA 6,983,500, ZKrise đã chấm dứt phần phân bổ 5% cho phát triển. Thợ đào hiện nhận toàn bộ trợ cấp khối. Lịch phát hành không thay đổi.",
-  "Historical release notes ↗": "Ghi chú các bản phát hành trước ↗"
+  "Historical release notes ↗": "Ghi chú các bản phát hành trước ↗",
+  "XT ticker timestamp: {0}": "Thời điểm cập nhật ticker XT: {0}",
+  "24h trades (reported/sample)": "Giao dịch 24 giờ (báo cáo/mẫu)"
 }
