@@ -1520,7 +1520,7 @@
   "ZKAS completed trade price": "ZKAS giá giao dịch hoàn thành",
   "ZKAS controls the official Discord and Telegram OTC bots, both connected to the same order book.": "ZKAS điều khiển các bot chính thức Discord và Telegram OTC, cả hai đều được kết nối với cùng một quyển sổ đặt hàng.",
   "ZKAS difficulty": "ZKAS khó khăn",
-  "ZKAS exchange markets": "ZKAS thị trường giao dịch",
+  "ZKAS exchange markets": "Các thị trường giao dịch ZKAS",
   "ZKAS gross block emission": "ZKAS phát xạ khối tổng",
   "ZKAS has no fixed maximum supply. The permanent tail emission is designed to continue funding proof-of-work security.": "ZKAS không có cung cấp tối đa cố định. Sự phát hành đuôi vĩnh viễn được thiết kế để tiếp tục tài trợ cho an ninh chứng minh công việc.",
   "ZKAS issued": "ZKAS đã phát hành",
@@ -2006,5 +2006,6 @@
   "Implied market cap (24h VWAP)": "Vốn hóa thị trường ước tính (VWAP 24 giờ)",
   "{0} · OTC suspended": "{0} · OTC tạm ngừng",
   "ZKAS Market Trackers": "Công cụ theo dõi thị trường ZKAS",
-  "No verified volume": "Không có khối lượng đã xác minh"
+  "No verified volume": "Không có khối lượng đã xác minh",
+  "Public market data refreshes every 10 seconds.": "Dữ liệu thị trường công khai được cập nhật mỗi 10 giây."
 }

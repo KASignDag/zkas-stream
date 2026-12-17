@@ -1520,7 +1520,7 @@
   "ZKAS completed trade price": "ZKAS تجارتي قيمت مکمل",
   "ZKAS controls the official Discord and Telegram OTC bots, both connected to the same order book.": "ZKAS سرکاري Discord اور Telegram OTC بوتس کو کنٹرول کر تا هے ، دوئي بھی يک ئي آرڈر بک سے جڑي هيں",
   "ZKAS difficulty": "ZKAS مشکل",
-  "ZKAS exchange markets": "ZKAS ایکسچینج مارکیٹس",
+  "ZKAS exchange markets": "ZKAS کی تجارتی منڈیاں",
   "ZKAS gross block emission": "ZKAS کل بلاک اخراج",
   "ZKAS has no fixed maximum supply. The permanent tail emission is designed to continue funding proof-of-work security.": "ZKAS میں کوئی مقررہ حداکثر سپلائی نہیں ہے. دائمی ٹک اخراج کو کام کی حفاظت کے ثبوت کی فنڈنگ جاری رکھنے کے لئے ڈیزائن کیا گیا ہے۔",
   "ZKAS issued": "ZKAS جاری کیا گیا",
@@ -2006,5 +2006,6 @@
   "Implied market cap (24h VWAP)": "تخمینی مارکیٹ کیپ (24 گھنٹے کا VWAP)",
   "{0} · OTC suspended": "{0} · OTC معطل ہے",
   "ZKAS Market Trackers": "ZKAS مارکیٹ ٹریکرز",
-  "No verified volume": "کوئی تصدیق شدہ حجم نہیں"
+  "No verified volume": "کوئی تصدیق شدہ حجم نہیں",
+  "Public market data refreshes every 10 seconds.": "عوامی مارکیٹ کا ڈیٹا ہر 10 سیکنڈ بعد تازہ کیا جاتا ہے۔"
 }

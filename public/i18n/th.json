@@ -1520,7 +1520,7 @@
   "ZKAS completed trade price": "ZKAS ราคาการซื้อขายเสร็จสมบูรณ์",
   "ZKAS controls the official Discord and Telegram OTC bots, both connected to the same order book.": "ZKAS ควบคุม Discord และ Telegram OTC อย่างเป็นทางการ ทั้งสองเชื่อมต่อกับหนังสือคำสั่งเดียวกัน",
   "ZKAS difficulty": "ZKAS ความยาก",
-  "ZKAS exchange markets": "ZKAS ตลาดแลกเปลี่ยน",
+  "ZKAS exchange markets": "ตลาดซื้อขาย ZKAS",
   "ZKAS gross block emission": "ZKAS ค่า",
   "ZKAS has no fixed maximum supply. The permanent tail emission is designed to continue funding proof-of-work security.": "ZKAS ไม่มีค่าสูงสุดที่กำหนดไว้ การปล่อยไอเสียแบบถาวร ถูกออกแบบมาเพื่อการลงทุนต่อเนื่อง ในการพิสูจน์ความปลอดภัยของงาน",
   "ZKAS issued": "ออก ZKAS",
@@ -2006,5 +2006,6 @@
   "Implied market cap (24h VWAP)": "มูลค่าตลาดโดยนัย (VWAP 24 ชั่วโมง)",
   "{0} · OTC suspended": "{0} · ระงับ OTC แล้ว",
   "ZKAS Market Trackers": "เครื่องมือติดตามตลาด ZKAS",
-  "No verified volume": "ไม่มีปริมาณซื้อขายที่ยืนยันแล้ว"
+  "No verified volume": "ไม่มีปริมาณซื้อขายที่ยืนยันแล้ว",
+  "Public market data refreshes every 10 seconds.": "ข้อมูลตลาดสาธารณะอัปเดตทุก 10 วินาที"
 }

@@ -1520,7 +1520,7 @@
   "ZKAS completed trade price": "ZKAS harga perdagangan selesai",
   "ZKAS controls the official Discord and Telegram OTC bots, both connected to the same order book.": "ZKAS mengendalikan bot resmi Discord dan Telegram OTC, keduanya terhubung ke buku pesanan yang sama.",
   "ZKAS difficulty": "ZKAS kesulitan",
-  "ZKAS exchange markets": "ZKAS pasar pertukaran",
+  "ZKAS exchange markets": "Pasar perdagangan ZKAS",
   "ZKAS gross block emission": "ZKAS emisi blok bruto",
   "ZKAS has no fixed maximum supply. The permanent tail emission is designed to continue funding proof-of-work security.": "ZKAS tidak memiliki pasokan maksimum tetap. Emisi ekor permanen dirancang untuk terus mendanai keamanan bukti-kerja.",
   "ZKAS issued": "ZKAS dikeluarkan",
@@ -2006,5 +2006,6 @@
   "Implied market cap (24h VWAP)": "Kapitalisasi pasar tersirat (VWAP 24 jam)",
   "{0} · OTC suspended": "{0} · OTC ditangguhkan",
   "ZKAS Market Trackers": "Pelacak pasar ZKAS",
-  "No verified volume": "Tidak ada volume terverifikasi"
+  "No verified volume": "Tidak ada volume terverifikasi",
+  "Public market data refreshes every 10 seconds.": "Data pasar publik diperbarui setiap 10 detik."
 }

@@ -1520,7 +1520,7 @@
   "ZKAS completed trade price": "ZKAS nakumpleto presyo ng kalakalan",
   "ZKAS controls the official Discord and Telegram OTC bots, both connected to the same order book.": "Ang ZKAS ay kumokontrol sa mga opisyal na Discord at Telegram OTC bot, na parehong konektado sa parehong order book.",
   "ZKAS difficulty": "ZKAS kahirapan",
-  "ZKAS exchange markets": "ZKAS palitan ng mga merkado",
+  "ZKAS exchange markets": "Mga merkado ng kalakalan ng ZKAS",
   "ZKAS gross block emission": "ZKAS gross block emission",
   "ZKAS has no fixed maximum supply. The permanent tail emission is designed to continue funding proof-of-work security.": "ZKAS ay walang tiyak na maximum supply. Ang permanenteng buntot emisyon ay dinisenyo upang magpatuloy sa financing proof-of-work seguridad.",
   "ZKAS issued": "ZKAS inilabas",
@@ -2006,5 +2006,6 @@
   "Implied market cap (24h VWAP)": "Tinatayang market cap (24h VWAP)",
   "{0} · OTC suspended": "{0} · Suspendido ang OTC",
   "ZKAS Market Trackers": "Mga tracker ng merkado ng ZKAS",
-  "No verified volume": "Walang beripikadong volume"
+  "No verified volume": "Walang beripikadong volume",
+  "Public market data refreshes every 10 seconds.": "Nire-refresh ang pampublikong datos ng merkado bawat 10 segundo."
 }

@@ -1520,7 +1520,7 @@
   "ZKAS completed trade price": "ZKAS 完成交易价格",
   "ZKAS controls the official Discord and Telegram OTC bots, both connected to the same order book.": "ZKAS控制正式的Discord和TelegramOTC机器人,两者都连接到同一个订单簿。",
   "ZKAS difficulty": "ZKAS 难度",
-  "ZKAS exchange markets": "ZKAS 外汇市场",
+  "ZKAS exchange markets": "ZKAS 交易市场",
   "ZKAS gross block emission": "ZKAS 总块排放量",
   "ZKAS has no fixed maximum supply. The permanent tail emission is designed to continue funding proof-of-work security.": "ZKAS 没有固定的最大供给。 永久尾发行旨在继续为工作证明安全提供资金。",
   "ZKAS issued": "ZKAS 已发出",
@@ -2006,5 +2006,6 @@
   "Implied market cap (24h VWAP)": "隐含市值（24 小时 VWAP）",
   "{0} · OTC suspended": "{0} · OTC 已暂停",
   "ZKAS Market Trackers": "ZKAS 市场追踪器",
-  "No verified volume": "无已验证成交量"
+  "No verified volume": "无已验证成交量",
+  "Public market data refreshes every 10 seconds.": "公开市场数据每 10 秒刷新一次。"
 }
