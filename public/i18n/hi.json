@@ -2007,5 +2007,12 @@
   "{0} · OTC suspended": "{0} · OTC निलंबित",
   "ZKAS Market Trackers": "ZKAS बाज़ार ट्रैकर",
   "No verified volume": "कोई सत्यापित ट्रेडिंग वॉल्यूम नहीं",
-  "Public market data refreshes every 10 seconds.": "सार्वजनिक बाज़ार डेटा हर 10 सेकंड में अपडेट होता है।"
+  "Public market data refreshes every 10 seconds.": "सार्वजनिक बाज़ार डेटा हर 10 सेकंड में अपडेट होता है।",
+  "Accept ZKAS payments": "ZKAS भुगतान स्वीकार करें",
+  "Official integration guide ↗": "आधिकारिक एकीकरण मार्गदर्शिका ↗",
+  "Merchants can accept ZKAS through the payment gateway, WooCommerce or BTCPay Server. The gateway tracks invoices and sends payment notifications; BTCPay does not hold spending keys.": "व्यापारी भुगतान गेटवे, WooCommerce या BTCPay Server के माध्यम से ZKAS स्वीकार कर सकते हैं। गेटवे चालानों को ट्रैक करता है और भुगतान सूचनाएँ भेजता है; BTCPay खर्च करने की कुंजियाँ अपने पास नहीं रखता।",
+  "BTCPay plugin source directory ↗": "BTCPay प्लगइन का स्रोत कोड डायरेक्टरी ↗",
+  "Network upgrade history": "नेटवर्क अपग्रेड का इतिहास",
+  "At mainnet DAA 6,983,500, ZKrise ended the 5% development share. Miners now receive the entire block subsidy. The issuance schedule was unchanged.": "मेननेट पर DAA 6,983,500 पर ZKrise ने विकास के लिए 5% हिस्सा समाप्त कर दिया। माइनर अब पूरी ब्लॉक सब्सिडी प्राप्त करते हैं। जारी करने की समय-सारणी में बदलाव नहीं हुआ।",
+  "Historical release notes ↗": "पुराने रिलीज़ नोट्स ↗"
 }
