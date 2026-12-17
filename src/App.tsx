@@ -827,7 +827,7 @@ function App() {
                   <a href="https://zkas.info" target="_blank" rel="noreferrer"><span>ZKAS website</span><small>zkas.info</small></a>
                   <a href="https://services.zkas.info" target="_blank" rel="noreferrer"><span>Services index</span><small>services.zkas.info</small></a>
                   <a href="https://zkas.io" target="_blank" rel="noreferrer"><span>ZKAS.io</span><small>Community education website</small></a>
-                  <a href="https://zkas.info/code/btcpay" target="_blank" rel="noreferrer"><span>BTCPay Plugin</span><small>Merchant payment integration</small></a>
+                  <a href="https://github.com/firecash/zkas-btcpay-plugin/releases" target="_blank" rel="noreferrer"><span>BTCPay Plugin</span><small>Merchant payment integration</small></a>
                   <a href="https://docs.zkas.info" target="_blank" rel="noreferrer"><span>Developer Documentation</span><small>Official technical guides</small></a>
                   <a href="https://zkas.info/wallet" target="_blank" rel="noreferrer"><span>Wallets</span><small>Available wallets</small></a>
                   <a href="https://explorer.zkas.info" target="_blank" rel="noreferrer"><span>Block explorer</span><small>explorer.zkas.info</small></a>
@@ -861,7 +861,7 @@ function App() {
               <a className="secondary-link" href="https://docs.zkas.info/integrate/#btcpay-server-plugin" target="_blank" rel="noreferrer">Official integration guide ↗</a>
             </div>
             <p className="feature-intro">Merchants can accept ZKAS through the payment gateway, WooCommerce or BTCPay Server. The gateway tracks invoices and sends payment notifications; BTCPay does not hold spending keys.</p>
-            <p><a href="https://zkas.info/code/btcpay" target="_blank" rel="noreferrer">BTCPay plugin source directory ↗</a></p>
+            <p><a href="https://github.com/firecash/zkas-btcpay-plugin/releases" target="_blank" rel="noreferrer">BTCPay Server · GitHub ↗</a> · <a href="https://zkas.info/code/btcpay" target="_blank" rel="noreferrer">BTCPay plugin source directory ↗</a></p>
             <details>
               <summary>Network upgrade history</summary>
               <p>At mainnet DAA 6,983,500, ZKrise ended the 5% development share. Miners now receive the entire block subsidy. The issuance schedule was unchanged.</p>
