@@ -2007,5 +2007,12 @@
   "{0} · OTC suspended": "{0} · OTC askıya alındı",
   "ZKAS Market Trackers": "ZKAS piyasa takipçileri",
   "No verified volume": "Doğrulanmış hacim yok",
-  "Public market data refreshes every 10 seconds.": "Herkese açık piyasa verileri 10 saniyede bir yenilenir."
+  "Public market data refreshes every 10 seconds.": "Herkese açık piyasa verileri 10 saniyede bir yenilenir.",
+  "Accept ZKAS payments": "ZKAS ödemelerini kabul edin",
+  "Official integration guide ↗": "Resmî entegrasyon kılavuzu ↗",
+  "Merchants can accept ZKAS through the payment gateway, WooCommerce or BTCPay Server. The gateway tracks invoices and sends payment notifications; BTCPay does not hold spending keys.": "Satıcılar ödeme ağ geçidi, WooCommerce veya BTCPay Server üzerinden ZKAS kabul edebilir. Ağ geçidi faturaları takip eder ve ödeme bildirimleri gönderir; BTCPay harcama anahtarlarını saklamaz.",
+  "BTCPay plugin source directory ↗": "BTCPay eklentisi kaynak kodu dizini ↗",
+  "Network upgrade history": "Ağ yükseltme geçmişi",
+  "At mainnet DAA 6,983,500, ZKrise ended the 5% development share. Miners now receive the entire block subsidy. The issuance schedule was unchanged.": "Ana ağda DAA 6,983,500 seviyesinde ZKrise, %5’lik geliştirme payını sona erdirdi. Madenciler artık blok sübvansiyonunun tamamını alıyor. İhraç takvimi değişmedi.",
+  "Historical release notes ↗": "Geçmiş sürüm notları ↗"
 }
