@@ -613,15 +613,23 @@ export async function fetchMiningDistribution(window = '1h', signal?: AbortSigna
   };
 }
 
-export async function fetchDashboard(signal?: AbortSignal): Promise<DashboardData> {
+function normalizeCirculatingSupply(payload: unknown): number | null {
+  const supply = obj(payload);
+  const circulatingSompi = pickNumber(supply, ['circulatingSupply']);
+  return circulatingSompi !== null
+    ? circulatingSompi / 100_000_000
+    : pickNumber(supply, ['circulating', 'supply', 'amount', 'coins']) ?? numberish(payload);
+}
+
+export async function fetchDashboard(signal?: AbortSignal, onSupply?: (supply: number) => void): Promise<DashboardData> {
   const endpoints = {
     dag: '/info/blockdag',
     pulse: '/info/pulse?window=24h',
     network: '/info/network',
+    supply: '/info/coinsupply',
     relay: '/info/relay',
     nodes: '/info/nodes',
     merged: '/info/merged-mining',
-    supply: '/info/coinsupply',
     reward: '/info/blockreward',
     halving: '/info/halving',
     shielded: '/info/shielded',
@@ -649,7 +657,12 @@ export async function fetchDashboard(signal?: AbortSignal): Promise<DashboardDat
               return [key, await getJson(path, signal)] as const;
             }
           }
-          return [key, await getJson(path, signal)] as const;
+          const value = await getJson(path, signal);
+          if (key === 'supply' && !signal?.aborted) {
+            const circulating = normalizeCirculatingSupply(value);
+            if (circulating !== null && Number.isFinite(circulating) && circulating > 0) onSupply?.(circulating);
+          }
+          return [key, value] as const;
         } catch {
           return [key, null] as const;
         }
@@ -665,7 +678,6 @@ export async function fetchDashboard(signal?: AbortSignal): Promise<DashboardDat
   const network = obj(data.network);
   const merged = normalizeMerged(data.merged);
   const relay = normalizeRelay(data.relay);
-  const supply = obj(data.supply);
   const reward = obj(data.reward);
   const halving = obj(data.halving);
   const shielded = obj(data.shielded);
@@ -682,10 +694,7 @@ export async function fetchDashboard(signal?: AbortSignal): Promise<DashboardDat
     return bins.length ? bins[bins.length - 1] : null;
   })();
 
-  const circulatingSompi = pickNumber(supply, ['circulatingSupply']);
-  const circulatingZkas = circulatingSompi !== null
-    ? circulatingSompi / 100_000_000
-    : pickNumber(supply, ['circulating', 'supply', 'amount', 'coins']) ?? numberish(data.supply);
+  const circulatingZkas = normalizeCirculatingSupply(data.supply);
 
   const transactionTotal = (() => {
     const direct = pickNumber(txCount, ['count', 'transactions', 'total']);

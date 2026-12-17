@@ -627,6 +627,7 @@ const heroDescriptions: Record<Tab, string> = {
 function App() {
   const [tab, setTab] = useState<Tab>(() => tabFromHash(window.location.hash));
   const [data, setData] = useState<DashboardData>(initialCachedLive ?? emptyDashboard);
+  const [exchangeSupply, setExchangeSupply] = useState<number | null>(null);
   const [status, setStatus] = useState<'connecting' | 'live' | 'stale'>(initialCachedLive ? 'live' : 'connecting');
   const [error, setError] = useState<string | null>(null);
   const [dark, setDark] = useState(() => window.matchMedia?.('(prefers-color-scheme: dark)').matches ?? false);
@@ -682,7 +683,9 @@ function App() {
       const controller = new AbortController();
       abortRef.current = controller;
       try {
-        const live = await fetchDashboard(controller.signal);
+        const live = await fetchDashboard(controller.signal, (supply) => {
+          if (!stopped && !controller.signal.aborted) setExchangeSupply(supply);
+        });
         if (!stopped) {
           setData((previous: DashboardData) => {
             const stable = stabilizeLiveSnapshot(previous, live);
@@ -858,10 +861,10 @@ function App() {
           <section className="panel" aria-label="Merchant payments">
             <div className="panel-head">
               <div><span className="panel-icon"><CircleDollarSign size={20} /></span><h2>Accept ZKAS payments</h2></div>
-              <a className="secondary-link" href="https://docs.zkas.info/integrate/#btcpay-server-plugin" target="_blank" rel="noreferrer">Official integration guide ↗</a>
+              <a className="secondary-link" href="https://docs.zkas.info/docs/integrate/#btcpay-server-plugin" target="_blank" rel="noreferrer">Official integration guide ↗</a>
             </div>
             <p className="feature-intro">Merchants can accept ZKAS through the payment gateway, WooCommerce or BTCPay Server. The gateway tracks invoices and sends payment notifications; BTCPay does not hold spending keys.</p>
-            <p><a href="https://github.com/firecash/zkas-btcpay-plugin/releases" target="_blank" rel="noreferrer">BTCPay Server · GitHub ↗</a> · <a href="https://zkas.info/code/btcpay" target="_blank" rel="noreferrer">BTCPay plugin source directory ↗</a></p>
+            <p><a href="https://github.com/firecash/zkas-btcpay-plugin/releases" target="_blank" rel="noreferrer">BTCPay Server · GitHub ↗</a> · <a href="https://zkas.info/code" target="_blank" rel="noreferrer">BTCPay plugin source directory ↗</a></p>
             <details>
               <summary>Network upgrade history</summary>
               <p>At mainnet DAA 6,983,500, ZKrise ended the 5% development share. Miners now receive the entire block subsidy. The issuance schedule was unchanged.</p>
@@ -881,7 +884,7 @@ function App() {
         {tab === 'explorer' && <ExplorerPage data={data} txs={txs} onSelect={(value) => void doSearch(value)} />}
         {tab === 'otc' && <OtcMarketPage circulatingSupply={data.supply} mode="shared-preview" />}
         {tab === 'otcPreview' && <OtcMarketPage circulatingSupply={data.supply} mode="shared-preview" previewNotice />}
-        {tab === 'exchanges' && <ExchangesPage circulatingSupply={data.supply} />}
+        {tab === 'exchanges' && <ExchangesPage circulatingSupply={exchangeSupply ?? data.supply} />}
         {tab === 'importer' && <OtcScreenshotImporter />}
         {tab === 'history' && <HistoryPage data={data} history={history} range={historyRange} onRange={setHistoryRange} />}
         {tab === 'supply' && <SupplyPrivacyPage data={data} history={history} range={historyRange} onRange={setHistoryRange} />}
