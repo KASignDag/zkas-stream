@@ -2014,5 +2014,7 @@
   "BTCPay plugin source directory ↗": "Répertoire du code source du plugin BTCPay ↗",
   "Network upgrade history": "Historique des mises à niveau du réseau",
   "At mainnet DAA 6,983,500, ZKrise ended the 5% development share. Miners now receive the entire block subsidy. The issuance schedule was unchanged.": "Sur le réseau principal, au DAA 6,983,500, ZKrise a mis fin à la part de 5 % destinée au développement. Les mineurs reçoivent désormais la totalité de la subvention de bloc. Le calendrier d’émission est resté inchangé.",
-  "Historical release notes ↗": "Notes de versions historiques ↗"
+  "Historical release notes ↗": "Notes de versions historiques ↗",
+  "XT ticker timestamp: {0}": "Horodatage du ticker XT : {0}",
+  "24h trades (reported/sample)": "Transactions sur 24 h (déclarées/échantillon)"
 }
