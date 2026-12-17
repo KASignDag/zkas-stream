@@ -2002,5 +2002,9 @@
   "Mayotte": "Mayotte",
   "South Africa": "Afrika Selatan",
   "Zambia": "Zambia",
-  "Unknown Region": "Wilayah Tidak Dikenal"
+  "Unknown Region": "Wilayah Tidak Dikenal",
+  "Implied market cap (24h VWAP)": "Kapitalisasi pasar tersirat (VWAP 24 jam)",
+  "{0} · OTC suspended": "{0} · OTC ditangguhkan",
+  "ZKAS Market Trackers": "Pelacak pasar ZKAS",
+  "No verified volume": "Tidak ada volume terverifikasi"
 }

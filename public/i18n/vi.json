@@ -2002,5 +2002,9 @@
   "Mayotte": "Mayotte",
   "South Africa": "Nam Phi",
   "Zambia": "Zambia",
-  "Unknown Region": "Vùng không xác định"
+  "Unknown Region": "Vùng không xác định",
+  "Implied market cap (24h VWAP)": "Vốn hóa thị trường ước tính (VWAP 24 giờ)",
+  "{0} · OTC suspended": "{0} · OTC tạm ngừng",
+  "ZKAS Market Trackers": "Công cụ theo dõi thị trường ZKAS",
+  "No verified volume": "Không có khối lượng đã xác minh"
 }
