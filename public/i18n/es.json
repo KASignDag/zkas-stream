@@ -2002,5 +2002,9 @@
   "Mayotte": "Mayotte",
   "South Africa": "Sudáfrica",
   "Zambia": "Zambia",
-  "Unknown Region": "Región desconocida"
+  "Unknown Region": "Región desconocida",
+  "Implied market cap (24h VWAP)": "Capitalización de mercado implícita (VWAP de 24 h)",
+  "{0} · OTC suspended": "{0} · OTC suspendido",
+  "ZKAS Market Trackers": "Rastreadores de mercado ZKAS",
+  "No verified volume": "Sin volumen verificado"
 }
