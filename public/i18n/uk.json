@@ -2002,5 +2002,9 @@
   "Mayotte": "Майотта",
   "South Africa": "Південно-Африканська Республіка",
   "Zambia": "Замбія",
-  "Unknown Region": "Невідомий регіон"
+  "Unknown Region": "Невідомий регіон",
+  "Implied market cap (24h VWAP)": "Розрахункова ринкова капіталізація (VWAP за 24 год)",
+  "{0} · OTC suspended": "{0} · OTC призупинено",
+  "ZKAS Market Trackers": "Трекери ринку ZKAS",
+  "No verified volume": "Немає підтвердженого обсягу"
 }
