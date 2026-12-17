@@ -2014,5 +2014,7 @@
   "BTCPay plugin source directory ↗": "BTCPay eklentisi kaynak kodu dizini ↗",
   "Network upgrade history": "Ağ yükseltme geçmişi",
   "At mainnet DAA 6,983,500, ZKrise ended the 5% development share. Miners now receive the entire block subsidy. The issuance schedule was unchanged.": "Ana ağda DAA 6,983,500 seviyesinde ZKrise, %5’lik geliştirme payını sona erdirdi. Madenciler artık blok sübvansiyonunun tamamını alıyor. İhraç takvimi değişmedi.",
-  "Historical release notes ↗": "Geçmiş sürüm notları ↗"
+  "Historical release notes ↗": "Geçmiş sürüm notları ↗",
+  "XT ticker timestamp: {0}": "XT fiyat verisi zaman damgası: {0}",
+  "24h trades (reported/sample)": "24 saatlik işlemler (bildirilen/örnek)"
 }
