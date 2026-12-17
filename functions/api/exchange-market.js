@@ -69,7 +69,10 @@ async function nonkycMarket(pair, interval) {
     readJson(`https://nonkyc.io/api/v2/market/tradehistory?symbol=${encodedPair}&limit=500`).catch(() => null),
   ]);
   const lastPrice = numeric(ticker?.lastPriceNumber ?? ticker?.lastPrice);
-  if (lastPrice <= 0) throw new Error('NonKYC active market price not verified');
+  const tickerSymbol = typeof ticker?.symbol === 'string' ? ticker.symbol.replace('/', '_').toUpperCase() : '';
+  if (tickerSymbol !== pair || ticker?.isActive !== true || ticker?.isPaused !== false || lastPrice <= 0) {
+    throw new Error('NonKYC active market price not verified');
+  }
   const tradesAvailable = Array.isArray(tradesPayload);
   const trades = (tradesAvailable ? tradesPayload : [])
     .map((trade, index) => {
