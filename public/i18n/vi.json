@@ -2007,5 +2007,12 @@
   "{0} · OTC suspended": "{0} · OTC tạm ngừng",
   "ZKAS Market Trackers": "Công cụ theo dõi thị trường ZKAS",
   "No verified volume": "Không có khối lượng đã xác minh",
-  "Public market data refreshes every 10 seconds.": "Dữ liệu thị trường công khai được cập nhật mỗi 10 giây."
+  "Public market data refreshes every 10 seconds.": "Dữ liệu thị trường công khai được cập nhật mỗi 10 giây.",
+  "Accept ZKAS payments": "Chấp nhận thanh toán bằng ZKAS",
+  "Official integration guide ↗": "Hướng dẫn tích hợp chính thức ↗",
+  "Merchants can accept ZKAS through the payment gateway, WooCommerce or BTCPay Server. The gateway tracks invoices and sends payment notifications; BTCPay does not hold spending keys.": "Người bán có thể chấp nhận ZKAS qua cổng thanh toán, WooCommerce hoặc BTCPay Server. Cổng thanh toán theo dõi hóa đơn và gửi thông báo thanh toán; BTCPay không giữ khóa chi tiêu.",
+  "BTCPay plugin source directory ↗": "Thư mục mã nguồn plugin BTCPay ↗",
+  "Network upgrade history": "Lịch sử nâng cấp mạng",
+  "At mainnet DAA 6,983,500, ZKrise ended the 5% development share. Miners now receive the entire block subsidy. The issuance schedule was unchanged.": "Trên mạng chính tại DAA 6,983,500, ZKrise đã chấm dứt phần phân bổ 5% cho phát triển. Thợ đào hiện nhận toàn bộ trợ cấp khối. Lịch phát hành không thay đổi.",
+  "Historical release notes ↗": "Ghi chú các bản phát hành trước ↗"
 }
