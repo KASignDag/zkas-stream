@@ -2002,5 +2002,9 @@
   "Mayotte": "마요트",
   "South Africa": "남아프리카",
   "Zambia": "잠비아",
-  "Unknown Region": "알려지지 않은 지역"
+  "Unknown Region": "알려지지 않은 지역",
+  "Implied market cap (24h VWAP)": "추정 시가총액 (24시간 VWAP)",
+  "{0} · OTC suspended": "{0} · OTC 중단",
+  "ZKAS Market Trackers": "ZKAS 시장 추적기",
+  "No verified volume": "검증된 거래량 없음"
 }

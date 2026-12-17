@@ -2002,5 +2002,9 @@
   "Mayotte": "マヨット",
   "South Africa": "南アフリカ",
   "Zambia": "ザンビア",
-  "Unknown Region": "不明な地域"
+  "Unknown Region": "不明な地域",
+  "Implied market cap (24h VWAP)": "推定時価総額（24時間 VWAP）",
+  "{0} · OTC suspended": "{0} · OTC は停止中",
+  "ZKAS Market Trackers": "ZKAS 市場トラッカー",
+  "No verified volume": "確認済み取引量なし"
 }

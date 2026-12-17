@@ -2002,5 +2002,9 @@
   "Mayotte": "馬約特島",
   "South Africa": "南非",
   "Zambia": "尚比亞",
-  "Unknown Region": "未知區域"
+  "Unknown Region": "未知區域",
+  "Implied market cap (24h VWAP)": "隱含市值（24 小時 VWAP）",
+  "{0} · OTC suspended": "{0} · OTC 已暫停",
+  "ZKAS Market Trackers": "ZKAS 市場追蹤器",
+  "No verified volume": "無已驗證成交量"
 }
