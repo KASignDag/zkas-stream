@@ -2014,5 +2014,7 @@
   "BTCPay plugin source directory ↗": "Direktoryo ng source code ng BTCPay plugin ↗",
   "Network upgrade history": "Kasaysayan ng mga upgrade ng network",
   "At mainnet DAA 6,983,500, ZKrise ended the 5% development share. Miners now receive the entire block subsidy. The issuance schedule was unchanged.": "Sa mainnet DAA 6,983,500, tinapos ng ZKrise ang 5% na bahagi para sa development. Natatanggap na ngayon ng mga miner ang buong block subsidy. Hindi nagbago ang iskedyul ng pag-isyu.",
-  "Historical release notes ↗": "Mga tala ng mga naunang release ↗"
+  "Historical release notes ↗": "Mga tala ng mga naunang release ↗",
+  "XT ticker timestamp: {0}": "Timestamp ng ticker ng XT: {0}",
+  "24h trades (reported/sample)": "Mga trade sa 24 oras (iniulat/sample)"
 }
