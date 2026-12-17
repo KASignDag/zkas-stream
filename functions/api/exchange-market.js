@@ -26,6 +26,7 @@ function json(body, status = 200) {
 async function readJson(url) {
   const response = await fetch(url, {
     headers: { Accept: 'application/json' },
+    signal: AbortSignal.timeout(6500),
     cf: { cacheEverything: true, cacheTtl: 10 },
   });
   if (!response.ok) throw new Error(`Upstream returned HTTP ${response.status}`);
@@ -64,10 +65,13 @@ async function nonkycMarket(pair, interval) {
   const encodedPair = encodeURIComponent(pair);
   const [ticker, orderbook, tradesPayload] = await Promise.all([
     readJson(`https://api.nonkyc.io/api/v2/market/getbysymbol/${encodedPair}`),
-    readJson(`https://api.nonkyc.io/api/v2/market/getorderbookbysymbol/${encodedPair}`),
-    readJson(`https://nonkyc.io/api/v2/market/tradehistory?symbol=${encodedPair}&limit=500`),
+    readJson(`https://api.nonkyc.io/api/v2/market/getorderbookbysymbol/${encodedPair}`).catch(() => null),
+    readJson(`https://nonkyc.io/api/v2/market/tradehistory?symbol=${encodedPair}&limit=500`).catch(() => null),
   ]);
-  const trades = (Array.isArray(tradesPayload) ? tradesPayload : [])
+  const lastPrice = numeric(ticker?.lastPriceNumber ?? ticker?.lastPrice);
+  if (lastPrice <= 0) throw new Error('NonKYC active market price not verified');
+  const tradesAvailable = Array.isArray(tradesPayload);
+  const trades = (tradesAvailable ? tradesPayload : [])
     .map((trade, index) => {
       const timestampMs = numeric(trade.createdAt);
       const quantity = numeric(trade.quantity);
@@ -87,23 +91,23 @@ async function nonkycMarket(pair, interval) {
 
   return {
     ticker: {
-      lastPrice: numeric(ticker?.lastPriceNumber ?? ticker?.lastPrice),
+      lastPrice,
       changePercent: numeric(ticker?.changePercentNumber ?? ticker?.changePercent),
       high24h: numeric(ticker?.highPriceNumber ?? ticker?.highPrice),
       low24h: numeric(ticker?.lowPriceNumber ?? ticker?.lowPrice),
       volume24h: numeric(ticker?.volumeNumber ?? ticker?.volume),
       quoteVolume24h: numeric(ticker?.volumeSecondaryNumber ?? ticker?.volumeSecondary),
-      trades24h: trades.filter((trade) => trade.timestampMs >= cutoff).length,
+      trades24h: tradesAvailable ? trades.filter((trade) => trade.timestampMs >= cutoff).length : null,
       bestBid: numeric(ticker?.bestBidNumber ?? ticker?.bestBid),
       bestAsk: numeric(ticker?.bestAskNumber ?? ticker?.bestAsk),
     },
     orderbook: {
-      bids: (orderbook?.bids ?? []).map((level) => ({ price: numeric(level.numberprice ?? level.price), quantity: numeric(level.quantity), orders: 1 })),
-      asks: (orderbook?.asks ?? []).map((level) => ({ price: numeric(level.numberprice ?? level.price), quantity: numeric(level.quantity), orders: 1 })),
+      bids: (Array.isArray(orderbook?.bids) ? orderbook.bids : []).map((level) => ({ price: numeric(level.numberprice ?? level.price), quantity: numeric(level.quantity), orders: 1 })),
+      asks: (Array.isArray(orderbook?.asks) ? orderbook.asks : []).map((level) => ({ price: numeric(level.numberprice ?? level.price), quantity: numeric(level.quantity), orders: 1 })),
     },
     candles: tradesToCandles([...trades].sort((a, b) => a.timestampMs - b.timestampMs), interval),
     trades: trades.map(({ timestampMs, ...trade }) => trade),
-    chartSource: 'Candles calculated from NonKYC completed trades',
+    chartSource: tradesAvailable ? 'Candles calculated from NonKYC completed trades' : 'NonKYC trade history temporarily unavailable',
   };
 }
 
