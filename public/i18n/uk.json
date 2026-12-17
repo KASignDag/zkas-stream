@@ -1520,7 +1520,7 @@
   "ZKAS completed trade price": "ZKAS завершена ціна торгівлі",
   "ZKAS controls the official Discord and Telegram OTC bots, both connected to the same order book.": "ZKAS контролює офіційні Discord і Telegram OTC боти, обидва з'єднані з однією і тією ж книгою замовлень.",
   "ZKAS difficulty": "ZKAS складність",
-  "ZKAS exchange markets": "ZKAS біржові ринки",
+  "ZKAS exchange markets": "Ринки торгівлі ZKAS",
   "ZKAS gross block emission": "ZKAS загальна блокова емісія",
   "ZKAS has no fixed maximum supply. The permanent tail emission is designed to continue funding proof-of-work security.": "ZKAS не має фіксованого максимального запасу. Постійна хвостова емісія розроблена для продовження фінансування доказової безпеки роботи.",
   "ZKAS issued": "ZKAS видано",
@@ -2006,5 +2006,6 @@
   "Implied market cap (24h VWAP)": "Розрахункова ринкова капіталізація (VWAP за 24 год)",
   "{0} · OTC suspended": "{0} · OTC призупинено",
   "ZKAS Market Trackers": "Трекери ринку ZKAS",
-  "No verified volume": "Немає підтвердженого обсягу"
+  "No verified volume": "Немає підтвердженого обсягу",
+  "Public market data refreshes every 10 seconds.": "Публічні ринкові дані оновлюються кожні 10 секунд."
 }

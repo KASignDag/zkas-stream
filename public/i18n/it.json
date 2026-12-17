@@ -1520,7 +1520,7 @@
   "ZKAS completed trade price": "ZKAS prezzo di scambio completato",
   "ZKAS controls the official Discord and Telegram OTC bots, both connected to the same order book.": "ZKAS controlla i bot ufficiali Discord e Telegram OTC, entrambi connessi allo stesso libro ordini.",
   "ZKAS difficulty": "ZKAS difficoltà",
-  "ZKAS exchange markets": "ZKAS mercati di scambio",
+  "ZKAS exchange markets": "Mercati di scambio ZKAS",
   "ZKAS gross block emission": "ZKAS emissione lorda di blocchi",
   "ZKAS has no fixed maximum supply. The permanent tail emission is designed to continue funding proof-of-work security.": "ZKAS non ha un'offerta massima fissa. L’emissione permanente di tail è progettata per continuare a finanziare la sicurezza proof-of-work.",
   "ZKAS issued": "ZKAS emesso",
@@ -2006,5 +2006,6 @@
   "Implied market cap (24h VWAP)": "Capitalizzazione di mercato implicita (VWAP 24 h)",
   "{0} · OTC suspended": "{0} · OTC sospeso",
   "ZKAS Market Trackers": "Monitor di mercato ZKAS",
-  "No verified volume": "Nessun volume verificato"
+  "No verified volume": "Nessun volume verificato",
+  "Public market data refreshes every 10 seconds.": "I dati pubblici di mercato vengono aggiornati ogni 10 secondi."
 }

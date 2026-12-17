@@ -2006,5 +2006,6 @@
   "Implied market cap (24h VWAP)": "القيمة السوقية الضمنية (VWAP خلال 24 ساعة)",
   "{0} · OTC suspended": "{0} · تداول OTC معلق",
   "ZKAS Market Trackers": "متتبعات سوق ZKAS",
-  "No verified volume": "لا يوجد حجم تداول موثّق"
+  "No verified volume": "لا يوجد حجم تداول موثّق",
+  "Public market data refreshes every 10 seconds.": "تُحدَّث بيانات السوق العامة كل 10 ثوانٍ."
 }
