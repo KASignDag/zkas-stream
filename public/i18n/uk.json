@@ -2007,5 +2007,12 @@
   "{0} · OTC suspended": "{0} · OTC призупинено",
   "ZKAS Market Trackers": "Трекери ринку ZKAS",
   "No verified volume": "Немає підтвердженого обсягу",
-  "Public market data refreshes every 10 seconds.": "Публічні ринкові дані оновлюються кожні 10 секунд."
+  "Public market data refreshes every 10 seconds.": "Публічні ринкові дані оновлюються кожні 10 секунд.",
+  "Accept ZKAS payments": "Приймайте платежі в ZKAS",
+  "Official integration guide ↗": "Офіційний посібник з інтеграції ↗",
+  "Merchants can accept ZKAS through the payment gateway, WooCommerce or BTCPay Server. The gateway tracks invoices and sends payment notifications; BTCPay does not hold spending keys.": "Продавці можуть приймати ZKAS через платіжний шлюз, WooCommerce або BTCPay Server. Шлюз відстежує рахунки та надсилає сповіщення про платежі; BTCPay не зберігає ключі для витрачання коштів.",
+  "BTCPay plugin source directory ↗": "Каталог вихідного коду плагіна BTCPay ↗",
+  "Network upgrade history": "Історія оновлень мережі",
+  "At mainnet DAA 6,983,500, ZKrise ended the 5% development share. Miners now receive the entire block subsidy. The issuance schedule was unchanged.": "В основній мережі на DAA 6,983,500 оновлення ZKrise скасувало 5% частку на розробку. Майнери тепер отримують усю субсидію за блок. Графік емісії залишився незмінним.",
+  "Historical release notes ↗": "Історичні примітки до випусків ↗"
 }
