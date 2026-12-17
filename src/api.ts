@@ -293,7 +293,8 @@ function normalizeTx(raw: unknown, index = 0): TxRow {
   return {
     id: pickString(r, ['txId', 'transactionId', 'transaction_id', 'id']) || 'unknown',
     kind: index === 0 ? 'Coinbase' : shielded ? 'Shielded' : 'Transaction',
-    shieldedActions: shielded ? numberish(shielded[0]) : null,
+    // Coinbase shielded output tuples contain subsidy amounts in sompi, not action counts.
+    shieldedActions: index === 0 ? null : shielded ? numberish(shielded[0]) : null,
   };
 }
 
