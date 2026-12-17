@@ -82,9 +82,9 @@ const tabHashes: Record<Tab, string> = {
 function tabFromHash(hash: string): Tab {
   const route = hash.replace(/^#\/?/, '').toLowerCase();
   const requestedTab = Object.entries(tabHashes).find(([, value]) => value === route)?.[0] as Tab | undefined;
-  // The OTC desk is suspended. Keep its implementation and route definitions for
-  // a future reactivation, but send old OTC links back to the main dashboard.
-  if (requestedTab === 'otc' || requestedTab === 'otcPreview') return 'intelligence';
+  // The OTC desk is suspended. Keep its implementation, importer and route
+  // definitions for restoration, but send all old OTC UI links to the dashboard.
+  if (requestedTab === 'otc' || requestedTab === 'otcPreview' || requestedTab === 'importer') return 'intelligence';
   return requestedTab ?? 'intelligence';
 }
 type Detail = { type: 'block' | 'transaction' | 'privacy'; query: string; data: unknown };
