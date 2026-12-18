@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent, type ReactNode } from 'react';
 import { Activity, ArrowUpRight, Box, Clock3, Cpu, Expand, GitMerge, Maximize, Minus, Pause, Play, Plus, RotateCcw, Rotate3D, ShieldCheck } from 'lucide-react';
 import { fetchBlockRelationships, type BlockRow, type BlockRelationships, type DashboardData } from '../api';
 import './live-dag.css';
@@ -224,7 +224,7 @@ export function LiveDag({data,status,onInspect,expanded=false,onExpand}: {data:D
   </section>;
 }
 
-export function V2Home({data,status,onInspect,onExpand,onNavigate}: {data:DashboardData;status:'connecting'|'live'|'stale';onInspect:(hash:string)=>void;onExpand:()=>void;onNavigate:(target:'intelligence'|'merged'|'explorer'|'exchanges'|'supply'|'reference')=>void}) {
+export function V2Home({data,status,onInspect,onExpand,onNavigate,children}: {data:DashboardData;status:'connecting'|'live'|'stale';onInspect:(hash:string)=>void;onExpand:()=>void;onNavigate:(target:'health'|'merged'|'explorer'|'exchanges'|'supply'|'reference')=>void;children:ReactNode}) {
   return <div className="v2-home">
     <LiveDag data={data} status={status} onInspect={onInspect} onExpand={onExpand}/>
     <div className="v2-metrics">{[
@@ -233,12 +233,13 @@ export function V2Home({data,status,onInspect,onExpand,onNavigate}: {data:Dashbo
       {label:'Circulating supply',value:data.supply===null?'—':`${new Intl.NumberFormat(undefined,{notation:'compact',maximumFractionDigits:2}).format(data.supply)} ZKAS`,icon:<Box size={18}/>},
       {label:'BLOCK REWARD',value:data.reward===null?'—':`${count(data.reward)} ZKAS`,icon:<ShieldCheck size={18}/>},
     ].map(m=><article key={m.label} className="v2-metric"><span>{m.icon}{m.label}</span><strong>{m.value}</strong></article>)}</div>
+    {children}
     <div className="v2-section-heading"><h2>Explore ZKAS</h2></div>
     <div className="v2-shortcuts">
-      <button onClick={()=>onNavigate('intelligence')}><Activity/><div><strong>Intelligence</strong><small>Live network signals</small></div><ArrowUpRight/></button>
+      <button onClick={()=>onNavigate('health')}><Activity/><div><strong>Network Health</strong><small>Live network signals</small></div><ArrowUpRight/></button>
       <button onClick={()=>onNavigate('merged')}><Cpu/><div><strong>Merged Mining</strong><small>Mining producer & hashrate distribution</small></div><ArrowUpRight/></button>
       <button onClick={()=>onNavigate('explorer')}><GitMerge/><div><strong>Explorer</strong><small>Privacy-aware chain explorer</small></div><ArrowUpRight/></button>
-      <button onClick={()=>onNavigate('exchanges')}><Activity/><div><strong>Exchanges</strong><small>Live exchange market</small></div><ArrowUpRight/></button>
+      <button onClick={()=>onNavigate('exchanges')}><Activity/><div><strong>Exchange</strong><small>Live exchange market</small></div><ArrowUpRight/></button>
       <button onClick={()=>onNavigate('supply')}><ShieldCheck/><div><strong>Supply & Privacy</strong><small>Shielded activity · observer history</small></div><ArrowUpRight/></button>
       <button onClick={()=>onNavigate('reference')}><Box/><div><strong>Resources</strong><small>Public explorer and wallet tools</small></div><ArrowUpRight/></button>
     </div>

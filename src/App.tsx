@@ -61,10 +61,9 @@ import { NetworkMap } from './components/NetworkMap';
 import { useGenesisArchive } from './genesisHistory';
 import { LiveDag, V2Home } from './components/LiveDag';
 
-type Tab = 'home' | 'live3d' | 'intelligence' | 'merged' | 'health' | 'nodes' | 'events' | 'explorer' | 'otc' | 'otcPreview' | 'exchanges' | 'importer' | 'history' | 'supply' | 'reference' | 'supporters';
+type Tab = 'live3d' | 'intelligence' | 'merged' | 'health' | 'nodes' | 'events' | 'explorer' | 'otc' | 'otcPreview' | 'exchanges' | 'importer' | 'history' | 'supply' | 'reference' | 'supporters';
 
 const tabHashes: Record<Tab, string> = {
-  home: '',
   live3d: 'live-3d',
   intelligence: 'intelligence',
   merged: 'merged-mining',
@@ -88,7 +87,7 @@ function tabFromHash(hash: string): Tab {
   // The OTC desk is suspended. Keep its implementation, importer and route
   // definitions for restoration, but send all old OTC UI links to the dashboard.
   if (requestedTab === 'otc' || requestedTab === 'otcPreview' || requestedTab === 'importer') return 'intelligence';
-  return requestedTab ?? 'home';
+  return requestedTab ?? 'intelligence';
 }
 type Detail = { type: 'block' | 'transaction' | 'privacy'; query: string; data: unknown };
 
@@ -594,7 +593,6 @@ function stabilizeLiveSnapshot(previous: DashboardData, incoming: DashboardData)
 }
 
 const heroTitles: Record<Tab, string> = {
-  home: 'Experience the ZKAS network',
   live3d: 'ZKAS Live 3D',
   intelligence: 'Merged-mining & network intelligence',
   merged: 'Mining & merged-mining intelligence',
@@ -613,7 +611,6 @@ const heroTitles: Record<Tab, string> = {
 };
 
 const heroDescriptions: Record<Tab, string> = {
-  home: 'Privacy by default. Powered by merged mining.',
   live3d: 'Explore real mainnet blocks and their connections.',
   intelligence: 'Public ZKas intelligence with a focus on Kaspa ↔ ZKas merged mining, network work, peer signals and security context.',
   merged: 'Public mining signals, producer distribution and practical solo merged-mining estimates for the ZKas network.',
@@ -671,7 +668,7 @@ function App() {
     setMenuOpen(false);
     setTab(nextTab);
     window.scrollTo({ top: 0, behavior: 'instant' });
-    const nextHash = tabHashes[nextTab];
+    const nextHash = nextTab === 'intelligence' ? '' : tabHashes[nextTab];
     if (nextHash) window.location.hash = nextHash;
     else window.location.hash = '';
   }
@@ -779,13 +776,17 @@ function App() {
 
   function onSearch(e: FormEvent) { e.preventDefault(); void doSearch(); }
 
-  const navGroups: Array<{label:string;items:Array<[Tab,string]>}> = [
-    {label:'Network',items:[['intelligence','Intelligence'],['health','Network Health'],['nodes','Public node view'],['events','Events'],['explorer','Explorer'],['history','History']]},
+  const navItems: Array<{label:string;tab:Tab}|{label:string;items:Array<[Tab,string]>}> = [
+    {label:'Intelligence',tab:'intelligence'},
+    {label:'Live 3D',tab:'live3d'},
+    {label:'Explorer',tab:'explorer'},
+    {label:'Network',items:[['health','Network Health'],['nodes','Public node view'],['events','Events'],['history','History']]},
     {label:'Mining',items:[['merged','Merged Mining']]},
-    {label:'Markets',items:[['exchanges','Exchanges']]},
+    {label:'Exchange',tab:'exchanges'},
     {label:'Resources',items:[['reference','Reference']]},
+    {label:'Supply & Privacy',tab:'supply'},
   ];
-  const featurePage = tab === 'home' || tab === 'live3d';
+  const featurePage = tab === 'intelligence' || tab === 'live3d';
 
   useEffect(() => {
     const dismiss = (event: MouseEvent) => { if (!navRef.current?.contains(event.target as Node)) navRef.current?.querySelectorAll('details[open]').forEach(el => el.removeAttribute('open')); };
@@ -797,16 +798,16 @@ function App() {
   return (
     <div className="app-shell v2-app">
       <header className="topbar">
-        <button className="brand" onClick={() => navigateToTab('home')} aria-label="ZKAS Stream home">
+        <button className="brand" onClick={() => navigateToTab('intelligence')} aria-label="ZKAS Stream home">
           <span className="brand-mark"><ShieldCheck size={22} /></span>
           <span><b>ZKAS</b><em>.stream</em></span>
           <small>V2.0 PREVIEW</small>
         </button>
 
         <nav ref={navRef} className={`nav v2-nav ${menuOpen ? 'open' : ''}`} aria-label="Main navigation">
-          <button className={tab==='home'?'active':''} onClick={()=>navigateToTab('home')}>Home</button>
-          <button className={tab==='live3d'?'active':''} onClick={()=>navigateToTab('live3d')}><GitMerge size={16}/> Live 3D</button>
-          {navGroups.map(group=><details key={group.label} className={group.items.some(([id])=>id===tab)?'active':''} onToggle={event=>{const current=event.currentTarget;if(current.open)navRef.current?.querySelectorAll('details[open]').forEach(el=>{if(el!==current)el.removeAttribute('open');});}}>
+          {navItems.map(group=>'tab' in group
+            ? <button key={group.tab} className={tab===group.tab?'active':''} aria-current={tab===group.tab?'page':undefined} onClick={()=>navigateToTab(group.tab)}>{group.tab==='live3d'&&<GitMerge size={16}/>} {group.label}</button>
+            : <details key={group.label} className={group.items.some(([id])=>id===tab)?'active':''} onToggle={event=>{const current=event.currentTarget;if(current.open)navRef.current?.querySelectorAll('details[open]').forEach(el=>{if(el!==current)el.removeAttribute('open');});}}>
             <summary>{group.label}<ChevronDown size={13}/></summary>
             <div className="v2-nav-menu">
               {group.items.map(([id,label])=><button key={id} className={tab===id?'active':''} onClick={()=>navigateToTab(id)}>{label}</button>)}
@@ -814,7 +815,6 @@ function App() {
               {group.label==='Resources'&&<><a href="https://services.zkas.info" target="_blank" rel="noreferrer">Services index</a><a href="https://zkas.info/wallet" target="_blank" rel="noreferrer">Wallets</a><a href="https://github.com/firecash/zkas-btcpay-plugin/releases" target="_blank" rel="noreferrer">BTCPay Plugin</a><a href="https://docs.zkas.info" target="_blank" rel="noreferrer">Developer Documentation</a><a href="https://zkas.io" target="_blank" rel="noreferrer">ZKAS.io</a></>}
             </div>
           </details>)}
-          <button className={tab==='supply'?'active':''} onClick={()=>navigateToTab('supply')}>Supply & Privacy</button>
           <a className="discord-nav-link" href="https://discord.gg/jysMS4XNFT" target="_blank" rel="noreferrer" onClick={() => setMenuOpen(false)}><MessageCircle size={17} /> Join Discord</a>
           <a className="telegram-nav-link" href="https://t.me/zkasofficial" target="_blank" rel="noreferrer" onClick={() => setMenuOpen(false)}><Send size={17} /> Join Telegram</a>
           <a className="x-nav-link" href="https://x.com/zkas_x" target="_blank" rel="noreferrer" onClick={() => setMenuOpen(false)}><span className="x-mark" aria-hidden="true">X</span> Follow @zkas_x</a>
@@ -894,11 +894,12 @@ function App() {
           </section>
         )}
 
-        {tab === 'home' && <V2Home data={data} status={status} onInspect={value=>void doSearch(value)} onExpand={()=>navigateToTab('live3d')} onNavigate={navigateToTab}/>}
         {tab === 'live3d' && <LiveDag data={data} status={status} onInspect={value=>void doSearch(value)} expanded onExpand={()=>navigateToTab('live3d')}/>}
 
         {tab === 'intelligence' && (
-          <IntelligenceHome data={data} txValues={txValues} pulseTimes={pulseTimes} onReference={() => navigateToTab('reference')} />
+          <V2Home data={data} status={status} onInspect={value=>void doSearch(value)} onExpand={()=>navigateToTab('live3d')} onNavigate={navigateToTab}>
+            <IntelligenceHome data={data} txValues={txValues} pulseTimes={pulseTimes} onReference={() => navigateToTab('reference')} />
+          </V2Home>
         )}
 
         {tab === 'merged' && <MergedIntelligencePage data={data} />}

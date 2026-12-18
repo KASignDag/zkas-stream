@@ -3,7 +3,7 @@
 This branch is a review build, not a production release. Do not merge to main or modify Cloudflare production settings until the site owner approves the preview.
 
 ## What's new
-- Home opens the interactive three-dimensional DAG, with a standalone `#live-3d` route and original Intelligence dashboard at `#intelligence`.
+- The default Intelligence homepage combines the interactive three-dimensional DAG and existing Intelligence dashboard. Legacy `#intelligence` links still open the homepage. Explorer (`#explorer`), Exchange (`#exchanges`) and Live 3D (`#live-3d`) are standalone navigation tabs; the other network pages remain grouped.
 - Existing page implementations, public tools, translations, referrals, APIs and suspended OTC restoration code are retained. The preview reads the visitor count without incrementing it.
 - Genuine block IDs are reused from the existing public recent-block snapshot. Direct parent edges are shown only when verified by the block detail response; graph coordinates are illustrative and do not represent exact consensus ordering. The window grows up to 500 observed blocks over time. A missing response is not a fabricated graph.
 - Parent verification uses a bounded batch of up to four IDs at roughly 2.2-second intervals while a visualizer is open, at most two upstream calls per edge request, immutable successful record caching, and retry delay. The renderer is client-side; no mining node changes are required.
