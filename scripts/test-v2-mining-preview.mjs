@@ -6,7 +6,7 @@ const snapshot={schemaVersion:4,gateway:'community',updatedAt:1,gatewayOnline:tr
 let reads=0;
 globalThis.fetch=async(url,options)=>{
   reads++;
-  assert.equal(url,production+'?gateway=community');
+  assert.equal(url,'https://zkas-stream.pages.dev/api/community-mining?gateway=community');
   assert.equal(options.method,'GET');
   assert.deepEqual(options.headers,{Accept:'application/json'});
   assert.equal(options.redirect,'error');

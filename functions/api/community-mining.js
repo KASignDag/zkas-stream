@@ -319,7 +319,7 @@ function publicSnapshot(snapshot, gateway) {
 // headers, cookies or arbitrary URLs, and leave the main site's storage intact.
 async function readPreviewTelemetry(gateway) {
   if (!Object.hasOwn(STORAGE_KEYS, gateway)) return json({ error: 'invalid_gateway' }, 400);
-  const upstream = new URL('https://zkas.stream/api/community-mining');
+  const upstream = new URL('https://zkas-stream.pages.dev/api/community-mining');
   upstream.searchParams.set('gateway', gateway);
   try {
     const response = await fetch(upstream.toString(), {
@@ -328,16 +328,16 @@ async function readPreviewTelemetry(gateway) {
       redirect: 'error',
       signal: AbortSignal.timeout(8000),
     });
-    if (!response.ok) throw new Error('upstream unavailable');
+    if (!response.ok) return json({ error: 'production_telemetry_unavailable', reason: 'upstream_http', upstreamStatus: response.status }, 502);
     const snapshot = await response.json();
     if (snapshot?.gateway !== gateway || !Array.isArray(snapshot.miners) ||
         typeof snapshot.gatewayOnline !== 'boolean' ||
         !(snapshot.updatedAt === null || Number.isFinite(snapshot.updatedAt))) {
-      throw new Error('invalid upstream snapshot');
+      return json({ error: 'production_telemetry_unavailable', reason: 'invalid_snapshot' }, 502);
     }
     return json(publicSnapshot(snapshot, gateway), 200, 'public, max-age=5');
   } catch {
-    return json({ error: 'production_telemetry_unavailable' }, 502);
+    return json({ error: 'production_telemetry_unavailable', reason: 'upstream_fetch_failed' }, 502);
   }
 }
 
