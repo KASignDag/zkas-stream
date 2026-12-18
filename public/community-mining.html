@@ -68,34 +68,6 @@
 <section class="howto"><h2>Mining notes</h2><p class="note">This is a solo merge-mining gateway. Hashrates are bridge estimates; full wallets and IP addresses remain private.</p><aside class="mining-warning" role="note"><strong>Mining at your own risk</strong><p>ZKAS.stream is not responsible for miner operation, hardware failures, connection interruptions, or mining and payout results. Configure a backup pool in your miner in case this bridge connection drops. Mining and payouts after a switch to that pool follow its rules.</p><small>KAS payout display assumes the miner password contains a valid full <code>kaspa:</code> address. Bridge v1.0.12 no longer reports payout confirmation.</small></aside></section>
 <section class="solo"><b>Solo mining — rewards are not pooled or shared.</b><span> Each miner competes independently. When a miner finds a ZKAS or KAS block, that reward follows that miner's configured payout routing. Blocks found by other miners are not distributed across the gateway.</span></section>
 </main><p id="translationNote" class="translation-note" hidden>Translations are generated automatically. Refer to English for the original wording.</p><script>
-// Preview environments are deliberately isolated from the production telemetry KV.
-// Display the existing live dashboard in its own origin, without copying secrets
-// or modifying the mining bridge. Production and all other hosts use the normal page.
-if (location.hostname === 'v2-preview.zkas-stream.pages.dev') {
-  const live = new URL('https://zkas.stream/community-mining');
-  const back = new URL('/', location.origin);
-  let lang = new URLSearchParams(location.search).get('lang');
-  if (!lang) { try { lang = localStorage.getItem('zkas-stream-language'); } catch {} }
-  if (lang && /^[a-z]{2,3}(?:-[A-Za-z]{2,4})?$/.test(lang)) {
-    live.searchParams.set('lang',lang);
-    back.searchParams.set('lang',lang);
-  }
-  const shell=document.createElement('div');
-  shell.style.cssText='height:100dvh;display:flex;flex-direction:column;overflow:hidden;background:var(--bg)';
-  const bar=document.createElement('div');
-  bar.style.cssText='display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 16px;background:var(--panel);border-bottom:1px solid var(--line);font-size:13px;flex:0 0 auto';
-  const home=document.createElement('a');
-  home.href=back.href;home.textContent='← ZKAS.stream v2.0';home.style.cssText='color:var(--accent);font-weight:700;text-decoration:none';
-  const direct=document.createElement('a');
-  direct.href=live.href;direct.target='_blank';direct.rel='noopener noreferrer';direct.textContent='Live Community Mining ↗';direct.style.cssText='color:var(--accent);font-weight:700;text-decoration:none';
-  bar.append(home,direct);
-  const frame=document.createElement('iframe');
-  frame.src=live.href;frame.title='Live Community Mining';frame.style.cssText='border:0;display:block;width:100%;min-height:0;flex:1 1 auto';
-  shell.append(bar,frame);
-  document.body.replaceChildren(shell);
-  document.body.style.overflow='hidden';
-} else {
-
 /* Independent read-only Rabid Pool dashboard. Does not touch community bridge telemetry. */
 (function(){
  const endpoint='/api/rabid-pool';
@@ -132,5 +104,4 @@ async function getBridge(b){try{const sep=b.url.includes('?')?'&':'?';const r=aw
 async function load(manual=false){if(manual){refreshButton.disabled=true;refreshButton.textContent='Refreshing…'}const results=await Promise.all(BRIDGES.map(getBridge));const miners=[];for(const b of results){const fresh=b.data.updatedAt&&Date.now()-b.data.updatedAt<180000;const on=!b.error&&b.data.gatewayOnline&&fresh;document.getElementById('dot-'+b.id).className='dot'+(on?' on':'');document.getElementById('status-'+b.id).textContent=b.error?'Telemetry unavailable':b.data.updatedAt?(on?'Online · updated ':'Stale / offline · updated ')+age(b.data.updatedAt):'Waiting for telemetry';for(const m of(Array.isArray(b.data.miners)?b.data.miners:[]))miners.push({...m,bridge:b.label,bridgeId:b.id});}
 const liveMiners=miners.filter(m=>m.status!=='offline').sort((a,b)=>(b.hashrateHps||0)-(a.hashrateHps||0));const offlineMiners=miners.filter(m=>m.status==='offline').sort((a,b)=>(b.lastSeenAt||b.lastShareAt||0)-(a.lastSeenAt||a.lastShareAt||0)||a.alias.localeCompare(b.alias));const lifetimeZkas=results.reduce((a,b)=>a+(Number.isFinite(b.data.lifetimeZkasBlocks)?b.data.lifetimeZkasBlocks:0),0);const lifetimeKas=results.reduce((a,b)=>a+(Number.isFinite(b.data.lifetimeKasBlocks)?b.data.lifetimeKasBlocks:0),0);document.getElementById('online').textContent=liveMiners.filter(m=>m.status==='online').length;document.getElementById('totalHash').textContent=hash(liveMiners.reduce((a,m)=>a+(m.hashrateHps||0),0));document.getElementById('shares').textContent=fmt(liveMiners.reduce((a,m)=>a+(m.acceptedShares||0),0));document.getElementById('zkas').textContent=fmt(lifetimeZkas);document.getElementById('kas').textContent=fmt(lifetimeKas);document.getElementById('miners').innerHTML=liveMiners.length?liveMiners.map(m=>rowHtml(m,false)).join(''):'<tr><td colspan="11" class="empty">No miners are currently connected.</td></tr>';document.getElementById('minersMobile').innerHTML=liveMiners.length?liveMiners.map(m=>cardHtml(m,false)).join(''):'<div class="empty">No miners are currently connected.</div>';const offlineZkas=offlineMiners.reduce((a,m)=>a+(m.zkasBlocks||0),0);const offlineKas=offlineMiners.reduce((a,m)=>a+(m.kasBlocks||0),0);document.getElementById('historyCount').textContent=offlineMiners.length;document.getElementById('historySummary').textContent=offlineMiners.length?(fmt(offlineZkas)+' ZKAS · '+fmt(offlineKas)+' KAS blocks saved'):'No offline miners saved';document.getElementById('historyMiners').innerHTML=offlineMiners.length?offlineMiners.map(m=>rowHtml(m,true)).join(''):'<tr><td colspan="11" class="empty">No offline miner history yet.</td></tr>';document.getElementById('historyMinersMobile').innerHTML=offlineMiners.length?offlineMiners.map(m=>cardHtml(m,true)).join(''):'<div class="empty">No offline miner history yet.</div>';if(manual){refreshButton.textContent='Updated ✓';setTimeout(()=>refreshButton.textContent='Refresh',1200);refreshButton.disabled=false}}
 refreshButton.addEventListener('click',()=>load(true));const historyToggle=document.getElementById('historyToggle');const historyContent=document.getElementById('historyContent');historyToggle.addEventListener('click',()=>{const open=historyToggle.getAttribute('aria-expanded')==='true';historyToggle.setAttribute('aria-expanded',String(!open));historyContent.hidden=open;if(!open){const wrap=historyContent.querySelector('.table-wrap');if(wrap)wrap.scrollLeft=0}});load();setInterval(()=>load(false),15000);
-}
 </script></body></html>

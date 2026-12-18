@@ -801,7 +801,7 @@ function App() {
         <button className="brand" onClick={() => navigateToTab('intelligence')} aria-label="ZKAS Stream home">
           <span className="brand-mark"><ShieldCheck size={22} /></span>
           <span><b>ZKAS</b><em>.stream</em></span>
-          <small>V2.0 PREVIEW</small>
+          <small>V2.0</small>
         </button>
 
         <nav ref={navRef} className={`nav v2-nav ${menuOpen ? 'open' : ''}`} aria-label="Main navigation">
@@ -919,7 +919,7 @@ function App() {
 
 
       <footer>
-        <div className="footer-brand"><ShieldCheck size={17} /> ZKAS Stream <span>v2.0 preview</span></div>
+        <div className="footer-brand"><ShieldCheck size={17} /> ZKAS Stream <span>v2.0</span></div>
         <div>Merged-mining, network & exchange intelligence • Public display • Private API credentials remain server-side</div>
         <VisitorCounter />
         <div className="footer-socials" aria-label="Official ZKAS contacts">
