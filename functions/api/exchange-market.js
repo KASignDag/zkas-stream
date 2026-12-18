@@ -129,7 +129,7 @@ async function xtMarket(pair, interval) {
   const market = info?.symbols?.find(x=>x.symbol?.toLowerCase()===symbol);
   const t = Array.isArray(rows) && rows.find(x=>x.s?.toLowerCase()===symbol);
   const pos = x => x != null && x !== '' && Number.isFinite(Number(x)) && Number(x)>0;
-  if ((market && (market.state !== 'ONLINE' || market.tradingEnabled !== true)) || !t ||
+  if (!market || market.state !== 'ONLINE' || market.tradingEnabled !== true || !t ||
       ![t.c,t.o,t.h,t.l,t.q,t.v,t.t].every(pos) || Number(t.t)>Date.now()+300000 || Date.now()-Number(t.t)>86400000)
     throw new Error('XT active market data not verified');
   const levels = rows => {

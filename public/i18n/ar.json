@@ -742,7 +742,7 @@
   "NETWORK HASHRATE": "معدل مخاطر الشبكة",
   "NETWORK · MINING · MARKETS · TOOLS": "شبكة التعدين الأسواق الأدوات",
   "NL": "NL",
-  "NO PREMINE": "لا توجد رسوم",
+  "NO PREMINE": "لا تعدين مسبق",
   "NODE MAP": "خريطة العقدة",
   "NON-CUSTODIAL MOBILE WALLET": "محفظة محمولة غير وديعة",
   "NOT STARTED": "لم يبدأ",
@@ -1271,7 +1271,7 @@
   "The historical mining ranking could not be loaded.": "لم يتسن تحميل ترتيب التعدين التاريخي.",
   "The last successful trade data will remain visible while the connection retries.": "وستظل آخر البيانات التجارية الناجحة مرئية أثناء محاولة الاتصال من جديد.",
   "The last trade can differ substantially from the price available to buyers or sellers. Check the live bid and ask before using the last price as a market value.": "ويمكن أن تختلف هذه الصفقة اﻷخيرة اختﻻفا كبيرا عن السعر المتاح للمشترين أو البائعين. تحقق من العرض الفعلي وأسأل قبل استخدام السعر الأخير كقيمة سوقية.",
-  "The nominal 1 ZKAS genesis output was sent to a one-byte": "أرسلت مخرجات النشوء الاسمية 1 ZKAS إلى ذاكرة ذات بايت واحد",
+  "The nominal 1 ZKAS genesis output was sent to a one-byte": "أُرسلت مخرجات كتلة التكوين الاسمية البالغة 1 ZKAS إلى البرنامج النصي ذي البايت الواحد",
   "The open ZKAS order feed returned an unexpected format.": "فتح ZKAS تغذية الطلب أعاد شكلا غير متوقع.",
   "The password stays in this tab and is sent only when you publish reviewed rows.": "تبقى كلمة السر في هذا القسم ولا ترسل إلا عندما تنشر الصفوف المستعرضة.",
   "The pool at a glance": "لمحة عن حوض السباحة",
@@ -1635,7 +1635,7 @@
   "s ago": "قبل  ثانية",
   "s are": ")أ( اﻷموال",
   "schedule unavailable": "الجدول الزمني غير متاح",
-  "script, so it cannot be spent.": "لذا لا يمكن إنفاقه",
+  "script, so it cannot be spent.": "ولذلك لا يمكن إنفاقها.",
   "sell": "بيع",
   "sends the generated card and caption to your phone's share sheet so you can choose X or another app.": "يرسل البطاقة المولدة وعنوانها إلى صفحة مشاركة هاتفك حتى يمكنك اختيار X أو تطبيق آخر.",
   "sent": "بعثة",
@@ -2051,5 +2051,6 @@
   "Explore ZKAS": "استكشف ZKAS",
   "Latest block": "أحدث كتلة",
   "Main navigation": "التنقل الرئيسي",
-  "V2.0 PREVIEW": "معاينة V2.0"
+  "V2.0 PREVIEW": "معاينة V2.0",
+  "100% of gross block emission": "100% من إجمالي إصدار الكتلة"
 }

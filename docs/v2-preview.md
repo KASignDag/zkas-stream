@@ -19,3 +19,19 @@ npm run build
 npm run dev
 ```
 Local Vite development directly verifies a limited set of blocks against the public explorer. The built version uses the Pages function `/api/dag-relationships`; use the isolated branch's Pages preview to test the same-origin function and existing server-side integrations. The named v2 preview displays the existing production Community Mining dashboard inside a preview-only frame, with links back to the preview and to the live dashboard in a new tab. This preserves live read-only telemetry and avoids sharing production bindings. Other preview environments without production bindings may show unavailable metrics. Do not copy secrets or connect write-capable integrations for testing.
+
+## Pre-launch gate (2026-12-18)
+
+- Production snapshot: `ee72bac5e45ed0cf457a78903feeddc1a0e79f23`.
+  The `backup-2026-12-18-pre-v2-production` branch pins this exact source revision; the previous source ZIPs remain intact.
+- Synchronize the production market validation, converter and translation changes with the preview; preserve the preview navigation and all 24 dictionaries. Active exchange aggregates allow only validated NonKYC and XT markets, with positive base and quote volumes; suspended OTC and NeoxEX cannot enter totals.
+- Run `node scripts/test-dag-flow.mjs`, `node scripts/test-market-summary.mjs`, the DAG test above and the production build. Verify preview deployment and community telemetry read-only.
+- The production visitor count increments only on the official domain; other hosts read without recording visits.
+
+## Release procedure (requires explicit owner approval)
+
+1. Recheck the current production head and pin a fresh backup if it has moved; integrate any intervening production fixes and repeat tests.
+2. Prepare a release candidate from the reviewed preview: remove preview-only title/badges and the preview-only noindex meta tag from the production artifact. Keep the preview itself noindex. Verify the actual production community-mining route does not use a preview iframe.
+3. Build and validate the release candidate; promote through the existing deployment workflow without changing Cloudflare settings, mining services, secrets or zkas.io.
+4. Verify production routes, asset delivery, telemetry, active market totals, languages, public tools, visitor counter and indexing metadata. Do not submit real transactions, payouts, or publishing jobs as tests.
+5. If rollback is needed, restore the pinned production source tree through a new commit preserving Git history; verify the existing deployment and production telemetry. Source backups do not include live secrets, KV records or mining history.

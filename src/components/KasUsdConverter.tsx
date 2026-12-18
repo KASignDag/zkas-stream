@@ -44,7 +44,7 @@ function UsdtConverter({ symbol, idPrefix, fetchQuote }: {
         const next = await fetchQuote(request.signal);
         if (!stopped) {
           setQuote(next);
-          setError(false);
+          setError('stale' in next && next.stale === true);
         }
       } catch {
         if (!stopped && !request.signal.aborted) setError(true);
@@ -88,7 +88,7 @@ function UsdtConverter({ symbol, idPrefix, fetchQuote }: {
           <span className="panel-icon"><CircleDollarSign size={20} /></span>
           <h2 id={`${idPrefix}-converter-title`}>{symbol} to USDT converter</h2>
         </div>
-        <span className={`live-mini ${quote ? '' : 'converter-loading'}`}><i />{quote ? 'LIVE RATE' : 'LOADING RATE'}</span>
+        <span className={`live-mini ${quote && !error ? '' : 'converter-loading'}`}><i />{quote ? (error ? 'LIVE · RETRYING' : 'LIVE RATE') : (error ? 'UNAVAILABLE' : 'LOADING RATE')}</span>
       </div>
 
       <div className="kas-converter-fields">

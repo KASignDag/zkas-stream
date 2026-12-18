@@ -742,7 +742,7 @@
   "NETWORK HASHRATE": "Netzwerk-Hashrate",
   "NETWORK · MINING · MARKETS · TOOLS": "NETZWERK · BERGBAU · MÄRKTE · WERKZEUGE",
   "NL": "NL",
-  "NO PREMINE": "NO PREMINE",
+  "NO PREMINE": "KEIN PREMINE",
   "NODE MAP": "KNOTENKARTE",
   "NON-CUSTODIAL MOBILE WALLET": "Nicht-Verwahrungs-Mobile Wallet",
   "NOT STARTED": "NICHT GESTARTET",
@@ -1271,7 +1271,7 @@
   "The historical mining ranking could not be loaded.": "Das historische Mining-Ranking konnte nicht geladen werden.",
   "The last successful trade data will remain visible while the connection retries.": "Die letzten erfolgreichen Handelsdaten bleiben sichtbar, während die Verbindung erneut versucht wird.",
   "The last trade can differ substantially from the price available to buyers or sellers. Check the live bid and ask before using the last price as a market value.": "Der letzte Handel kann sich erheblich vom Preis unterscheiden, der Käufern oder Verkäufern zur Verfügung steht. Überprüfen Sie das Live-Gebot und fragen Sie, bevor Sie den letzten Preis als Marktwert verwenden.",
-  "The nominal 1 ZKAS genesis output was sent to a one-byte": "Die nominale 1 ZKAS Genesis-Ausgabe wurde an ein Ein-Byte-",
+  "The nominal 1 ZKAS genesis output was sent to a one-byte": "Die nominale Ausgabe von 1 ZKAS im Genesisblock wurde an das Ein-Byte-Skript",
   "The open ZKAS order feed returned an unexpected format.": "Der geöffnete ZKAS-Auftragsfeed gab ein unerwartetes Format zurück.",
   "The password stays in this tab and is sent only when you publish reviewed rows.": "Das Kennwort bleibt auf dieser Registerkarte und wird nur gesendet, wenn Sie überprüfte Zeilen veröffentlichen.",
   "The pool at a glance": "Der Pool auf einen Blick",
@@ -1352,7 +1352,7 @@
   "Try the settings builder →": "Testen Sie den Einstellungs-Builder →",
   "Two networks.": "Zwei Netzwerke.",
   "Tx ID": "Tx ID",
-  "Txs": "Txs",
+  "Txs": "Transaktionen",
   "Type": "Typ",
   "UNAVAILABLE": "NICHT VERFÜGBAR",
   "URL": "URL",
@@ -1635,7 +1635,7 @@
   "s ago": "vor  s",
   "s are": "s are",
   "schedule unavailable": "Zeitplan nicht verfügbar",
-  "script, so it cannot be spent.": "Es kann also nicht ausgegeben werden.",
+  "script, so it cannot be spent.": "gesendet und kann daher nicht ausgegeben werden.",
   "sell": "sell",
   "sends the generated card and caption to your phone's share sheet so you can choose X or another app.": "Sendet die erzeugte Karte und Beschriftung an das Teilen-Blatt Ihres Telefons, so dass Sie X oder eine andere App auswählen können.",
   "sent": "gesendet",
@@ -2055,5 +2055,6 @@
   "Explore ZKAS": "ZKAS entdecken",
   "Latest block": "Neuester Block",
   "Main navigation": "Hauptnavigation",
-  "V2.0 PREVIEW": "V2.0 VORSCHAU"
+  "V2.0 PREVIEW": "V2.0 VORSCHAU",
+  "100% of gross block emission": "100 % der Bruttoemission pro Block"
 }

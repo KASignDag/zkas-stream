@@ -3,6 +3,8 @@ const SOURCES = [
     name: 'NonKYC ZKAS/USDT',
     url: 'https://api.nonkyc.io/api/v2/market/getbysymbol/ZKAS_USDT',
     read(payload) {
+      const symbol = typeof payload?.symbol === 'string' ? payload.symbol.replace('/', '_').toUpperCase() : '';
+      if (symbol !== 'ZKAS_USDT' || payload?.isActive !== true || payload?.isPaused !== false) return NaN;
       return Number(payload?.lastPriceNumber ?? payload?.lastPrice);
     },
   },
@@ -23,6 +25,7 @@ function json(body, status = 200, cacheControl) {
 async function fetchQuote(source) {
   const response = await fetch(source.url, {
     headers: { Accept: 'application/json' },
+    signal: AbortSignal.timeout(6500),
     cf: { cacheEverything: true, cacheTtl: 30 },
   });
   if (!response.ok) throw new Error(`${source.name}: HTTP ${response.status}`);

@@ -633,7 +633,7 @@ export async function fetchDashboard(signal?: AbortSignal, onSupply?: (supply: n
     reward: '/info/blockreward',
     halving: '/info/halving',
     shielded: '/info/shielded',
-    market: '/info/market-data',
+    market: '/api/zkas-price',
     txCount: '/transactions/count',
     blocks: '/blocks/recent',
   } as const;
@@ -657,7 +657,7 @@ export async function fetchDashboard(signal?: AbortSignal, onSupply?: (supply: n
               return [key, await getJson(path, signal)] as const;
             }
           }
-          const value = await getJson(path, signal);
+          const value = key === 'market' ? await getSameOriginJson(path, signal) : await getJson(path, signal);
           if (key === 'supply' && !signal?.aborted) {
             const circulating = normalizeCirculatingSupply(value);
             if (circulating !== null && Number.isFinite(circulating) && circulating > 0) onSupply?.(circulating);
@@ -732,8 +732,9 @@ export async function fetchDashboard(signal?: AbortSignal, onSupply?: (supply: n
       return sompi !== null ? sompi / 100_000_000 : null;
     })(),
     stateRoot: pickString(shielded, ['stateRoot', 'state_root', 'anchor']),
-    priceUsd: pickNumber(market, ['priceUsd', 'price', 'usd', 'quote.USD.price']),
-    marketCapUsd: pickNumber(market, ['marketCapUsd', 'marketCap', 'market_cap', 'quote.USD.market_cap']),
+    priceUsd: market.stale === true ? null : pickNumber(market, ['priceUsd']),
+    // The exchange page calculates its separate 24h VWAP market cap from verified turnover.
+    marketCapUsd: null,
     merged,
     relay,
     publicNodes,

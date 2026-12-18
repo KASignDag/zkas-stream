@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Activity, BarChart3, BookOpen, ExternalLink, RefreshCw, TriangleAlert } from 'lucide-react';
 import { fetchKasUsd } from '../otc';
+import { activeExchangeIds as exchangeIds, impliedMarketCap, summarizeMarkets, type ExchangeId } from './market-summary';
 
 type Interval = '5m' | '15m' | '1h' | '4h' | '1d';
-type ExchangeId = 'nonkyc' | 'xt';
 type Candle = { time: number; open: number; high: number; low: number; close: number; volume: number };
 type Level = { price: number; quantity: number; orders: number };
 type Trade = { trade_id: string; side: 'buy' | 'sell'; quantity: number; price: number; total: number; executed_at: string };
@@ -31,8 +31,6 @@ type MarketFeed = {
 };
 
 // Enable additional markets only after independent confirmation of active trading.
-const exchangeIds: ExchangeId[] = ['nonkyc', 'xt'];
-const combinedMarketExchangeIds = exchangeIds;
 const exchangeNames: Record<ExchangeId, string> = { nonkyc: 'NonKYC', xt: 'XT.COM' };
 const fallbackTradeUrls: Record<ExchangeId, string> = {
   nonkyc: 'https://nonkyc.io/market/ZKAS_USDT',
@@ -55,12 +53,6 @@ function kas(value: number | null | undefined) {
   if (value === null || value === undefined || !Number.isFinite(value)) return '—';
   const digits = value < .001 ? 8 : value < 1 ? 6 : 4;
   return `${value.toLocaleString('en-US', { minimumFractionDigits: digits, maximumFractionDigits: digits })} KAS`;
-}
-
-function impliedMarketCap(price: number | null | undefined, circulatingSupply: number | null) {
-  if (price === null || price === undefined || !Number.isFinite(price) || price <= 0) return null;
-  if (circulatingSupply === null || !Number.isFinite(circulatingSupply) || circulatingSupply <= 0) return null;
-  return price * circulatingSupply;
 }
 
 function PriceChart({ candles, lastPrice }: { candles: Candle[]; lastPrice: number | null }) {
@@ -240,24 +232,8 @@ export function ExchangesPage({ circulatingSupply }: { circulatingSupply: number
     ? ((ticker.bestAsk - (ticker.bestBid ?? 0)) / ticker.bestAsk) * 100
     : null;
   const liveCount = exchangeIds.filter((exchangeId) => feeds[exchangeId]?.ticker && !errors[exchangeId]).length;
-  const combinedMarket = useMemo(() => {
-    const markets = combinedMarketExchangeIds.flatMap((exchangeId) => {
-      const ticker = feeds[exchangeId]?.ticker;
-      if (errors[exchangeId] || !ticker || !Number.isFinite(ticker.volume24h) || ticker.volume24h <= 0 || !Number.isFinite(ticker.quoteVolume24h) || ticker.quoteVolume24h <= 0) return [];
-      return [{ quoteVolume: ticker.quoteVolume24h, zkasVolume: ticker.volume24h }];
-    });
-    const quoteVolume = markets.reduce((sum, market) => sum + market.quoteVolume, 0);
-    const baseVolume = markets.reduce((sum, market) => sum + market.zkasVolume, 0);
-    const weightedPrice = baseVolume > 0 ? quoteVolume / baseVolume : null;
-    return {
-      marketCap: impliedMarketCap(weightedPrice, circulatingSupply),
-      quoteVolume,
-      weightedPrice,
-      zkasVolume: markets.reduce((sum, market) => sum + (Number.isFinite(market.zkasVolume) && market.zkasVolume > 0 ? market.zkasVolume : 0), 0),
-    };
-  }, [circulatingSupply, feeds, errors]);
-  const allMarketsSummary = combinedMarket;
-  const marketSources = exchangeIds.filter(id=>{const t=feeds[id]?.ticker;return !errors[id] && t && Number.isFinite(t.volume24h) && t.volume24h>0 && Number.isFinite(t.quoteVolume24h) && t.quoteVolume24h>0;}).map(id=>exchangeNames[id]).join(' + ') || 'No verified volume';
+  const allMarketsSummary = useMemo(() => summarizeMarkets(feeds,errors,circulatingSupply),[circulatingSupply,feeds,errors]);
+  const marketSources = allMarketsSummary.sources.map(id=>exchangeNames[id]).join(' + ') || 'No verified volume';
   const averagePriceKas = allMarketsSummary.weightedPrice !== null && kasUsd !== null && kasUsd > 0
     ? allMarketsSummary.weightedPrice / kasUsd
     : null;
