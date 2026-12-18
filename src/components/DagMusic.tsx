@@ -1,4 +1,4 @@
-import {useEffect,useRef,useState} from 'react';
+import {useEffect,useImperativeHandle,useRef,useState,type Ref} from 'react';
 import {Music2,Pause,Play,SkipForward,Volume2,VolumeX} from 'lucide-react';
 
 const tracks=[
@@ -12,7 +12,8 @@ function preferences(){
     return {volume:typeof p.volume==='number'&&Number.isFinite(p.volume)?Math.max(0,Math.min(1,p.volume)):.45,muted:p.muted===true};
   } catch {return {volume:.45,muted:false};}
 }
-export function DagMusic(){
+export type DagMusicHandle={startFromNavigation:()=>void};
+export function DagMusic({entryRef}:{entryRef?:Ref<DagMusicHandle>}){
   const [prefs,setPrefs]=useState(preferences);
   const [track,setTrack]=useState(0);
   const [playing,setPlaying]=useState(false);
@@ -22,6 +23,7 @@ export function DagMusic(){
   const generation=useRef(0);
   const mounted=useRef(true);
   const awaitingGesture=useRef(false);
+  const attempted=useRef(false);
   const latest=useRef(prefs);latest.current=prefs;
   const applyVolume=()=>{
     const a=player.current;if(!a)return;
@@ -31,27 +33,35 @@ export function DagMusic(){
     a.muted=latest.current.muted;
   };
   useEffect(()=>{try{localStorage.setItem(key,JSON.stringify(prefs));}catch{}applyVolume();},[prefs]);
+  useImperativeHandle(entryRef,()=>({startFromNavigation:()=>void start(current.current)}));
   useEffect(()=>{
     mounted.current=true;const a=player.current;
     // Try on entry; a fresh browser may require its first trusted interaction.
     const retry=(event:Event)=>{
-      if(!event.isTrusted||!awaitingGesture.current||!mounted.current)return;
+      if(!event.isTrusted||!mounted.current||(!awaitingGesture.current&&attempted.current))return;
       if(event.target instanceof Element&&event.target.closest('.v2-dag-music'))return;
       void start(current.current);
     };
-    document.addEventListener('click',retry);
-    document.addEventListener('keydown',retry);
-    void start(current.current);
+    // Capture the real gesture before graph selection/navigation handlers
+    // can consume it. Touch-end covers Safari when canvas taps omit a click.
+    document.addEventListener('touchend',retry,{capture:true,passive:true});
+    document.addEventListener('click',retry,true);
+    document.addEventListener('keydown',retry,true);
+    // Direct URLs have no navigation gesture; try autoplay once. A synchronous
+    // navigation play() call takes precedence and skips this timer.
+    const timer=window.setTimeout(()=>{if(!attempted.current)void start(current.current);},0);
     return()=>{
-      mounted.current=false;awaitingGesture.current=false;generation.current++;
-      document.removeEventListener('click',retry);document.removeEventListener('keydown',retry);
+      mounted.current=false;awaitingGesture.current=false;attempted.current=false;generation.current++;
+      window.clearTimeout(timer);
+      document.removeEventListener('touchend',retry,true);
+      document.removeEventListener('click',retry,true);document.removeEventListener('keydown',retry,true);
       a?.pause();a?.removeAttribute('src');a?.load();
     };
   },[]);
   async function start(index:number,reset=false){
     const a=player.current;if(!a)return;
     const token=++generation.current;
-    awaitingGesture.current=false;
+    attempted.current=true;awaitingGesture.current=false;
     if(reset||!a.getAttribute('src')||current.current!==index||a.error){
       current.current=index;setTrack(index);a.src=tracks[index].src;
     }
