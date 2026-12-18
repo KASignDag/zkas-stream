@@ -2059,5 +2059,6 @@
   "Next track": "下一曲",
   "Mute music": "静音",
   "Unmute music": "取消静音",
-  "Volume": "音量"
+  "Volume": "音量",
+  "LIVE · TIP FALLBACK": "实时 · 顶端区块备用源"
 }

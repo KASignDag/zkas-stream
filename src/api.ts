@@ -1,3 +1,4 @@
+import { recoverRecentBlocks } from './components/dag-tip-fallback';
 export type TxRow = {
   id: string;
   kind: string;
@@ -146,6 +147,7 @@ export type DashboardData = {
   pulse: PulsePoint[];
   chainWorkHistory: ChainWorkPoint[];
   blocks: BlockRow[];
+  tipFallback?: boolean;
 };
 
 
@@ -304,8 +306,8 @@ function normalizeBlock(raw: unknown): BlockRow {
   const txCount = pickNumber(r, ['txCount', 'transactionCount', 'transactionsCount']) ?? txs.length;
   return {
     hash: pickString(r, ['block_hash', 'blockHash', 'hash']) || 'unknown',
-    daaScore: pickNumber(r, ['daaScore', 'daa_score', 'verboseData.daaScore']),
-    blueScore: pickNumber(r, ['blueScore', 'blue_score', 'verboseData.blueScore']),
+    daaScore: pickNumber(r, ['daaScore', 'daa_score', 'header.daaScore', 'verboseData.daaScore']),
+    blueScore: pickNumber(r, ['blueScore', 'blue_score', 'header.blueScore', 'verboseData.blueScore']),
     timestamp: normalizeTimestamp(pick(r, ['timestamp', 'time', 'header.timestamp'])),
     difficulty: pickNumber(r, ['difficulty', 'verboseData.difficulty']),
     txCount,
@@ -673,8 +675,12 @@ export async function fetchDashboard(signal?: AbortSignal, onSupply?: (supply: n
   const data = Object.fromEntries(entries) as Record<keyof typeof endpoints, unknown>;
   if (!data.dag && !data.blocks && !data.network) throw new Error('ZKas public API is unreachable');
 
-  const blocks = extractBlockArray(data.blocks);
   const dag = obj(data.dag);
+  const {blocks,tipFallback} = await recoverRecentBlocks(
+    extractBlockArray(data.blocks), dag,
+    hash => getJson(`/blocks/${encodeURIComponent(hash)}`,signal,5000),
+    normalizeBlock,
+  );
   const network = obj(data.network);
   const merged = normalizeMerged(data.merged);
   const relay = normalizeRelay(data.relay);
@@ -741,6 +747,7 @@ export async function fetchDashboard(signal?: AbortSignal, onSupply?: (supply: n
     pulse: normalizePulse(data.pulse, blocks),
     chainWorkHistory: normalizeChainWork(data.pulse),
     blocks,
+    tipFallback,
   };
 }
 
