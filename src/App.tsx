@@ -897,7 +897,7 @@ function App() {
         {tab === 'live3d' && <LiveDag data={data} status={status} onInspect={value=>void doSearch(value)} expanded onExpand={()=>navigateToTab('live3d')}/>}
 
         {tab === 'intelligence' && (
-          <V2Home data={data} status={status} onInspect={value=>void doSearch(value)} onExpand={()=>navigateToTab('live3d')} onNavigate={navigateToTab}>
+          <V2Home data={data} onNavigate={navigateToTab}>
             <IntelligenceHome data={data} txValues={txValues} pulseTimes={pulseTimes} onReference={() => navigateToTab('reference')} />
           </V2Home>
         )}

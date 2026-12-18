@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent, type ReactNode } from 'react';
 import { Activity, ArrowUpRight, Box, Clock3, Cpu, Expand, GitMerge, Maximize, Minus, Pause, Play, Plus, RotateCcw, Rotate3D, ShieldCheck } from 'lucide-react';
 import { fetchBlockRelationships, type BlockRow, type BlockRelationships, type DashboardData } from '../api';
+import { advanceBlockFlow, createBlockFlow, ingestSnapshot, mergeObserved, motionAlpha } from './dag-flow';
 import './live-dag.css';
 
 type Vec = [number, number, number];
@@ -16,13 +17,6 @@ const count = (n: number | null) => n === null || !Number.isFinite(n) ? '—' : 
 const hashRate = (n: number | null) => n === null || !Number.isFinite(n) ? '—' : `${number.format(n / 1e15)} PH/s`;
 const hues: Record<Palette, number> = { emerald: 159, ice: 204, amber: 36 };
 const valid = (b: BlockRow) => HASH.test(b.hash) && Number.isFinite(b.timestamp) && b.timestamp > 0;
-
-// Only observed IDs are retained; duplicate block and transaction IDs do not create extra nodes.
-export function mergeObserved(previous: BlockRow[], incoming: BlockRow[], limit = 500): BlockRow[] {
-  const unique = new Map<string, BlockRow>();
-  for (const block of [...previous, ...incoming]) if (valid(block)) unique.set(block.hash.toLowerCase(), { ...block, hash: block.hash.toLowerCase() });
-  return [...unique.values()].sort((a,b) => b.timestamp-a.timestamp || a.hash.localeCompare(b.hash)).slice(0,limit);
-}
 
 function useParentRecords(blocks: BlockRow[], paused: boolean) {
   const [relations, setRelations] = useState(() => new Map(cache));
@@ -85,7 +79,7 @@ function makePositions(blocks: BlockRow[], layout: Layout): Map<string, Vec> {
     group.sort((a,b)=>a.hash.localeCompare(b.hash)).forEach((block,j) => {
       const seed = parseInt(block.hash.slice(0,8),16)/0xffffffff;
       const theta = seed*Math.PI*2 + j*2.39996;
-      const lane = group.length > 1 ? 30+Math.min(75,group.length*10) : 11;
+      const lane = group.length > 1 ? 32+Math.min(55,group.length*10) : 20;
       if(layout==='orbit') {
         const angle = t*Math.PI*3.25;
         const r = 95 + 48*t + lane*.38;
@@ -101,7 +95,7 @@ function makePositions(blocks: BlockRow[], layout: Layout): Map<string, Vec> {
 const cubeCorners: Vec[] = [[-1,-1,-1],[1,-1,-1],[1,1,-1],[-1,1,-1],[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]];
 const cubeFaces = [[0,1,2,3],[4,7,6,5],[0,4,5,1],[2,6,7,3],[0,3,7,4],[1,5,6,2]];
 
-function DagCanvas({blocks, relations, selected, onSelect, palette, layout, allParents, autoRotate, zoom, setZoom, reset}: {blocks:BlockRow[];relations:Map<string,BlockRelationships>;selected:string|null;onSelect:(hash:string)=>void;palette:Palette;layout:Layout;allParents:boolean;autoRotate:boolean;zoom:number;setZoom:(value:number)=>void;reset:number}) {
+function DagCanvas({blocks, relations, selected, onSelect, palette, layout, allParents, autoRotate, zoom, setZoom, reset, paused}: {blocks:BlockRow[];relations:Map<string,BlockRelationships>;selected:string|null;onSelect:(hash:string)=>void;palette:Palette;layout:Layout;allParents:boolean;autoRotate:boolean;zoom:number;setZoom:(value:number)=>void;reset:number;paused:boolean}) {
   const canvas=useRef<HTMLCanvasElement|null>(null);
   const points=useRef<{hash:string;x:number;y:number;z:number;r:number}[]>([]);
   const camera=useRef({yaw:-.15,pitch:.20});
@@ -109,51 +103,97 @@ function DagCanvas({blocks, relations, selected, onSelect, palette, layout, allP
   const pointers=useRef(new Map<number,{x:number;y:number}>());
   const pinch=useRef(0);
   const model=useMemo(()=>makePositions(blocks,layout),[blocks,layout]);
-  const settings=useRef({blocks,relations,selected,palette,layout,allParents,autoRotate,zoom,model});
-  settings.current={blocks,relations,selected,palette,layout,allParents,autoRotate,zoom,model};
+  const settings=useRef({blocks,relations,selected,palette,layout,allParents,autoRotate,zoom,model,paused});
+  settings.current={blocks,relations,selected,palette,layout,allParents,autoRotate,zoom,model,paused};
   useEffect(()=>{camera.current={yaw:-.15,pitch:.20};},[reset,layout]);
   useEffect(()=>{
     const el=canvas.current; if(!el)return;
     const ctx=el.getContext('2d'); if(!ctx)return;
     let width=0,height=0,frame=0,previous=0;
-    const tween=new Map<string,Vec>();
-    function resize(){if(!el)return;const r=el.getBoundingClientRect();width=r.width;height=r.height;const ratio=Math.min(2,window.devicePixelRatio||1);el.width=Math.max(1,Math.round(width*ratio));el.height=Math.max(1,Math.round(height*ratio));ctx!.setTransform(ratio,0,0,ratio,0,0);}
+    type VisualNode = { position:Vec; opacity:number; block:BlockRow; rank:number };
+    const tween=new Map<string,VisualNode>();
+    const edgeOpacity=new Map<string,number>();
+    const reduceMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
+    let initialized=false;
+    let background:CanvasGradient|null=null;
+    let lastHue=-1;
+    function resize(){if(!el)return;const r=el.getBoundingClientRect();width=r.width;height=r.height;background=null;const ratio=Math.min(2,window.devicePixelRatio||1);el.width=Math.max(1,Math.round(width*ratio));el.height=Math.max(1,Math.round(height*ratio));ctx!.setTransform(ratio,0,0,ratio,0,0);}
     const ro=new ResizeObserver(resize);ro.observe(el);resize();
     function render(time:number){
       frame=requestAnimationFrame(render);
       if(!width||!height||document.hidden)return;
       const s=settings.current;
       const dt=Math.min(40,time-(previous||time));previous=time;
-      if(s.autoRotate&&!drag.current) camera.current.yaw+=dt*.00017;
+      if(s.autoRotate&&!drag.current&&!reduceMotion.matches) camera.current.yaw+=dt*.00017;
       const {yaw,pitch}=camera.current, cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
       const scale=Math.min(width/830,height/390)*s.zoom;
       const project=(v:Vec):Point=>{const x=v[0]*cy+v[2]*sy, z=-v[0]*sy+v[2]*cy, y=v[1]*cp-z*sp, depth=v[1]*sp+z*cp;const p=1000/Math.max(220,1000-depth);return{x:width/2+x*p*scale,y:height/2+y*p*scale,z:depth,scale:p*scale};};
       ctx!.clearRect(0,0,width,height);
       const hue=hues[s.palette];
-      const gl=ctx!.createRadialGradient(width*.52,height*.46,8,width*.52,height*.46,Math.max(width,height)*.55);
-      gl.addColorStop(0,`hsla(${hue},65%,18%,.52)`);gl.addColorStop(1,'rgba(5,13,21,0)');ctx!.fillStyle=gl;ctx!.fillRect(0,0,width,height);
+      if(!background||lastHue!==hue){
+        background=ctx!.createRadialGradient(width*.52,height*.46,8,width*.52,height*.46,Math.max(width,height)*.55);
+        background.addColorStop(0,`hsla(${hue},65%,18%,.52)`);background.addColorStop(1,'rgba(5,13,21,0)');lastHue=hue;
+      }
+      ctx!.fillStyle=background;ctx!.fillRect(0,0,width,height);
       ctx!.fillStyle='rgba(169,216,222,.12)';
       for(let x=24;x<width;x+=36)for(let y=24;y<height;y+=36){ctx!.beginPath();ctx!.arc(x,y,.65,0,Math.PI*2);ctx!.fill();}
-      const current=new Map<string,Vec>();
-      for(const [hash,target] of s.model){const old=tween.get(hash)??target;const alpha=1-Math.exp(-dt/130);const pos:Vec=[old[0]+(target[0]-old[0])*alpha,old[1]+(target[1]-old[1])*alpha,old[2]+(target[2]-old[2])*alpha];current.set(hash,pos);tween.set(hash,pos);}
-      for(const hash of tween.keys())if(!current.has(hash))tween.delete(hash);
-      const projected=new Map([...current].map(([hash,v])=>[hash,project(v)]));
-      // The only rendered edges are actual direct parent hashes returned by the network.
-      for(const b of s.blocks){const from=projected.get(b.hash);const rel=s.relations.get(b.hash);if(!from||!rel)continue;
-        for(const ph of rel.parents){const to=projected.get(ph);if(!to)continue;const primary=rel.selectedParent===ph;if(!s.allParents&& !primary)continue;
-          const highlighted=s.selected===b.hash||s.selected===ph;ctx!.strokeStyle=highlighted?`hsla(${hue},92%,74%,.9)`:`hsla(${hue},75%,64%,${primary ? .48 : .21})`;ctx!.lineWidth=highlighted?1.8:primary?1.05:.65;
+
+      const snap=reduceMotion.matches||s.paused||!initialized;
+      const travel=snap?1:motionAlpha(dt,560);
+      const fade=snap?1:motionAlpha(dt,330);
+      const ranks=new Map(s.blocks.map((block,rank)=>[block.hash,rank]));
+      for(const [hash,target] of s.model){
+        const rank=ranks.get(hash)!;
+        const block=s.blocks[rank];
+        const node=tween.get(hash)??{position:snap||s.layout==='orbit'?[...target] as Vec:[target[0]+55,target[1],target[2]] as Vec,opacity:snap?1:0,block,rank};
+        node.position=node.position.map((v,i)=>v+(target[i]-v)*travel) as Vec;
+        node.opacity+=(1-node.opacity)*fade;node.block=block;node.rank=rank;
+        tween.set(hash,node);
+      }
+      for(const [hash,node] of tween) {
+        if(ranks.has(hash))continue;
+        node.opacity*=1-fade;
+        if(s.layout==='timeline')node.position[0]-=dt*.028;
+        if(node.opacity<.015)tween.delete(hash);
+      }
+      if(s.blocks.length)initialized=true;
+      const projected=new Map([...tween].map(([hash,node])=>[hash,project(node.position)]));
+      const drawnEdges=new Set<string>();
+      // Fade only verified direct parents. No predicted blocks or invented edges.
+      for(const [hash,node] of tween){
+        const from=projected.get(hash)!;const rel=s.relations.get(hash);if(!rel)continue;
+        for(const ph of rel.parents){
+          const to=projected.get(ph);const parent=tween.get(ph);if(!to||!parent)continue;
+          const primary=rel.selectedParent===ph;if(!s.allParents&&!primary)continue;
+          const key=hash+':'+ph;drawnEdges.add(key);
+          const strength=(edgeOpacity.get(key)??(snap?1:0));const next=strength+(1-strength)*fade;edgeOpacity.set(key,next);
+          const highlighted=s.selected===hash||s.selected===ph;
+          const alpha=next*Math.min(node.opacity,parent.opacity)*(highlighted ? .82 : primary ? .52 : .25);
+          ctx!.strokeStyle=`hsla(${hue},80%,${highlighted?76:64}%,${alpha})`;ctx!.lineWidth=highlighted?1.6:primary?1:.65;
           ctx!.beginPath();ctx!.moveTo(from.x,from.y);ctx!.lineTo(to.x,to.y);ctx!.stroke();
         }
       }
-      const visible=s.blocks.map((b,i)=>({b,i,p:projected.get(b.hash)!})).filter(n=>n.p).sort((a,b)=>a.p.z-b.p.z);
+      for(const key of edgeOpacity.keys())if(!drawnEdges.has(key))edgeOpacity.delete(key);
+      const visible=[...tween].map(([hash,node])=>({hash,node,p:projected.get(hash)!})).sort((a,b)=>a.p.z-b.p.z);
       points.current=[];
-      for(const {b,i,p} of visible){const center=current.get(b.hash)!;const selected=s.selected===b.hash;const tip=i===0;const radius=(s.blocks.length>180?4.1:s.blocks.length>80?5.5:8.5)*(selected||tip?1.38:1);const color=hue+(i/Math.max(1,s.blocks.length-1))*25;const r=radius*p.scale;
-        if(selected||tip){ctx!.strokeStyle=`hsla(${color},94%,72%,.75)`;ctx!.lineWidth=1.2;ctx!.beginPath();ctx!.arc(p.x,p.y,Math.max(12,r*2.3),0,Math.PI*2);ctx!.stroke();}
+      for(const {hash,node,p} of visible){
+        const live=ranks.has(hash),tip=live&&node.rank===0,selected=live&&s.selected===hash;
+        const radius=(s.blocks.length>180?4.1:s.blocks.length>80?5.5:8.5)*(selected||tip?1.25:1);
+        const age=Math.min(1,node.rank/Math.max(1,s.blocks.length-1));
+        const color=hue+age*30;
+        const r=radius*p.scale;
+        const center=node.position;
+        ctx!.globalAlpha=node.opacity*(1-age*.34);
+        if(selected||tip){ctx!.strokeStyle=`hsla(${color},94%,75%,.72)`;ctx!.lineWidth=1.1;ctx!.beginPath();ctx!.arc(p.x,p.y,Math.max(12,r*2.3),0,Math.PI*2);ctx!.stroke();}
         const vertices=cubeCorners.map(c=>project([center[0]+c[0]*radius,center[1]+c[1]*radius,center[2]+c[2]*radius]));
         const faces=cubeFaces.map((ids,j)=>({ids,j,depth:ids.reduce((n,id)=>n+vertices[id].z,0)/4})).sort((a,b)=>a.depth-b.depth);
-        for(const face of faces){const light=[32,49,62,38,45,55][face.j];ctx!.fillStyle=`hsla(${color},72%,${light+(tip||selected?9:0)}%,.94)`;ctx!.strokeStyle=`hsla(${color},94%,78%,${tip||selected ? .95 : .46})`;ctx!.lineWidth=tip||selected?1.1:.55;ctx!.beginPath();face.ids.forEach((id,j)=>{const a=vertices[id];if(j===0)ctx!.moveTo(a.x,a.y);else ctx!.lineTo(a.x,a.y);});ctx!.closePath();ctx!.fill();ctx!.stroke();}
-        points.current.push({hash:b.hash,x:p.x,y:p.y,z:p.z,r:Math.max(10,r*1.8)});
-        if(selected||tip){ctx!.font='11px ui-monospace, SFMono-Regular, monospace';ctx!.fillStyle='#d4fff1';ctx!.fillText(b.hash.slice(0,9)+'…',Math.min(width-88,p.x+13),Math.max(14,p.y-12));}
+        for(const face of faces){
+          const light=[24,42,56,31,40,51][face.j];ctx!.fillStyle=`hsla(${color},68%,${light+(tip||selected?9:0)}%,.88)`;ctx!.strokeStyle=`hsla(${color},88%,79%,${tip||selected ? .94 : .55})`;ctx!.lineWidth=tip||selected?1:.6;
+          ctx!.beginPath();face.ids.forEach((id,j)=>{const a=vertices[id];if(j===0)ctx!.moveTo(a.x,a.y);else ctx!.lineTo(a.x,a.y);});ctx!.closePath();ctx!.fill();ctx!.stroke();
+        }
+        if(live&&node.opacity>.35)points.current.push({hash,x:p.x,y:p.y,z:p.z,r:Math.max(10,r*1.8)});
+        if(selected||tip){ctx!.font='11px ui-monospace, SFMono-Regular, monospace';ctx!.fillStyle='#d4fff1';ctx!.fillText(hash.slice(0,9)+'…',Math.min(width-88,p.x+13),Math.max(14,p.y-12));}
+        ctx!.globalAlpha=1;
       }
     }
     frame=requestAnimationFrame(render);
@@ -167,7 +207,7 @@ function DagCanvas({blocks, relations, selected, onSelect, palette, layout, allP
 }
 
 export function LiveDag({data,status,onInspect,expanded=false,onExpand}: {data:DashboardData;status:'connecting'|'live'|'stale';onInspect:(hash:string)=>void;expanded?:boolean;onExpand:()=>void}) {
-  const [observed,setObserved]=useState(()=>mergeObserved([],data.source==='live'?data.blocks:[]));
+  const [flow,setFlow]=useState(()=>createBlockFlow(data.source==='live'?data.blocks:[]));
   const [limit,setLimit]=useState(100);
   const [paused,setPaused]=useState(false);
   const [selected,setSelected]=useState<string|null>(null);
@@ -182,10 +222,15 @@ export function LiveDag({data,status,onInspect,expanded=false,onExpand}: {data:D
   const holder=useRef<HTMLElement|null>(null);
   const adjustZoom=useCallback((n:number)=>setZoom(n),[]);
   const latest = useMemo(()=>mergeObserved([],data.source==='live'?data.blocks:[])[0], [data.blocks,data.source]);
-  useEffect(()=>{if(!paused&&data.source==='live')setObserved(prev=>mergeObserved(prev,data.blocks));},[data.blocks,data.source,paused]);
+  useEffect(()=>{if(!paused&&data.source==='live')setFlow(prev=>ingestSnapshot(prev,data.blocks));},[data.blocks,data.source,paused]);
+  useEffect(()=>{
+    if(paused||!flow.pending.length)return;
+    const timer=window.setTimeout(()=>setFlow(advanceBlockFlow),flow.interval);
+    return()=>window.clearTimeout(timer);
+  },[paused,flow.pending,flow.interval]);
   useEffect(()=>{const t=window.setInterval(()=>setNow(Date.now()),1000);return()=>clearInterval(t);},[]);
   useEffect(()=>{const handler=()=>setIsFullscreen(document.fullscreenElement===holder.current);document.addEventListener('fullscreenchange',handler);return()=>document.removeEventListener('fullscreenchange',handler);},[]);
-  const blocks=useMemo(()=>observed.slice(0,limit),[observed,limit]);
+  const blocks=useMemo(()=>flow.observed.slice(0,limit),[flow.observed,limit]);
   const {relations,busy}=useParentRecords(blocks,paused);
   const active=blocks.find(b=>b.hash===selected)??blocks[0]??null;
   const verified=blocks.filter(b=>relations.has(b.hash)).length;
@@ -200,7 +245,7 @@ export function LiveDag({data,status,onInspect,expanded=false,onExpand}: {data:D
     <div className="v2-dag-body">
       <div className="v2-stage">
         <div className="v2-stage-summary"><span><Activity size={14}/> {count(data.bps)} BPS</span><span><Box size={14}/> {blocks.length} / {limit}</span><span><GitMerge size={14}/> {edgeCount}</span></div>
-        <DagCanvas blocks={blocks} relations={relations} selected={active?.hash??null} onSelect={setSelected} palette={palette} layout={layout} allParents={allParents} autoRotate={autoRotate&&!paused} zoom={zoom} setZoom={adjustZoom} reset={reset}/>
+        <DagCanvas blocks={blocks} relations={relations} selected={active?.hash??null} onSelect={setSelected} palette={palette} layout={layout} allParents={allParents} autoRotate={autoRotate&&!paused} zoom={zoom} setZoom={adjustZoom} reset={reset} paused={paused}/>
         {!blocks.length&&<div className="v2-dag-wait"><GitMerge size={32}/><strong>Waiting for recent public BlockDAG data.</strong><span>Connecting to ZKas mainnet.</span></div>}
         <div className="v2-stage-axis" aria-hidden="true"><span>History</span><i/><span>Latest block</span></div>
       </div>
@@ -224,9 +269,8 @@ export function LiveDag({data,status,onInspect,expanded=false,onExpand}: {data:D
   </section>;
 }
 
-export function V2Home({data,status,onInspect,onExpand,onNavigate,children}: {data:DashboardData;status:'connecting'|'live'|'stale';onInspect:(hash:string)=>void;onExpand:()=>void;onNavigate:(target:'health'|'merged'|'explorer'|'exchanges'|'supply'|'reference')=>void;children:ReactNode}) {
+export function V2Home({data,onNavigate,children}: {data:DashboardData;onNavigate:(target:'health'|'merged'|'explorer'|'exchanges'|'supply'|'reference')=>void;children:ReactNode}) {
   return <div className="v2-home">
-    <LiveDag data={data} status={status} onInspect={onInspect} onExpand={onExpand}/>
     <div className="v2-metrics">{[
       {label:'15m observed block flow',value:data.bps===null?'—':`${count(data.bps)} BPS`,icon:<Activity size={18}/>},
       {label:'Network hashrate',value:hashRate(data.hashrate),icon:<Cpu size={18}/>},
