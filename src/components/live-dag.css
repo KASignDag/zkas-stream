@@ -43,5 +43,20 @@
   .app-shell.v2-app .topbar{height:66px;gap:8px}
   .app-shell.v2-app .topbar>.v2-nav{max-height:calc(100dvh - 66px)}
 }
-/* Mining remains in the main navigation, without covering graph controls. */
-body:has(.v2-feature-main) .community-mining-fab{display:none}
+/* Keep Community Mining one click away on 3D pages. Dock it to the
+   outside of the graph on desktop and retain the original pill on touch screens. */
+@media(min-width:901px){
+  .v2-app main.v2-feature-main{width:min(1480px,calc(100% - 88px))}
+  body:has(.v2-feature-main) .community-mining-fab{
+    left:0;right:auto;top:50%;bottom:auto;width:34px;max-width:none;min-height:0;
+    padding:14px 7px;border-radius:11px 0 0 11px;white-space:nowrap;
+    writing-mode:vertical-rl;transform:translateY(-50%) rotate(180deg);
+  }
+  body:has(.v2-feature-main) .community-mining-fab:hover{
+    transform:translateY(-50%) rotate(180deg);border-color:var(--accent);
+  }
+}
+@media(max-width:900px){
+  .v2-app main.v2-feature-main{padding-bottom:90px}
+  .v2-feature-main .v2-dag button,.v2-feature-main .v2-dag select{scroll-margin-bottom:76px}
+}
