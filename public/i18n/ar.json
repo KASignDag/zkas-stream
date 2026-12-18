@@ -2052,5 +2052,14 @@
   "Latest block": "أحدث كتلة",
   "Main navigation": "التنقل الرئيسي",
   "V2.0 PREVIEW": "معاينة V2.0",
-  "100% of gross block emission": "100% من إجمالي إصدار الكتلة"
+  "100% of gross block emission": "100% من إجمالي إصدار الكتلة",
+  "Music player": "مشغل الموسيقى",
+  "Soundtrack": "الموسيقى التصويرية",
+  "Music unavailable": "الموسيقى غير متاحة",
+  "Play music": "تشغيل الموسيقى",
+  "Pause music": "إيقاف الموسيقى مؤقتًا",
+  "Next track": "المقطع التالي",
+  "Mute music": "كتم الموسيقى",
+  "Unmute music": "إلغاء كتم الموسيقى",
+  "Volume": "مستوى الصوت"
 }

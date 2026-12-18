@@ -2050,5 +2050,14 @@
   "Latest block": "최신 블록",
   "Main navigation": "주 메뉴",
   "V2.0 PREVIEW": "V2.0 미리보기",
-  "100% of gross block emission": "블록당 총발행량의 100%"
+  "100% of gross block emission": "블록당 총발행량의 100%",
+  "Music player": "음악 플레이어",
+  "Soundtrack": "사운드트랙",
+  "Music unavailable": "음악을 사용할 수 없음",
+  "Play music": "음악 재생",
+  "Pause music": "음악 일시 중지",
+  "Next track": "다음 곡",
+  "Mute music": "음악 음소거",
+  "Unmute music": "음소거 해제",
+  "Volume": "음량"
 }

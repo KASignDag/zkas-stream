@@ -2056,5 +2056,14 @@
   "Latest block": "Neuester Block",
   "Main navigation": "Hauptnavigation",
   "V2.0 PREVIEW": "V2.0 VORSCHAU",
-  "100% of gross block emission": "100 % der Bruttoemission pro Block"
+  "100% of gross block emission": "100 % der Bruttoemission pro Block",
+  "Music player": "Musikplayer",
+  "Soundtrack": "Soundtrack",
+  "Music unavailable": "Musik nicht verfügbar",
+  "Play music": "Musik abspielen",
+  "Pause music": "Musik pausieren",
+  "Next track": "Nächster Titel",
+  "Mute music": "Musik stummschalten",
+  "Unmute music": "Stummschaltung aufheben",
+  "Volume": "Lautstärke"
 }

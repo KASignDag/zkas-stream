@@ -1,5 +1,7 @@
 import { LanguagePicker, TranslationNote } from './i18n/LanguagePicker';
 import { FormEvent, type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
+import type { DagMusicHandle } from './components/DagMusic';
 import {
   Activity,
   Boxes,
@@ -636,6 +638,7 @@ function App() {
   const [error, setError] = useState<string | null>(null);
   const [dark, setDark] = useState(true);
   const navRef = useRef<HTMLElement | null>(null);
+  const dagMusicRef = useRef<DagMusicHandle | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [detail, setDetail] = useState<Detail | null>(null);
@@ -666,7 +669,14 @@ function App() {
   function navigateToTab(nextTab: Tab) {
     navRef.current?.querySelectorAll('details[open]').forEach(el => el.removeAttribute('open'));
     setMenuOpen(false);
-    setTab(nextTab);
+    if (nextTab === 'live3d' && tab !== 'live3d') {
+      // Commit the audio element and call play() in the original navigation
+      // gesture, rather than relying on a later effect to unlock iOS Safari.
+      flushSync(() => setTab(nextTab));
+      dagMusicRef.current?.startFromNavigation();
+    } else {
+      setTab(nextTab);
+    }
     window.scrollTo({ top: 0, behavior: 'instant' });
     const nextHash = nextTab === 'intelligence' ? '' : tabHashes[nextTab];
     if (nextHash) window.location.hash = nextHash;
@@ -894,7 +904,7 @@ function App() {
           </section>
         )}
 
-        {tab === 'live3d' && <LiveDag data={data} status={status} onInspect={value=>void doSearch(value)} expanded onExpand={()=>navigateToTab('live3d')}/>}
+        {tab === 'live3d' && <LiveDag musicRef={dagMusicRef} data={data} status={status} onInspect={value=>void doSearch(value)} expanded onExpand={()=>navigateToTab('live3d')}/>}
 
         {tab === 'intelligence' && (
           <V2Home data={data} onNavigate={navigateToTab}>

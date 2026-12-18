@@ -1,8 +1,9 @@
-import { useEffect, useMemo, useRef, useState, type PointerEvent, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type PointerEvent, type ReactNode, type Ref } from 'react';
 import { Activity, ArrowUpRight, Box, Clock3, Cpu, Expand, GitMerge, Maximize, Pause, Play, RotateCcw, Rotate3D, ShieldCheck } from 'lucide-react';
 import { fetchBlockRelationships, type BlockRow, type BlockRelationships, type DashboardData } from '../api';
 import { advanceBlockFlow, createBlockFlow, ingestSnapshot, mergeObserved, motionAlpha } from './dag-flow';
 import { clamp, fitDagFrame, type Vec, type Layout } from './dag-framing';
+import {DagMusic,type DagMusicHandle} from './DagMusic';
 import './live-dag.css';
 
 type Palette = 'emerald' | 'ice' | 'amber';
@@ -216,7 +217,7 @@ function DagCanvas({blocks, relations, selected, onSelect, palette, layout, allP
 
 }
 
-export function LiveDag({data,status,onInspect,expanded=false,onExpand}: {data:DashboardData;status:'connecting'|'live'|'stale';onInspect:(hash:string)=>void;expanded?:boolean;onExpand:()=>void}) {
+export function LiveDag({data,status,onInspect,expanded=false,onExpand,musicRef}: {musicRef?:Ref<DagMusicHandle>;data:DashboardData;status:'connecting'|'live'|'stale';onInspect:(hash:string)=>void;expanded?:boolean;onExpand:()=>void}) {
   const [flow,setFlow]=useState(()=>createBlockFlow(data.source==='live'?data.blocks:[]));
   const [limit,setLimit]=useState(100);
   const [paused,setPaused]=useState(false);
@@ -274,6 +275,7 @@ export function LiveDag({data,status,onInspect,expanded=false,onExpand}: {data:D
     </div>
     <div className="v2-dag-foot"><span><ShieldCheck size={13}/> Verified parent records: <b>{verified}/{blocks.length}</b>{busy?' · Loading':''}</span><span><Clock3 size={13}/> {latest?new Date(latest.timestamp).toLocaleTimeString():'—'}</span></div>
     <p className="v2-dag-note">Real observed blocks and verified parent links. Position is illustrative; missing links are omitted. Updates arrive with public API snapshots.</p>
+    <DagMusic entryRef={musicRef}/>
   </section>;
 }
 
