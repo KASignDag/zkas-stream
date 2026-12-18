@@ -21,6 +21,7 @@ export function DagMusic(){
   const current=useRef(0);
   const generation=useRef(0);
   const mounted=useRef(true);
+  const awaitingGesture=useRef(false);
   const latest=useRef(prefs);latest.current=prefs;
   const applyVolume=()=>{
     const a=player.current;if(!a)return;
@@ -32,25 +33,45 @@ export function DagMusic(){
   useEffect(()=>{try{localStorage.setItem(key,JSON.stringify(prefs));}catch{}applyVolume();},[prefs]);
   useEffect(()=>{
     mounted.current=true;const a=player.current;
-    return()=>{mounted.current=false;generation.current++;a?.pause();a?.removeAttribute('src');a?.load();};
+    // Try on entry; a fresh browser may require its first trusted interaction.
+    const retry=(event:Event)=>{
+      if(!event.isTrusted||!awaitingGesture.current||!mounted.current)return;
+      if(event.target instanceof Element&&event.target.closest('.v2-dag-music'))return;
+      void start(current.current);
+    };
+    document.addEventListener('click',retry);
+    document.addEventListener('keydown',retry);
+    void start(current.current);
+    return()=>{
+      mounted.current=false;awaitingGesture.current=false;generation.current++;
+      document.removeEventListener('click',retry);document.removeEventListener('keydown',retry);
+      a?.pause();a?.removeAttribute('src');a?.load();
+    };
   },[]);
   async function start(index:number,reset=false){
     const a=player.current;if(!a)return;
     const token=++generation.current;
+    awaitingGesture.current=false;
     if(reset||!a.getAttribute('src')||current.current!==index||a.error){
       current.current=index;setTrack(index);a.src=tracks[index].src;
     }
     setUnavailable(false);applyVolume();
     try{await a.play();}
-    catch{if(mounted.current&&token===generation.current){setPlaying(false);setUnavailable(true);}}
+    catch(error){
+      if(mounted.current&&token===generation.current){
+        const blocked=(error as Error)?.name==='NotAllowedError';
+        awaitingGesture.current=blocked;
+        setPlaying(false);setUnavailable(!blocked);
+      }
+    }
   }
   function toggle(){
     const a=player.current;if(!a)return;
-    if(!a.paused){generation.current++;a.pause();}else void start(current.current);
+    if(!a.paused){awaitingGesture.current=false;generation.current++;a.pause();}else void start(current.current);
   }
   function next(){
     const a=player.current; if(!a)return;
-    const index=(current.current+1)%tracks.length;const resume=!a.paused;
+    const index=(current.current+1)%tracks.length;const resume=!a.paused||awaitingGesture.current;
     generation.current++;
     if(resume){void start(index,true);}
     else{current.current=index;setTrack(index);setUnavailable(false);a.removeAttribute('src');a.load();}
