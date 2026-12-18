@@ -1,13 +1,11 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent, type ReactNode } from 'react';
-import { Activity, ArrowUpRight, Box, Clock3, Cpu, Expand, GitMerge, Maximize, Minus, Pause, Play, Plus, RotateCcw, Rotate3D, ShieldCheck } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState, type PointerEvent, type ReactNode } from 'react';
+import { Activity, ArrowUpRight, Box, Clock3, Cpu, Expand, GitMerge, Maximize, Pause, Play, RotateCcw, Rotate3D, ShieldCheck } from 'lucide-react';
 import { fetchBlockRelationships, type BlockRow, type BlockRelationships, type DashboardData } from '../api';
 import { advanceBlockFlow, createBlockFlow, ingestSnapshot, mergeObserved, motionAlpha } from './dag-flow';
+import { clamp, fitDagFrame, type Vec, type Layout } from './dag-framing';
 import './live-dag.css';
 
-type Vec = [number, number, number];
-type Point = { x: number; y: number; z: number; scale: number };
 type Palette = 'emerald' | 'ice' | 'amber';
-type Layout = 'timeline' | 'orbit';
 const HASH = /^[0-9a-f]{64}$/i;
 const cache = new Map<string, BlockRelationships>();
 const retryAfter = new Map<string, number>();
@@ -79,13 +77,13 @@ function makePositions(blocks: BlockRow[], layout: Layout): Map<string, Vec> {
     group.sort((a,b)=>a.hash.localeCompare(b.hash)).forEach((block,j) => {
       const seed = parseInt(block.hash.slice(0,8),16)/0xffffffff;
       const theta = seed*Math.PI*2 + j*2.39996;
-      const lane = group.length > 1 ? 32+Math.min(55,group.length*10) : 20;
+      const lane = group.length > 1 ? 55+Math.min(30,group.length*8) : 53;
       if(layout==='orbit') {
         const angle = t*Math.PI*3.25;
         const r = 95 + 48*t + lane*.38;
         result.set(block.hash,[Math.cos(angle)*r, (t-.5)*255 + Math.sin(theta)*lane, Math.sin(angle)*r + Math.cos(theta)*lane]);
       } else {
-        result.set(block.hash,[(t-.5)*740, Math.sin(theta)*lane, Math.cos(theta)*lane]);
+        result.set(block.hash,[(t-.5)*740, Math.sin(theta)*lane, Math.cos(theta)*lane*.85]);
       }
     });
   });
@@ -95,16 +93,16 @@ function makePositions(blocks: BlockRow[], layout: Layout): Map<string, Vec> {
 const cubeCorners: Vec[] = [[-1,-1,-1],[1,-1,-1],[1,1,-1],[-1,1,-1],[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]];
 const cubeFaces = [[0,1,2,3],[4,7,6,5],[0,4,5,1],[2,6,7,3],[0,3,7,4],[1,5,6,2]];
 
-function DagCanvas({blocks, relations, selected, onSelect, palette, layout, allParents, autoRotate, zoom, setZoom, reset, paused}: {blocks:BlockRow[];relations:Map<string,BlockRelationships>;selected:string|null;onSelect:(hash:string)=>void;palette:Palette;layout:Layout;allParents:boolean;autoRotate:boolean;zoom:number;setZoom:(value:number)=>void;reset:number;paused:boolean}) {
+function DagCanvas({blocks, relations, selected, onSelect, palette, layout, allParents, autoRotate, reset, paused}: {blocks:BlockRow[];relations:Map<string,BlockRelationships>;selected:string|null;onSelect:(hash:string)=>void;palette:Palette;layout:Layout;allParents:boolean;autoRotate:boolean;reset:number;paused:boolean}) {
   const canvas=useRef<HTMLCanvasElement|null>(null);
   const points=useRef<{hash:string;x:number;y:number;z:number;r:number}[]>([]);
   const camera=useRef({yaw:-.15,pitch:.20});
   const drag=useRef<{x:number;y:number;distance:number;id:number}|null>(null);
   const pointers=useRef(new Map<number,{x:number;y:number}>());
-  const pinch=useRef(0);
+  const rotationDirection=useRef(1);
   const model=useMemo(()=>makePositions(blocks,layout),[blocks,layout]);
-  const settings=useRef({blocks,relations,selected,palette,layout,allParents,autoRotate,zoom,model,paused});
-  settings.current={blocks,relations,selected,palette,layout,allParents,autoRotate,zoom,model,paused};
+  const settings=useRef({blocks,relations,selected,palette,layout,allParents,autoRotate,model,paused});
+  settings.current={blocks,relations,selected,palette,layout,allParents,autoRotate,model,paused};
   useEffect(()=>{camera.current={yaw:-.15,pitch:.20};},[reset,layout]);
   useEffect(()=>{
     const el=canvas.current; if(!el)return;
@@ -115,6 +113,7 @@ function DagCanvas({blocks, relations, selected, onSelect, palette, layout, allP
     const edgeOpacity=new Map<string,number>();
     const reduceMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
     let initialized=false;
+    let previousLayout:Layout|null=null;
     let background:CanvasGradient|null=null;
     let lastHue=-1;
     function resize(){if(!el)return;const r=el.getBoundingClientRect();width=r.width;height=r.height;background=null;const ratio=Math.min(2,window.devicePixelRatio||1);el.width=Math.max(1,Math.round(width*ratio));el.height=Math.max(1,Math.round(height*ratio));ctx!.setTransform(ratio,0,0,ratio,0,0);}
@@ -124,10 +123,16 @@ function DagCanvas({blocks, relations, selected, onSelect, palette, layout, allP
       if(!width||!height||document.hidden)return;
       const s=settings.current;
       const dt=Math.min(40,time-(previous||time));previous=time;
-      if(s.autoRotate&&!drag.current&&!reduceMotion.matches) camera.current.yaw+=dt*.00017;
-      const {yaw,pitch}=camera.current, cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
-      const scale=Math.min(width/830,height/390)*s.zoom;
-      const project=(v:Vec):Point=>{const x=v[0]*cy+v[2]*sy, z=-v[0]*sy+v[2]*cy, y=v[1]*cp-z*sp, depth=v[1]*sp+z*cp;const p=1000/Math.max(220,1000-depth);return{x:width/2+x*p*scale,y:height/2+y*p*scale,z:depth,scale:p*scale};};
+      if(s.autoRotate&&!drag.current&&!reduceMotion.matches) {
+        camera.current.yaw+=dt*.00017*(s.layout==='timeline'?rotationDirection.current:1);
+        if(s.layout==='timeline'&&Math.abs(camera.current.yaw)>=.22){
+          camera.current.yaw=clamp(camera.current.yaw,-.22,.22);
+          rotationDirection.current=camera.current.yaw>0?-1:1;
+        }
+      }
+      const {yaw,pitch}=camera.current;
+      const {project,vertex}=fitDagFrame(width,height,s.layout,yaw,pitch);
+      if(previousLayout!==s.layout){tween.clear();edgeOpacity.clear();initialized=false;previousLayout=s.layout;}
       ctx!.clearRect(0,0,width,height);
       const hue=hues[s.palette];
       if(!background||lastHue!==hue){
@@ -153,7 +158,7 @@ function DagCanvas({blocks, relations, selected, onSelect, palette, layout, allP
       for(const [hash,node] of tween) {
         if(ranks.has(hash))continue;
         node.opacity*=1-fade;
-        if(s.layout==='timeline')node.position[0]-=dt*.028;
+        if(s.layout==='timeline')node.position[0]=Math.max(-440,node.position[0]-dt*.028);
         if(node.opacity<.015)tween.delete(hash);
       }
       if(s.blocks.length)initialized=true;
@@ -182,10 +187,9 @@ function DagCanvas({blocks, relations, selected, onSelect, palette, layout, allP
         const age=Math.min(1,node.rank/Math.max(1,s.blocks.length-1));
         const color=hue+age*30;
         const r=radius*p.scale;
-        const center=node.position;
         ctx!.globalAlpha=node.opacity*(1-age*.34);
         if(selected||tip){ctx!.strokeStyle=`hsla(${color},94%,75%,.72)`;ctx!.lineWidth=1.1;ctx!.beginPath();ctx!.arc(p.x,p.y,Math.max(12,r*2.3),0,Math.PI*2);ctx!.stroke();}
-        const vertices=cubeCorners.map(c=>project([center[0]+c[0]*radius,center[1]+c[1]*radius,center[2]+c[2]*radius]));
+        const vertices=cubeCorners.map(c=>vertex(p,[c[0]*radius,c[1]*radius,c[2]*radius]));
         const faces=cubeFaces.map((ids,j)=>({ids,j,depth:ids.reduce((n,id)=>n+vertices[id].z,0)/4})).sort((a,b)=>a.depth-b.depth);
         for(const face of faces){
           const light=[24,42,56,31,40,51][face.j];ctx!.fillStyle=`hsla(${color},68%,${light+(tip||selected?9:0)}%,.88)`;ctx!.strokeStyle=`hsla(${color},88%,79%,${tip||selected ? .94 : .55})`;ctx!.lineWidth=tip||selected?1:.6;
@@ -199,11 +203,17 @@ function DagCanvas({blocks, relations, selected, onSelect, palette, layout, allP
     frame=requestAnimationFrame(render);
     return()=>{cancelAnimationFrame(frame);ro.disconnect();};
   },[]);
-  useEffect(()=>{const el=canvas.current;if(!el)return;const wheel=(e:WheelEvent)=>{e.preventDefault();setZoom(Math.max(.55,Math.min(2.8,settings.current.zoom*(e.deltaY<0?1.08:.92))));};el.addEventListener('wheel',wheel,{passive:false});return()=>el.removeEventListener('wheel',wheel);},[setZoom]);
-  const pointerDown=(e:PointerEvent<HTMLCanvasElement>)=>{e.currentTarget.setPointerCapture(e.pointerId);pointers.current.set(e.pointerId,{x:e.clientX,y:e.clientY});drag.current={x:e.clientX,y:e.clientY,distance:0,id:e.pointerId};if(pointers.current.size===2){const [a,b]=[...pointers.current.values()];pinch.current=Math.hypot(a.x-b.x,a.y-b.y);}};
-  const pointerMove=(e:PointerEvent<HTMLCanvasElement>)=>{if(!pointers.current.has(e.pointerId))return;pointers.current.set(e.pointerId,{x:e.clientX,y:e.clientY});const d=drag.current;if(!d)return;if(pointers.current.size===2){const[a,b]=[...pointers.current.values()];const n=Math.hypot(a.x-b.x,a.y-b.y);if(pinch.current>0)setZoom(Math.max(.55,Math.min(2.8,settings.current.zoom*n/pinch.current)));pinch.current=n;d.distance=100;return;}const dx=e.clientX-d.x,dy=e.clientY-d.y;d.distance+=Math.hypot(dx,dy);d.x=e.clientX;d.y=e.clientY;camera.current.yaw+=dx*.008;camera.current.pitch=Math.max(-1.4,Math.min(1.4,camera.current.pitch+dy*.008));};
-  const pointerUp=(e:PointerEvent<HTMLCanvasElement>)=>{const d=drag.current;pointers.current.delete(e.pointerId);if(pointers.current.size){drag.current=null;return;}drag.current=null;pinch.current=0;if(!d||d.distance>6||e.type==='pointercancel')return;const r=e.currentTarget.getBoundingClientRect();const x=e.clientX-r.left,y=e.clientY-r.top;const hit=[...points.current].reverse().find(p=>Math.hypot(p.x-x,p.y-y)<=p.r);if(hit)onSelect(hit.hash);};
-  return <canvas ref={canvas} className="v2-dag-canvas" tabIndex={0} aria-label="Interactive 3D BlockDAG" onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={pointerUp} onPointerCancel={pointerUp} onKeyDown={e=>{if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','+','-','='].includes(e.key))e.preventDefault();if(e.key==='ArrowLeft')camera.current.yaw-=.12;if(e.key==='ArrowRight')camera.current.yaw+=.12;if(e.key==='ArrowUp')camera.current.pitch=Math.max(-1.4,camera.current.pitch-.12);if(e.key==='ArrowDown')camera.current.pitch=Math.min(1.4,camera.current.pitch+.12);if(e.key==='+'||e.key==='=')setZoom(Math.min(2.8,zoom*1.1));if(e.key==='-')setZoom(Math.max(.55,zoom*.9));}}/>;
+  const rotate=(dx:number,dy:number)=>{
+    const timeline=settings.current.layout==='timeline';
+    camera.current.yaw=timeline?clamp(camera.current.yaw+dx,-.22,.22):camera.current.yaw+dx;
+    const maxPitch=timeline?.30:1.4;
+    camera.current.pitch=clamp(camera.current.pitch+dy,-maxPitch,maxPitch);
+  };
+  const pointerDown=(e:PointerEvent<HTMLCanvasElement>)=>{e.currentTarget.setPointerCapture(e.pointerId);pointers.current.set(e.pointerId,{x:e.clientX,y:e.clientY});drag.current={x:e.clientX,y:e.clientY,distance:pointers.current.size>1?100:0,id:e.pointerId};};
+  const pointerMove=(e:PointerEvent<HTMLCanvasElement>)=>{if(!pointers.current.has(e.pointerId))return;pointers.current.set(e.pointerId,{x:e.clientX,y:e.clientY});const d=drag.current;if(!d||pointers.current.size!==1)return;const dx=e.clientX-d.x,dy=e.clientY-d.y;d.distance+=Math.hypot(dx,dy);d.x=e.clientX;d.y=e.clientY;rotate(dx*.008,dy*.008);};
+  const pointerUp=(e:PointerEvent<HTMLCanvasElement>)=>{const d=drag.current;pointers.current.delete(e.pointerId);drag.current=null;if(pointers.current.size||!d||d.distance>6||e.type==='pointercancel')return;const r=e.currentTarget.getBoundingClientRect();const x=e.clientX-r.left,y=e.clientY-r.top;const hit=[...points.current].reverse().find(p=>Math.hypot(p.x-x,p.y-y)<=p.r);if(hit)onSelect(hit.hash);};
+  return <canvas ref={canvas} className="v2-dag-canvas" tabIndex={0} aria-label="Interactive 3D BlockDAG" onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={pointerUp} onPointerCancel={pointerUp} onKeyDown={e=>{if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key))e.preventDefault();if(e.key==='ArrowLeft')rotate(-.12,0);if(e.key==='ArrowRight')rotate(.12,0);if(e.key==='ArrowUp')rotate(0,-.12);if(e.key==='ArrowDown')rotate(0,.12);}}/>;
+
 }
 
 export function LiveDag({data,status,onInspect,expanded=false,onExpand}: {data:DashboardData;status:'connecting'|'live'|'stale';onInspect:(hash:string)=>void;expanded?:boolean;onExpand:()=>void}) {
@@ -215,12 +225,10 @@ export function LiveDag({data,status,onInspect,expanded=false,onExpand}: {data:D
   const [layout,setLayout]=useState<Layout>('timeline');
   const [palette,setPalette]=useState<Palette>('emerald');
   const [autoRotate,setAutoRotate]=useState(false);
-  const [zoom,setZoom]=useState(1);
   const [reset,setReset]=useState(0);
   const [now,setNow]=useState(Date.now());
   const [isFullscreen,setIsFullscreen]=useState(false);
   const holder=useRef<HTMLElement|null>(null);
-  const adjustZoom=useCallback((n:number)=>setZoom(n),[]);
   const latest = useMemo(()=>mergeObserved([],data.source==='live'?data.blocks:[])[0], [data.blocks,data.source]);
   useEffect(()=>{if(!paused&&data.source==='live')setFlow(prev=>ingestSnapshot(prev,data.blocks));},[data.blocks,data.source,paused]);
   useEffect(()=>{
@@ -245,7 +253,7 @@ export function LiveDag({data,status,onInspect,expanded=false,onExpand}: {data:D
     <div className="v2-dag-body">
       <div className="v2-stage">
         <div className="v2-stage-summary"><span><Activity size={14}/> {count(data.bps)} BPS</span><span><Box size={14}/> {blocks.length} / {limit}</span><span><GitMerge size={14}/> {edgeCount}</span></div>
-        <DagCanvas blocks={blocks} relations={relations} selected={active?.hash??null} onSelect={setSelected} palette={palette} layout={layout} allParents={allParents} autoRotate={autoRotate&&!paused} zoom={zoom} setZoom={adjustZoom} reset={reset} paused={paused}/>
+        <DagCanvas blocks={blocks} relations={relations} selected={active?.hash??null} onSelect={setSelected} palette={palette} layout={layout} allParents={allParents} autoRotate={autoRotate&&!paused} reset={reset} paused={paused}/>
         {!blocks.length&&<div className="v2-dag-wait"><GitMerge size={32}/><strong>Waiting for recent public BlockDAG data.</strong><span>Connecting to ZKas mainnet.</span></div>}
         <div className="v2-stage-axis" aria-hidden="true"><span>History</span><i/><span>Latest block</span></div>
       </div>
@@ -262,9 +270,9 @@ export function LiveDag({data,status,onInspect,expanded=false,onExpand}: {data:D
       <label className="v2-dag-control"><span>Blocks</span><select value={limit} onChange={e=>setLimit(Number(e.target.value))}>{[50,100,250,500].map(n=><option value={n} key={n}>{n}</option>)}</select></label>
       <label className="v2-dag-control"><span>Color</span><select value={palette} onChange={e=>setPalette(e.target.value as Palette)}><option value="emerald">Emerald</option><option value="ice">Ice</option><option value="amber">Amber</option></select></label>
       <button className={`v2-button ${allParents?'active':''}`} aria-pressed={allParents} onClick={()=>setAllParents(v=>!v)}>{allParents?'All parent links':'Selected links'}</button>
-      <div className="v2-control-set v2-camera-controls"><button className="v2-icon" onClick={()=>setZoom(v=>Math.max(.55,v-.15))} aria-label="Zoom out" title="Zoom out"><Minus size={16}/></button><button className="v2-icon" onClick={()=>setZoom(v=>Math.min(2.8,v+.15))} aria-label="Zoom in" title="Zoom in"><Plus size={16}/></button><button className={`v2-icon ${autoRotate?'active':''}`} onClick={()=>setAutoRotate(v=>!v)} aria-label="Auto rotate" aria-pressed={autoRotate} title="Auto rotate"><Rotate3D size={17}/></button><button className="v2-icon" onClick={()=>{setZoom(1);setReset(v=>v+1);}} aria-label="Reset view" title="Reset view"><RotateCcw size={17}/></button><button className="v2-button" onClick={()=>setPaused(v=>!v)}>{paused?<Play size={16}/>:<Pause size={16}/>} {paused?'Resume':'Pause'}</button></div>
+      <div className="v2-control-set v2-camera-controls"><button className={`v2-icon ${autoRotate?'active':''}`} onClick={()=>setAutoRotate(v=>!v)} aria-label="Auto rotate" aria-pressed={autoRotate} title="Auto rotate"><Rotate3D size={17}/></button><button className="v2-icon" onClick={()=>setReset(v=>v+1)} aria-label="Reset view" title="Reset view"><RotateCcw size={17}/></button><button className="v2-button" onClick={()=>setPaused(v=>!v)}>{paused?<Play size={16}/>:<Pause size={16}/>} {paused?'Resume':'Pause'}</button></div>
     </div>
-    <div className="v2-dag-foot"><span><ShieldCheck size={13}/> Verified parent records: <b>{verified}/{blocks.length}</b>{busy?' · Loading':''}</span><span><Clock3 size={13}/> {latest?new Date(latest.timestamp).toLocaleTimeString():'—'}</span><span>Drag to rotate · Scroll to zoom</span></div>
+    <div className="v2-dag-foot"><span><ShieldCheck size={13}/> Verified parent records: <b>{verified}/{blocks.length}</b>{busy?' · Loading':''}</span><span><Clock3 size={13}/> {latest?new Date(latest.timestamp).toLocaleTimeString():'—'}</span></div>
     <p className="v2-dag-note">Real observed blocks and verified parent links. Position is illustrative; missing links are omitted. Updates arrive with public API snapshots.</p>
   </section>;
 }

@@ -8,13 +8,14 @@ This branch is a review build, not a production release. Do not merge to main or
 - Genuine block IDs are reused from the existing public recent-block snapshot. Direct parent edges are shown only when verified by the block detail response; graph coordinates are illustrative and do not represent exact consensus ordering. The window grows up to 500 observed blocks over time. A missing response is not a fabricated graph.
 - Snapshot playback starts from genuine observed blocks, then introduces newly observed blocks individually in chronological order through a bounded queue. Canvas motion interpolates positions and fades entry/exit and verified edges, without increasing dashboard poll frequency or simulating blocks. Reduced-motion preferences and pause are respected.
 - Parent verification uses a bounded batch of up to four IDs at roughly 2.2-second intervals while a visualizer is open, at most two upstream calls per edge request, immutable successful record caching, and retry delay. The renderer is client-side; no mining node changes are required.
-- Desktop and mobile layout, camera drag/keyboard controls, zoom, pause/resume, fullscreen, color palettes, timeline/orbit, and public block inspection.
+- Desktop and mobile layout, bounded timeline rotation, camera drag/keyboard controls, fixed-fit framing without graph zoom, pause/resume, fullscreen, color palettes, timeline/orbit, and public block inspection.
 - New labels are added to all 24 existing language dictionaries. The preview is marked noindex.
 
 ## Verification
 ```sh
 npm ci
 node scripts/test-v2-dag.mjs
+node scripts/test-dag-framing.mjs
 npm run build
 npm run dev
 ```
