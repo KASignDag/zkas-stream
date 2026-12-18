@@ -36,3 +36,7 @@ Local Vite development directly verifies a limited set of blocks against the pub
 3. Build and validate the release candidate; promote through the existing deployment workflow without changing Cloudflare settings, mining services, secrets or zkas.io.
 4. Verify production routes, asset delivery, telemetry, active market totals, languages, public tools, visitor counter and indexing metadata. Do not submit real transactions, payouts, or publishing jobs as tests.
 5. If rollback is needed, restore the pinned production source tree through a new commit preserving Git history; verify the existing deployment and production telemetry. Source backups do not include live secrets, KV records or mining history.
+
+### Live 3D soundtrack preview
+
+The optional player is mounted exclusively on the Live 3D route. It starts only after a user presses Play music and repeats the two supplied tracks in order, with short volume fades, pause, next, mute and volume controls. Volume and mute preferences are local; entering the page does not autoplay. Leaving the route stops and unloads audio. Music is bundled in the preview deployment as the supplied M4A files. Confirm public-use licensing before production promotion.

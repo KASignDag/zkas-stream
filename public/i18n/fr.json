@@ -2050,5 +2050,14 @@
   "Latest block": "Dernier bloc",
   "Main navigation": "Navigation principale",
   "V2.0 PREVIEW": "V2.0 APERÇU",
-  "100% of gross block emission": "100 % de l’émission brute par bloc"
+  "100% of gross block emission": "100 % de l’émission brute par bloc",
+  "Music player": "Lecteur de musique",
+  "Soundtrack": "Bande-son",
+  "Music unavailable": "Musique indisponible",
+  "Play music": "Lire la musique",
+  "Pause music": "Mettre en pause",
+  "Next track": "Piste suivante",
+  "Mute music": "Couper le son",
+  "Unmute music": "Rétablir le son",
+  "Volume": "Volume"
 }

@@ -3,6 +3,7 @@ import { Activity, ArrowUpRight, Box, Clock3, Cpu, Expand, GitMerge, Maximize, P
 import { fetchBlockRelationships, type BlockRow, type BlockRelationships, type DashboardData } from '../api';
 import { advanceBlockFlow, createBlockFlow, ingestSnapshot, mergeObserved, motionAlpha } from './dag-flow';
 import { clamp, fitDagFrame, type Vec, type Layout } from './dag-framing';
+import {DagMusic} from './DagMusic';
 import './live-dag.css';
 
 type Palette = 'emerald' | 'ice' | 'amber';
@@ -250,6 +251,7 @@ export function LiveDag({data,status,onInspect,expanded=false,onExpand}: {data:D
   const inspect=async()=>{if(!active)return;if(document.fullscreenElement===holder.current)await document.exitFullscreen().catch(()=>{});setIsFullscreen(false);onInspect(active.hash);};
   return <section ref={holder} className={`v2-dag ${expanded?'v2-dag-expanded':''} ${isFullscreen?'v2-fullscreen':''}`} aria-label="ZKAS Live 3D">
     <header className="v2-dag-head"><div className="v2-dag-title"><div className="v2-dag-icon"><GitMerge size={22}/></div><div><h2>ZKAS Live 3D</h2><span className="v2-dag-source">ZKAS MAINNET <span>·</span> PUBLIC ONLY</span></div></div><div className="v2-dag-head-actions"><span className={`v2-live-status ${stale||paused?'delayed':''}`}><i/>{liveStatus}</span>{!expanded&&<button className="v2-button v2-open" onClick={onExpand}><Expand size={15}/> Live 3D</button>}<button className="v2-icon" aria-label={isFullscreen?'Exit full screen':'Full screen'} title={isFullscreen?'Exit full screen':'Full screen'} onClick={()=>void fullScreen()}><Maximize size={17}/></button></div></header>
+    <DagMusic/>
     <div className="v2-dag-body">
       <div className="v2-stage">
         <div className="v2-stage-summary"><span><Activity size={14}/> {count(data.bps)} BPS</span><span><Box size={14}/> {blocks.length} / {limit}</span><span><GitMerge size={14}/> {edgeCount}</span></div>

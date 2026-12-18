@@ -2052,5 +2052,14 @@
   "Latest block": "最新ブロック",
   "Main navigation": "メインナビゲーション",
   "V2.0 PREVIEW": "V2.0 プレビュー",
-  "100% of gross block emission": "ブロックごとの総発行量の100%"
+  "100% of gross block emission": "ブロックごとの総発行量の100%",
+  "Music player": "音楽プレーヤー",
+  "Soundtrack": "サウンドトラック",
+  "Music unavailable": "音楽を利用できません",
+  "Play music": "音楽を再生",
+  "Pause music": "音楽を一時停止",
+  "Next track": "次の曲",
+  "Mute music": "音楽をミュート",
+  "Unmute music": "ミュート解除",
+  "Volume": "音量"
 }

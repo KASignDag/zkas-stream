@@ -2050,5 +2050,14 @@
   "Latest block": "最新区块",
   "Main navigation": "主导航",
   "V2.0 PREVIEW": "V2.0 预览",
-  "100% of gross block emission": "每个区块发行总量的 100%"
+  "100% of gross block emission": "每个区块发行总量的 100%",
+  "Music player": "音乐播放器",
+  "Soundtrack": "背景音乐",
+  "Music unavailable": "音乐不可用",
+  "Play music": "播放音乐",
+  "Pause music": "暂停音乐",
+  "Next track": "下一曲",
+  "Mute music": "静音",
+  "Unmute music": "取消静音",
+  "Volume": "音量"
 }

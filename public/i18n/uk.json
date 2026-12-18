@@ -2050,5 +2050,14 @@
   "Latest block": "Останній блок",
   "Main navigation": "Основна навігація",
   "V2.0 PREVIEW": "V2.0 ПОПЕРЕДНІЙ ПЕРЕГЛЯД",
-  "100% of gross block emission": "100% валової емісії на блок"
+  "100% of gross block emission": "100% валової емісії на блок",
+  "Music player": "Музичний програвач",
+  "Soundtrack": "Саундтрек",
+  "Music unavailable": "Музика недоступна",
+  "Play music": "Відтворити музику",
+  "Pause music": "Призупинити музику",
+  "Next track": "Наступний трек",
+  "Mute music": "Вимкнути звук",
+  "Unmute music": "Увімкнути звук",
+  "Volume": "Гучність"
 }

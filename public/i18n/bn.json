@@ -2050,5 +2050,14 @@
   "Latest block": "নতুনতম ব্লক",
   "Main navigation": "প্রধান নেভিগেশন",
   "V2.0 PREVIEW": "V2.0 প্রিভিউ",
-  "100% of gross block emission": "প্রতি ব্লকের মোট ইস্যুর ১০০%"
+  "100% of gross block emission": "প্রতি ব্লকের মোট ইস্যুর ১০০%",
+  "Music player": "সংগীত প্লেয়ার",
+  "Soundtrack": "সাউন্ডট্র্যাক",
+  "Music unavailable": "সংগীত অনুপলব্ধ",
+  "Play music": "সংগীত চালান",
+  "Pause music": "সংগীত বিরতি দিন",
+  "Next track": "পরবর্তী ট্র্যাক",
+  "Mute music": "সংগীত নিঃশব্দ করুন",
+  "Unmute music": "সংগীতের শব্দ চালু করুন",
+  "Volume": "ভলিউম"
 }

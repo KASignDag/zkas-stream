@@ -2050,5 +2050,14 @@
   "Latest block": "บล็อกล่าสุด",
   "Main navigation": "เมนูหลัก",
   "V2.0 PREVIEW": "V2.0 ตัวอย่าง",
-  "100% of gross block emission": "100% ของการออกเหรียญรวมต่อบล็อก"
+  "100% of gross block emission": "100% ของการออกเหรียญรวมต่อบล็อก",
+  "Music player": "เครื่องเล่นเพลง",
+  "Soundtrack": "เพลงประกอบ",
+  "Music unavailable": "ไม่สามารถเล่นเพลงได้",
+  "Play music": "เล่นเพลง",
+  "Pause music": "หยุดเพลงชั่วคราว",
+  "Next track": "เพลงถัดไป",
+  "Mute music": "ปิดเสียงเพลง",
+  "Unmute music": "เปิดเสียงเพลง",
+  "Volume": "ระดับเสียง"
 }

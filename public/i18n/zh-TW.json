@@ -2050,5 +2050,14 @@
   "Latest block": "最新區塊",
   "Main navigation": "主導覽",
   "V2.0 PREVIEW": "V2.0 預覽",
-  "100% of gross block emission": "每個區塊發行總量的 100%"
+  "100% of gross block emission": "每個區塊發行總量的 100%",
+  "Music player": "音樂播放器",
+  "Soundtrack": "背景音樂",
+  "Music unavailable": "音樂無法使用",
+  "Play music": "播放音樂",
+  "Pause music": "暫停音樂",
+  "Next track": "下一首",
+  "Mute music": "靜音",
+  "Unmute music": "取消靜音",
+  "Volume": "音量"
 }
