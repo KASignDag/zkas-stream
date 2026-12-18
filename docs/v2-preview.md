@@ -14,8 +14,7 @@ This branch is a review build, not a production release. Do not merge to main or
 ```sh
 npm ci
 node scripts/test-v2-dag.mjs
-node scripts/test-v2-mining-preview.mjs
 npm run build
 npm run dev
 ```
-Local Vite development directly verifies a limited set of blocks against the public explorer. The built version uses the Pages function `/api/dag-relationships`; use the isolated branch's Pages preview to test the same-origin function and existing server-side integrations. The named v2 preview reads the existing public production community mining telemetry through a GET-only proxy; all production writes and storage remain unchanged. Other preview environments without production bindings may show unavailable metrics. Do not copy secrets or connect write-capable integrations for testing.
+Local Vite development directly verifies a limited set of blocks against the public explorer. The built version uses the Pages function `/api/dag-relationships`; use the isolated branch's Pages preview to test the same-origin function and existing server-side integrations. The named v2 preview displays the existing production Community Mining dashboard inside a preview-only frame, with links back to the preview and to the live dashboard in a new tab. This preserves live read-only telemetry and avoids sharing production bindings. Other preview environments without production bindings may show unavailable metrics. Do not copy secrets or connect write-capable integrations for testing.

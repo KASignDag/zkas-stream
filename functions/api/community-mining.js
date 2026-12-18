@@ -314,38 +314,7 @@ function publicSnapshot(snapshot, gateway) {
   return { ...safe, gateway };
 }
 
-// The isolated v2 branch has its own empty KV. Read the public production
-// snapshot only on the named preview hostname; never forward writes, auth
-// headers, cookies or arbitrary URLs, and leave the main site's storage intact.
-async function readPreviewTelemetry(gateway) {
-  if (!Object.hasOwn(STORAGE_KEYS, gateway)) return json({ error: 'invalid_gateway' }, 400);
-  const upstream = new URL('https://zkas-stream.pages.dev/api/community-mining');
-  upstream.searchParams.set('gateway', gateway);
-  try {
-    const response = await fetch(upstream.toString(), {
-      method: 'GET',
-      headers: { Accept: 'application/json' },
-      redirect: 'error',
-      signal: AbortSignal.timeout(8000),
-    });
-    if (!response.ok) return json({ error: 'production_telemetry_unavailable', reason: 'upstream_http', upstreamStatus: response.status }, 502);
-    const snapshot = await response.json();
-    if (snapshot?.gateway !== gateway || !Array.isArray(snapshot.miners) ||
-        typeof snapshot.gatewayOnline !== 'boolean' ||
-        !(snapshot.updatedAt === null || Number.isFinite(snapshot.updatedAt))) {
-      return json({ error: 'production_telemetry_unavailable', reason: 'invalid_snapshot' }, 502);
-    }
-    return json(publicSnapshot(snapshot, gateway), 200, 'public, max-age=5');
-  } catch {
-    return json({ error: 'production_telemetry_unavailable', reason: 'upstream_fetch_failed' }, 502);
-  }
-}
-
 export async function onRequest(context) {
-  const requestUrl = new URL(context.request.url);
-  if (requestUrl.hostname === 'v2-preview.zkas-stream.pages.dev' && context.request.method === 'GET') {
-    return readPreviewTelemetry(requestUrl.searchParams.get('gateway') || 'community');
-  }
   const store = context.env.COMMUNITY_MINING || context.env.OTC_TRADES;
   if (!store) return json({ error: 'storage_not_configured' }, 503);
 
