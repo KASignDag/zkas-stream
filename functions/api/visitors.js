@@ -20,3 +20,16 @@ export async function onRequestPost({request, env}) {
     return json({error:'Visitor storage unavailable'},503);
   }
 }
+
+// v2 preview reads the existing aggregate without incrementing production visits.
+export async function onRequestGet({env}) {
+  if (!env.VISITOR_COUNTER) return json({error:'Visitor storage not configured'},503);
+  try {
+    const raw = await env.VISITOR_COUNTER.get(KEY);
+    const count = raw === null ? BASELINE : Number(raw);
+    if (!Number.isSafeInteger(count) || count < BASELINE) return json({error:'Invalid stored count'},503);
+    return json({value:count,baseline:BASELINE});
+  } catch {
+    return json({error:'Visitor storage unavailable'},503);
+  }
+}
