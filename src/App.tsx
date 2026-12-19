@@ -903,10 +903,10 @@ function App() {
           <section className="panel" aria-label="Merchant payments">
             <div className="panel-head">
               <div><span className="panel-icon"><CircleDollarSign size={20} /></span><h2>Accept ZKAS payments</h2></div>
-              <a className="secondary-link" href="https://docs.zkas.info/docs/integrate/#btcpay-server-plugin" target="_blank" rel="noreferrer">Official integration guide ↗</a>
+              <a className="secondary-link" href="https://docs.zkas.info/docs/integrate/#btcpay" target="_blank" rel="noreferrer">Official integration guide ↗</a>
             </div>
-            <p className="feature-intro">Merchants can accept ZKAS through the payment gateway, WooCommerce or BTCPay Server. The gateway tracks invoices and sends payment notifications; BTCPay does not hold spending keys.</p>
-            <p><a href="https://github.com/firecash/zkas-btcpay-plugin/releases" target="_blank" rel="noreferrer">BTCPay Server · GitHub ↗</a> · <a href="https://zkas.info/code" target="_blank" rel="noreferrer">BTCPay plugin source directory ↗</a></p>
+            <p className="feature-intro">Merchants can accept ZKAS through the payment gateway, WooCommerce or BTCPay Server. The gateway tracks invoices and sends payment notifications; BTCPay does not hold spending keys. Each invoice can have its own private address. See the official setup guide for watch-only walletd, gateway and store configuration.</p>
+            <p><a href="https://github.com/firecash/zkas-btcpay-plugin/releases" target="_blank" rel="noreferrer">BTCPay Server · GitHub ↗</a> · <a href="https://zkas.info/code/btcpay" target="_blank" rel="noreferrer">BTCPay plugin source directory ↗</a></p>
             <details>
               <summary>Network upgrade history</summary>
               <p>At mainnet DAA 6,983,500, ZKrise ended the 5% development share. Miners now receive the entire block subsidy. The issuance schedule was unchanged.</p>
@@ -1133,12 +1133,13 @@ function IntelligenceHome({ data, txValues, pulseTimes, onReference }: { data: D
         </div>
         <div className="feature-facts">
           <div><span>Privacy</span><b>Mandatory shielded payments</b><small>Orchard-based transfers are private by default.</small></div>
-          <div><span>Speed</span><b>~1 second target</b><small>Fast block production for practical payments.</small></div>
+          <div><span>Speed</span><b>~1 second block target</b><small>Block time is not a guarantee of payment finality.</small></div>
           <div><span>Proof system</span><b>No trusted setup</b><small>Halo 2 removes the need for a trusted ceremony.</small></div>
           <div><span>Security</span><b>Kaspa merged mining</b><small>The same kHeavyHash work can secure both networks.</small></div>
         </div>
       </section>
 
+      <section className="panel reference-strip"><div><span className="eyebrow">NETWORK UPGRADE</span><h2>Obsidian is not activated</h2><p>Today’s Orchard payments are private but not quantum-resistant. Obsidian is a proposed hash-based payment upgrade. No confirmed activation date.</p></div><div className="reference-actions"><a className="primary-link" href="#obsidian">Explore Obsidian →</a><a className="secondary-link" href="https://zkas.info/obsidian" target="_blank" rel="noreferrer">Official status ↗</a></div></section>
       <section className="panel latest-video-strip wallet-download-strip">
         <div className="latest-video-icon"><Download size={24} /></div>
         <div>
@@ -1571,6 +1572,7 @@ function MergedIntelligencePage({ data }: { data: DashboardData }) {
       <NativeMergedVisibility />
       <MiningDistributionPanel data={data} />
       <SoloMiningIntelligence data={data} />
+      <section className="panel feature-panel"><div className="panel-head"><div><span className="panel-icon"><Server size={20} /></span><h2>Mining resources</h2></div><a className="secondary-link" href="https://services.zkas.info/earn/" target="_blank" rel="noreferrer">Official pool directory ↗</a></div><p className="feature-intro">Check each operator’s live status, pool fees, payout rules and connection instructions before mining.</p><div className="get-started-grid"><a href="https://mining-pool.zkas.info/" target="_blank" rel="noreferrer"><span className="status-badge live">RESOURCE</span><b>Official ZKAS mining pool</b><small>Pool information and connection details.</small></a><a href="https://rkstratum.rustykaspa.org/bridges?mode=multicoin" target="_blank" rel="noreferrer"><span className="status-badge live">RESOURCE</span><b>RK-Stratum</b><small>Multicoin bridge directory.</small></a><a href="https://k1pool.com/pool/kaspa" target="_blank" rel="noreferrer"><span className="status-badge live">RESOURCE</span><b>K1Pool</b><small>Kaspa pool and merged-mining options.</small></a><a href="https://kekpool.com" target="_blank" rel="noreferrer"><span className="status-badge live">RESOURCE</span><b>KekPool</b><small>Pool setup and payout information.</small></a><a href="https://nushypool.com/zkas/stats" target="_blank" rel="noreferrer"><span className="status-badge live">RESOURCE</span><b>NushyPool</b><small>ZKAS pool statistics.</small></a><a href="/community-mining.html" target="_blank" rel="noreferrer"><span className="status-badge live">RESOURCE</span><b>Community Solo & Rabid Mining</b><small>Existing Stream community pool telemetry.</small></a><a href="https://docs.zkas.info/docs/mining/" target="_blank" rel="noreferrer"><span className="status-badge live">RESOURCE</span><b>Mining documentation</b><small>Official node and mining instructions.</small></a><a href="https://miningpoolstats.stream/zkas" target="_blank" rel="noreferrer"><span className="status-badge live">RESOURCE</span><b>MiningPoolStats</b><small>Independent pool tracking.</small></a><a href="https://www.hashrate.no/coins/zkas" target="_blank" rel="noreferrer"><span className="status-badge live">RESOURCE</span><b>hashrate.no</b><small>Mining estimates.</small></a><a href="https://whattomine.com/coins/482-zkas-kheavyhash" target="_blank" rel="noreferrer"><span className="status-badge live">RESOURCE</span><b>WhatToMine</b><small>Independent profitability estimates.</small></a><a href="https://minerstat.com/coin/ZKAS" target="_blank" rel="noreferrer"><span className="status-badge live">RESOURCE</span><b>minerstat</b><small>Mining statistics and estimates.</small></a></div></section>
     </section>
   );
 }
@@ -2049,7 +2051,7 @@ function SupplyPrivacyPage({ data, history, range, onRange }: { data: DashboardD
           <div><span>DAA score</span><b>{displayNumber(data.daaScore, true)}</b></div>
           <div><span>Archive coverage</span><b>{genesis?.source.historyComplete && genesis.source.historyFromDaaScore === 0 ? 'Genesis → checkpoint' : 'Awaiting verified upload'}</b></div>
         </div>
-        <p className="source-note"><ShieldCheck size={15} /> No annualized inflation estimate is shown. Reward and reduction values come from the public ZKas consensus/explorer API.</p>
+        <p className="source-note"><ShieldCheck size={15} /> Rewards decline smoothly, approximately halving every three months until a 6 ZKAS floor around month 10, followed by a 0.6 ZKAS perpetual tail around month 24. Live reward and reduction values come from the public ZKAS consensus/explorer API. No fixed maximum supply.</p>
       </section>
 
       <section className="panel feature-panel">
@@ -2064,7 +2066,7 @@ function SupplyPrivacyPage({ data, history, range, onRange }: { data: DashboardD
           <div><span>Incoming viewing key</span><b>Incoming visibility</b><small>Provides narrower access to received-payment information.</small></div>
           <div><span>Outgoing viewing key</span><b>Outgoing visibility</b><small>Provides narrower access to sent-payment information.</small></div>
         </div>
-        <p className="source-note"><ShieldCheck size={15} /> Viewing keys do not authorize spending, but they can reveal private financial information. Share them only intentionally.</p>
+        <p className="source-note"><ShieldCheck size={15} /> Viewing keys do not authorize spending, but they can reveal private financial information. Share them only intentionally. A single-payment disclosure is a narrower alternative when supported; do not share your recovery phrase.</p>
       </section>
 
       <div className="reference-callout">
@@ -2086,7 +2088,7 @@ function ReferencePage({ data, txs, onSelect }: { data: DashboardData; txs: Arra
       <section className="panel feature-panel">
         <div className="panel-head">
           <div><span className="panel-icon"><ShieldCheck size={20} /></span><h2>Fair-launch proof</h2></div>
-          <a className="secondary-link" href="https://zkas.info/whitepaper.html" target="_blank" rel="noreferrer">Verify in whitepaper ↗</a>
+          <a className="secondary-link" href="https://zkas.info/fair-launch/" target="_blank" rel="noreferrer">Verify fair launch ↗</a>
         </div>
         <div className="proof-grid">
           <div><span>NO PREMINE</span><b>Genesis coinbase is provably unspendable</b><small>The nominal 1 ZKAS genesis output was sent to a one-byte <code>OP_FALSE</code> script, so it cannot be spent.</small></div>
@@ -2099,11 +2101,11 @@ function ReferencePage({ data, txs, onSelect }: { data: DashboardData; txs: Arra
           <div><span className="panel-icon"><TimerReset size={20} /></span><h2>ZKAS tokenomics timeline</h2></div>
           <a className="secondary-link" href="https://zkas.info/whitepaper.html" target="_blank" rel="noreferrer">Verify in whitepaper ↗</a>
         </div>
-        <p className="feature-intro">ZKAS launched with a front-loaded proof-of-work schedule. The block reward halves every three months until it reaches a two-step permanent tail.</p>
+        <p className="feature-intro">ZKAS launched with a front-loaded proof-of-work schedule. The reward declines smoothly from genesis, approximately halving every three months, until it reaches the two-step tail. These are illustrative milestones; live reward and next reduction are consensus-derived.</p>
         <div className="tokenomics-timeline">
           <div><span>Launch</span><b>60 ZKAS / block</b><small>Historical launch split: 57 miner · 3 development; ended with ZKrise</small></div>
-          <div><span>Month 3</span><b>30 ZKAS / block</b><small>First three-month halving</small></div>
-          <div><span>Month 6</span><b>15 ZKAS / block</b><small>Second three-month halving</small></div>
+          <div><span>Month 3</span><b>30 ZKAS / block</b><small>Approximate three-month milestone</small></div>
+          <div><span>Month 6</span><b>15 ZKAS / block</b><small>Approximate six-month milestone</small></div>
           <div><span>About month 10</span><b>6 ZKAS / block</b><small>First tail-emission floor begins</small></div>
           <div><span>Month 24 onward</span><b>0.6 ZKAS / block</b><small>Permanent tail · about 18.9M ZKAS yearly</small></div>
         </div>
@@ -2126,16 +2128,19 @@ function ReferencePage({ data, txs, onSelect }: { data: DashboardData; txs: Arra
         </div>
       </section>
 
+<section className="panel feature-panel"><div className="panel-head"><div><span className="panel-icon"><Download size={20} /></span><h2>Official software &amp; checksums</h2></div><a className="secondary-link" href="https://zkas.info/downloads/" target="_blank" rel="noreferrer">All downloads ↗</a></div><p className="feature-intro">Latest releases verified December 18, 2026. Check the official page for newer versions and verify the SHA-256 checksum before installing. These are separate from Stream Wallet’s community beta.</p><div className="get-started-grid"><a href="https://zkas.info/downloads/wallet/" target="_blank" rel="noreferrer"><span className="status-badge live">OFFICIAL</span><b>ZKAS Wallet v1.0.54</b><small>Android, Windows, macOS and Linux; browser wallet separately available.</small></a><a href="https://zkas.info/downloads/node/" target="_blank" rel="noreferrer"><span className="status-badge live">OFFICIAL</span><b>ZKAS Node v1.0.14</b><small>Mainnet requires v1.0.11 or newer. Use the newest supported release.</small></a><a href="https://zkas.info/downloads/bridge/" target="_blank" rel="noreferrer"><span className="status-badge live">OFFICIAL</span><b>Mining bridge v1.0.12</b><small>Linux, Windows and macOS; official checksums.</small></a><a href="https://wallet.zkas.info/" target="_blank" rel="noreferrer"><span className="status-badge live">OFFICIAL</span><b>Official browser wallet</b><small>Browser-based wallet, including iPhone access.</small></a><a href="https://zkas.info/wallet" target="_blank" rel="noreferrer"><span className="status-badge live">OFFICIAL</span><b>Verify wallet downloads</b><small>Local file fingerprint comparison without upload.</small></a><a href="https://zkas.info/downloads/node/1.0.14/CHANGELOG.md" target="_blank" rel="noreferrer"><span className="status-badge live">OFFICIAL</span><b>Node release notes</b><small>Official changelog for v1.0.14.</small></a></div></section>
+<section className="panel feature-panel"><div className="panel-head"><div><span className="panel-icon"><CodeXml size={20} /></span><h2>Developer &amp; merchant resources</h2></div><a className="secondary-link" href="https://zkas.info/code" target="_blank" rel="noreferrer">Official Radicle source ↗</a></div><div className="get-started-grid"><a href="https://zkas.info/code/rusty" target="_blank" rel="noreferrer"><span className="status-badge live">RESOURCE</span><b>Node and wallet daemon</b><small>Canonical node source and wallet service.</small></a><a href="https://zkas.info/code/wallet" target="_blank" rel="noreferrer"><span className="status-badge live">RESOURCE</span><b>Wallet source</b><small>Official reference wallet.</small></a><a href="https://zkas.info/code/signer" target="_blank" rel="noreferrer"><span className="status-badge live">RESOURCE</span><b>Signer</b><small>Device-local signing code.</small></a><a href="https://zkas.info/code/sdk" target="_blank" rel="noreferrer"><span className="status-badge live">RESOURCE</span><b>SDK</b><small>TypeScript integration library.</small></a><a href="https://docs.zkas.info/docs/integrate/" target="_blank" rel="noreferrer"><span className="status-badge live">RESOURCE</span><b>Integration guides</b><small>Wallet, exchange, merchant and authenticated app-data integration.</small></a><a href="https://zkas.info/code/gateway" target="_blank" rel="noreferrer"><span className="status-badge live">RESOURCE</span><b>Payment gateway</b><small>Invoices, webhooks and WooCommerce.</small></a><a href="https://zkas.info/code/btcpay" target="_blank" rel="noreferrer"><span className="status-badge live">RESOURCE</span><b>BTCPay Server</b><small>Official plugin source.</small></a><a href="https://ai-uncensored.online/" target="_blank" rel="noreferrer"><span className="status-badge live">RESOURCE</span><b>AI Uncensored</b><small>Third-party service listed as accepting ZKAS by the project.</small></a><a href="https://zkas.info/verify/" target="_blank" rel="noreferrer"><span className="status-badge live">RESOURCE</span><b>Asset verification</b><small>Native Layer-1 coin, 8 decimals; no token contract.</small></a><a href="https://zkas.info/blogs" target="_blank" rel="noreferrer"><span className="status-badge live">RESOURCE</span><b>Project blog</b><small>Official releases and updates.</small></a><a href="https://docs.zkas.info/docs/limits/" target="_blank" rel="noreferrer"><span className="status-badge live">RESOURCE</span><b>Protocol capabilities and limits</b><small>No base-layer VM or native second asset; several new primitives are not released.</small></a><a href="https://zkas.io/#obsidian" target="_blank" rel="noreferrer"><span className="status-badge live">RESOURCE</span><b>ZKAS.io Obsidian learning guide</b><small>Community beginner-oriented explanation.</small></a></div></section>
+<section className="panel feature-panel"><div className="panel-head"><div><span className="panel-icon"><History size={20} /></span><h2>Network upgrade timeline</h2></div></div><div className="roadmap-grid"><div><span className="status-badge live">LIVE</span><b>Mainnet · July 26, 2026</b><ul><li>Mandatory Orchard payments and merged mining.</li><li>ZKrise · DAA 6,983,500: development share ended; 100% subsidy to miners.</li></ul></div><div><span className="status-badge roadmap">NOT ACTIVATED</span><b>Obsidian</b><ul><li>Hash-based payment proofs and signatures; no confirmed activation date.</li><li>Ledger Summary is planned separately after activation.</li></ul></div></div><p className="source-note"><a href="https://zkas.info/obsidian" target="_blank" rel="noreferrer">Official Obsidian status ↗</a> · <a href="https://zkas.info/fair-launch/" target="_blank" rel="noreferrer">Fair-launch and ZKrise history ↗</a></p></section>
       <section className="panel feature-panel">
         <div className="panel-head">
           <div><span className="panel-icon"><Activity size={20} /></span><h2>Development & security status</h2></div>
           <span className="range-chip">OFFICIAL ROADMAP</span>
         </div>
         <div className="roadmap-grid">
-          <div><span className="status-badge live">LIVE</span><b>Available today</b><ul><li>Mandatory Orchard shielded transfers</li><li>Native and Kaspa merged mining</li><li>Public explorer and wallet tools</li></ul></div>
-          <div><span className="status-badge roadmap">ROADMAP · NOT LIVE</span><b>Still in development</b><ul><li>Independent security audit</li><li>Expanded light-client infrastructure</li><li>Recursive verification and full-chain membership</li><li>Private programmability</li></ul></div>
+          <div><span className="status-badge live">LIVE</span><b>Available today</b><ul><li>Mandatory Orchard shielded transfers (not post-quantum)</li><li>Native and Kaspa merged mining</li><li>Wallet, explorer, merchant integrations and payment disclosure</li><li>ZKrise: miners receive the entire subsidy</li></ul></div>
+          <div><span className="status-badge roadmap">ROADMAP · NOT LIVE</span><b>Still in development</b><ul><li>Obsidian hash-based payment upgrade: built, not activated</li><li>Ledger Summary: optional, planned after Obsidian</li><li>Independent security audit and expanded light-client infrastructure</li><li>Threshold signing, swaps and private programmability remain development work</li></ul></div>
         </div>
-        <p className="source-note"><ShieldCheck size={15} /> Roadmap items are shown as future work, not as completed capabilities. Status follows the official whitepaper and services directory.</p>
+        <p className="source-note"><ShieldCheck size={15} /> Roadmap items are shown as future work, not as completed capabilities. Status follows the official whitepapers and services directory. <a href="https://docs.zkas.info/docs/limits/" target="_blank" rel="noreferrer">Status &amp; limits ↗</a> · <a href="#obsidian">Obsidian technical guide →</a></p>
       </section>
 
       <div className="metric-grid nodes-metrics">
@@ -2944,11 +2949,13 @@ function NodesPage({ data }: { data: DashboardData }) {
 }
 
 function CountriesTable({ data }: { data: DashboardData }) {
+  const totals = data.publicNodes.totals.nodes;
+  const total = totals !== null && totals > 0 ? totals : null;
   return (
     <section className="panel table-panel">
       <div className="panel-head"><div><span className="panel-icon"><Globe2 size={20} /></span><h2>Country distribution</h2></div><span className="range-chip">PUBLIC</span></div>
-      <div className="table-scroll"><table><thead><tr><th>Country</th><th>Code</th><th>Nodes</th><th>Share</th></tr></thead><tbody>
-        {data.publicNodes.countries.map((c) => <tr key={`${c.code}-${c.name}`}><td>{c.name}</td><td><span className="pill">{c.code}</span></td><td>{c.count}</td><td>{c.percent === null ? '—' : `${fmt.format(c.percent)}%`}</td></tr>)}
+      <div className="table-scroll"><table><thead><tr><th>Country</th><th>Code</th><th>Nodes</th><th>Share of visible nodes</th></tr></thead><tbody>
+        {data.publicNodes.countries.map((c) => <tr key={`${c.code}-${c.name}`}><td>{c.name}</td><td><span className="pill">{c.code}</span></td><td>{c.count}</td><td>{total === null ? '—' : `${fmt.format(c.count / total * 100)}%`}</td></tr>)}
         {!data.publicNodes.countries.length && <tr><td colSpan={4} className="empty-cell">Country aggregates are not available from this API response.</td></tr>}
       </tbody></table></div>
     </section>
