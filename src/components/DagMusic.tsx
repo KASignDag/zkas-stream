@@ -2,6 +2,7 @@ import {useEffect,useImperativeHandle,useRef,useState,type Ref} from 'react';
 import {Music2,Pause,Play,SkipForward,Volume2,VolumeX} from 'lucide-react';
 
 const tracks=[
+  {title:'ZKAS Knights',src:'/music/zkas-knights.m4a'},
   {title:'Shadows of Freedom',src:'/music/shadows-of-freedom.m4a'},
   {title:'Privacy Held in Our Hands',src:'/music/privacy-held-in-our-hands.m4a'},
   {title:'Keep the Key',src:'/music/keep-the-key.m4a'},
