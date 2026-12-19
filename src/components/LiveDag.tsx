@@ -276,7 +276,7 @@ export function LiveDag({data,status,onInspect,expanded=false,onExpand,musicRef}
     <div className="v2-dag-foot"><span><ShieldCheck size={13}/> Verified parent records: <b>{verified}/{blocks.length}</b>{busy?' · Loading':''}</span><span><Clock3 size={13}/> {latest?new Date(latest.timestamp).toLocaleTimeString():'—'}</span></div>
     <p className="v2-dag-note">Real observed blocks and verified parent links. Position is illustrative; missing links are omitted. Updates arrive with public API snapshots.</p>
     <DagMusic entryRef={musicRef}/>
-    <p className="v2-dag-note" style={{paddingTop:10}} data-no-i18n>Inspired by <a href="https://kaspacoin.info/kaspa-live/" target="_blank" rel="noreferrer">Kaspa Live</a> — <a href="https://x.com/MightyPetrCoin" target="_blank" rel="noreferrer">@MightyPetrCoin</a></p>
+    <p className="v2-dag-note" style={{paddingTop:12,fontSize:13,color:'var(--dag-text)',fontWeight:600}} data-no-i18n>Inspired by <a href="https://kaspacoin.info/kaspa-live/" style={{color:'var(--dag-accent)',fontWeight:700,textDecoration:'underline',textUnderlineOffset:3}} target="_blank" rel="noreferrer">Kaspa Live</a> — <a href="https://x.com/MightyPetrCoin" style={{color:'var(--dag-accent)',fontWeight:700,textDecoration:'underline',textUnderlineOffset:3}} target="_blank" rel="noreferrer">@MightyPetrCoin</a></p>
   </section>;
 }
 
