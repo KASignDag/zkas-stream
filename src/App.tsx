@@ -62,10 +62,12 @@ import { CoinGeckoZkasChart } from './components/CoinGeckoZkasChart';
 import { NetworkMap } from './components/NetworkMap';
 import { useGenesisArchive } from './genesisHistory';
 import { LiveDag, V2Home } from './components/LiveDag';
+import { ObsidianPage } from './components/ObsidianPage';
 
-type Tab = 'live3d' | 'intelligence' | 'merged' | 'health' | 'nodes' | 'events' | 'explorer' | 'otc' | 'otcPreview' | 'exchanges' | 'importer' | 'history' | 'supply' | 'reference' | 'supporters';
+type Tab = 'obsidian' | 'live3d' | 'intelligence' | 'merged' | 'health' | 'nodes' | 'events' | 'explorer' | 'otc' | 'otcPreview' | 'exchanges' | 'importer' | 'history' | 'supply' | 'reference' | 'supporters';
 
 const tabHashes: Record<Tab, string> = {
+  obsidian: 'obsidian',
   live3d: 'live-3d',
   intelligence: 'intelligence',
   merged: 'merged-mining',
@@ -85,6 +87,7 @@ const tabHashes: Record<Tab, string> = {
 
 function tabFromHash(hash: string): Tab {
   const route = hash.replace(/^#\/?/, '').toLowerCase();
+  if (!route && window.location.pathname.replace(/\/+$/, '').toLowerCase() === '/obsidian') return 'obsidian';
   const requestedTab = Object.entries(tabHashes).find(([, value]) => value === route)?.[0] as Tab | undefined;
   // The OTC desk is suspended. Keep its implementation, importer and route
   // definitions for restoration, but send all old OTC UI links to the dashboard.
@@ -595,6 +598,7 @@ function stabilizeLiveSnapshot(previous: DashboardData, incoming: DashboardData)
 }
 
 const heroTitles: Record<Tab, string> = {
+  obsidian: 'ZKAS Obsidian',
   live3d: 'ZKAS Live 3D',
   intelligence: 'Merged-mining & network intelligence',
   merged: 'Mining & merged-mining intelligence',
@@ -613,6 +617,7 @@ const heroTitles: Record<Tab, string> = {
 };
 
 const heroDescriptions: Record<Tab, string> = {
+  obsidian: 'Proposed post-quantum privacy upgrade.',
   live3d: 'Explore real mainnet blocks and their connections.',
   intelligence: 'Public ZKas intelligence with a focus on Kaspa ↔ ZKas merged mining, network work, peer signals and security context.',
   merged: 'Public mining signals, producer distribution and practical solo merged-mining estimates for the ZKas network.',
@@ -678,6 +683,9 @@ function App() {
       setTab(nextTab);
     }
     window.scrollTo({ top: 0, behavior: 'instant' });
+    if (window.location.pathname.replace(/\/+$/, '').toLowerCase() === '/obsidian' && nextTab !== 'obsidian') {
+      window.history.replaceState(window.history.state, '', '/' + window.location.search);
+    }
     const nextHash = nextTab === 'intelligence' ? '' : tabHashes[nextTab];
     if (nextHash) window.location.hash = nextHash;
     else window.location.hash = '';
@@ -788,6 +796,7 @@ function App() {
 
   const navItems: Array<{label:string;tab:Tab}|{label:string;items:Array<[Tab,string]>}> = [
     {label:'Intelligence',tab:'intelligence'},
+    {label:'Obsidian',tab:'obsidian'},
     {label:'Live 3D',tab:'live3d'},
     {label:'Explorer',tab:'explorer'},
     {label:'Network',items:[['health','Network Health'],['nodes','Public node view'],['events','Events'],['history','History']]},
@@ -816,7 +825,7 @@ function App() {
 
         <nav ref={navRef} className={`nav v2-nav ${menuOpen ? 'open' : ''}`} aria-label="Main navigation">
           {navItems.map(group=>'tab' in group
-            ? <button key={group.tab} className={tab===group.tab?'active':''} aria-current={tab===group.tab?'page':undefined} onClick={()=>navigateToTab(group.tab)}>{group.tab==='live3d'&&<GitMerge size={16}/>} {group.label}</button>
+            ? <button key={group.tab} className={tab===group.tab?'active':''} aria-current={tab===group.tab?'page':undefined} onClick={()=>navigateToTab(group.tab)}>{group.tab==='live3d'&&<GitMerge size={16}/>} {group.label}{group.tab==='obsidian'&&<span className="ob-nav-new">NEW</span>}</button>
             : <details key={group.label} className={group.items.some(([id])=>id===tab)?'active':''} onToggle={event=>{const current=event.currentTarget;if(current.open)navRef.current?.querySelectorAll('details[open]').forEach(el=>{if(el!==current)el.removeAttribute('open');});}}>
             <summary>{group.label}<ChevronDown size={13}/></summary>
             <div className="v2-nav-menu">
@@ -844,6 +853,7 @@ function App() {
       <TranslationNote />
 
       <main className={featurePage?'v2-feature-main':undefined}>
+        {tab === 'obsidian' ? <ObsidianPage /> : <>
         <section className="hero-strip">
           <div>
             <div className="eyebrow"><span className="pulse-dot" /> ZKas public network intelligence</div>
@@ -888,6 +898,7 @@ function App() {
         {tab !== 'otc' && tab !== 'otcPreview' && tab !== 'exchanges' && tab !== 'importer' && tab !== 'supporters' && status === 'stale' && <div className="demo-banner"><b>Live refresh delayed.</b> Showing the last good public mainnet snapshot while the API retries. {error && <span>{error}</span>}</div>}
         {tab !== 'otc' && tab !== 'otcPreview' && tab !== 'exchanges' && tab !== 'importer' && tab !== 'supporters' && status === 'connecting' && <div className="demo-banner"><b>Connecting to ZKas mainnet.</b> Waiting for the first public API snapshot. {error && <span>{error}</span>}</div>}
 
+        </>}
         {tab === 'reference' && (
           <section className="panel" aria-label="Merchant payments">
             <div className="panel-head">
