@@ -70,3 +70,25 @@
 .v2-music-volume{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--dag-muted)}
 .v2-music-volume input{width:88px;accent-color:var(--dag-accent);cursor:pointer}
 @media(max-width:560px){.v2-dag-music{padding:9px 12px;gap:8px}.v2-music-actions{width:100%}.v2-music-volume input{width:70px}}
+
+/* Keep the link and rotation controls together at every viewport width.
+   Fullscreen must scroll rather than compress the stacked mobile details. */
+.v2-link-controls{flex:0 0 auto}
+.v2-link-controls .v2-icon{flex:none}
+.v2-dag-detail dl>div{min-width:0}
+.v2-dag-detail dt,.v2-dag-detail dd{min-width:0;overflow-wrap:anywhere}
+.v2-fullscreen>.v2-dag-body,.v2-dag:fullscreen>.v2-dag-body{flex:1 0 auto;min-height:300px}
+.v2-fullscreen>.v2-dag-body>.v2-stage,.v2-dag:fullscreen>.v2-dag-body>.v2-stage{height:auto;min-height:300px}
+.v2-fullscreen>.v2-dag-head,.v2-fullscreen>.v2-dag-controls,.v2-fullscreen>.v2-dag-foot,.v2-fullscreen>.v2-dag-note,.v2-fullscreen>.v2-dag-music,
+.v2-dag:fullscreen>.v2-dag-head,.v2-dag:fullscreen>.v2-dag-controls,.v2-dag:fullscreen>.v2-dag-foot,.v2-dag:fullscreen>.v2-dag-note,.v2-dag:fullscreen>.v2-dag-music{flex-shrink:0}
+@media(max-width:850px){
+  .v2-dag-body{grid-template-rows:auto auto;min-height:0}
+  .v2-dag-detail{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .v2-dag-detail>button{white-space:normal;min-width:0}
+  .v2-fullscreen>.v2-dag-body,.v2-dag:fullscreen>.v2-dag-body{flex:none;min-height:0}
+  .v2-fullscreen>.v2-dag-body>.v2-stage,.v2-dag:fullscreen>.v2-dag-body>.v2-stage{height:clamp(300px,48dvh,420px)}
+}
+@media(max-width:360px){
+  .v2-dag-detail dl{grid-template-columns:minmax(0,1fr)}
+  .v2-dag-detail>button{grid-column:1/-1}
+}
