@@ -39,6 +39,15 @@ const fallbackTradeUrls: Record<ExchangeId, string> = {
 const intervals: Interval[] = ['5m', '15m', '1h', '4h', '1d'];
 const number = new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 });
 
+// Display policy: polling every 10 s cannot guarantee an exchange’s upstream timestamp is fresh.
+function isDelayed(feed: MarketFeed | undefined | null, now = Date.now()) {
+  if (!feed) return false;
+  return !Number.isFinite(feed.updatedAt) || now - feed.updatedAt > 30_000 || (feed.ticker?.sourceTimestamp != null && now - feed.ticker.sourceTimestamp > 300_000);
+}
+function feedStatus(feed: MarketFeed | undefined | null) {
+  return !feed ? 'Unavailable' : isDelayed(feed) ? 'Delayed' : feed.ticker?.sourceTimestamp == null ? 'Received · source time unknown' : 'Fresh';
+}
+
 function usd(value: number | null | undefined, digits = 6) {
   if (value === null || value === undefined || !Number.isFinite(value)) return '—';
   return `$${value.toLocaleString('en-US', { minimumFractionDigits: digits, maximumFractionDigits: digits })}`;
@@ -151,7 +160,7 @@ function OrderBook({ feed }: { feed: MarketFeed | null }) {
     <section className="panel exchange-orderbook-panel">
       <div className="exchange-orderbook-head">
         <div><span className="panel-icon"><BookOpen size={20} /></span><div><h2>Order book</h2><p>{feed?.exchange.name ?? 'Exchange'} · Open ZKAS/USDT orders</p></div></div>
-        <span className="range-chip">{feed ? "LIVE" : "UNAVAILABLE"}</span>
+        <span className="range-chip">{feedStatus(feed).toUpperCase()}</span>
       </div>
       <div className="exchange-book-columns"><span>Price (USDT)</span><span>Amount (ZKAS)</span><span>Total (USDT)</span></div>
       <div className="exchange-book-side asks">{renderRows(asks, 'ask')}</div>
@@ -160,7 +169,7 @@ function OrderBook({ feed }: { feed: MarketFeed | null }) {
         <span>{spread === null ? 'Spread unavailable' : `Spread ${spread.toFixed(2)}%`}</span>
       </div>
       <div className="exchange-book-side bids">{renderRows(bids, 'bid')}</div>
-      <p className="exchange-book-note">Open orders refresh every 10 seconds. Totals show price × amount.</p>
+      <p className="exchange-book-note">Open orders are requested every 10 seconds; the upstream order-book timestamp may be unavailable. Totals show price × amount.</p>
     </section>
   );
 }
@@ -231,8 +240,11 @@ export function ExchangesPage({ circulatingSupply }: { circulatingSupply: number
   const bidBelowAsk = ticker?.bestAsk && (ticker.bestBid ?? 0) > 0
     ? ((ticker.bestAsk - (ticker.bestBid ?? 0)) / ticker.bestAsk) * 100
     : null;
-  const liveCount = exchangeIds.filter((exchangeId) => feeds[exchangeId]?.ticker && !errors[exchangeId]).length;
-  const allMarketsSummary = useMemo(() => summarizeMarkets(feeds,errors,circulatingSupply),[circulatingSupply,feeds,errors]);
+  const delayedIds = exchangeIds.filter(id => !errors[id] && isDelayed(feeds[id]));
+  const liveCount = exchangeIds.filter(id => feeds[id]?.ticker && !errors[id] && !delayedIds.includes(id)).length;
+  const summaryErrors = {...errors};
+  delayedIds.forEach(id => { summaryErrors[id] = 'Delayed market data'; });
+  const allMarketsSummary = summarizeMarkets(feeds,summaryErrors,circulatingSupply);
   const marketSources = allMarketsSummary.sources.map(id=>exchangeNames[id]).join(' + ') || 'No verified volume';
   const averagePriceKas = allMarketsSummary.weightedPrice !== null && kasUsd !== null && kasUsd > 0
     ? allMarketsSummary.weightedPrice / kasUsd
@@ -241,10 +253,12 @@ export function ExchangesPage({ circulatingSupply }: { circulatingSupply: number
     <div className="page-stack exchanges-page">
       <div className={`exchange-status ${liveCount === 0 ? 'error' : 'live'}`}>
         <span className="exchange-status-dot" />
-        <div><b>{liveCount ? `${liveCount} live exchange ${liveCount === 1 ? 'market' : 'markets'} connected` : 'Exchange feeds retrying'}</b><span>{liveCount ? 'Public market data refreshes every 10 seconds.' : Object.values(errors)[0] || 'Unable to load exchange data.'}</span></div>
+        <div><b>{liveCount ? `${liveCount} reporting exchange ${liveCount === 1 ? 'market' : 'markets'}` : 'Exchange feeds retrying'}</b><span>{liveCount ? 'Public data is requested every 10 seconds; upstream timestamps may lag.' : Object.values(errors)[0] || 'Unable to load exchange data.'}</span></div>
         <span className="exchange-refresh"><RefreshCw size={13} className={loading ? 'spinning' : ''} /> 10 sec refresh</span>
       </div>
 
+      {delayedIds.length > 0 && <div className="privacy-callout" role="status"><TriangleAlert size={21} /><div><b>Delayed market data: {delayedIds.map(id=>exchangeNames[id]).join(', ')}</b><span>Snapshots remain visible for context but are excluded from combined VWAP and volume. A response older than 30 seconds or a reported exchange timestamp older than 5 minutes triggers this notice.</span></div></div>}
+      <div className="privacy-callout"><TriangleAlert size={20} /><div><b>Native ZKAS network only</b><span>ZKAS is a Layer-1 coin without a token contract. Verify deposit and withdrawal network and availability directly with the exchange. Venue and regional eligibility may vary. <a href="https://zkas.info/trade" target="_blank" rel="noreferrer">Official trading directory ↗</a></span></div></div>
       <section className="exchange-combined-summary" aria-live="polite">
         <div className="exchange-combined-copy">
           <span>Implied market cap (24h VWAP) <small>{marketSources} · 24h VWAP</small></span>
@@ -267,13 +281,13 @@ export function ExchangesPage({ circulatingSupply }: { circulatingSupply: number
         {visibleExchangeIds.map((exchangeId) => {
           const item = errors[exchangeId] ? undefined : feeds[exchangeId];
           const marketCap = impliedMarketCap(item?.ticker?.lastPrice, circulatingSupply);
-          return <button key={exchangeId} className={activeSelected === exchangeId ? 'active' : ''} onClick={() => setSelected(exchangeId)}><span>{exchangeNames[exchangeId]} <i className={item ? 'online' : ''} /></span><b>{usd(item?.ticker?.lastPrice)}</b><small>{errors[exchangeId] || `ZKAS / USDT · Implied MC ${usd(marketCap, 0)}`}</small></button>;
+          return <button key={exchangeId} className={activeSelected === exchangeId ? 'active' : ''} onClick={() => setSelected(exchangeId)}><span>{exchangeNames[exchangeId]} <i className={item ? 'online' : ''} /></span><b>{usd(item?.ticker?.lastPrice)}</b><small>{errors[exchangeId] || `ZKAS / USDT · ${feedStatus(item)} · Implied MC ${usd(marketCap, 0)}`}</small></button>;
         })}
       </div>
 
 
       <section className="exchange-price-dock" aria-live="polite">
-        <div><span>{feed?.exchange.name || exchangeNames[activeSelected]} · ZKAS / USDT</span><small>{ticker?.sourceTimestamp ? `XT ticker timestamp: ${new Date(ticker.sourceTimestamp).toLocaleString()}` : feed ? 'Live exchange market' : 'Market feed unavailable'}</small></div>
+        <div><span>{feed?.exchange.name || exchangeNames[activeSelected]} · ZKAS / USDT</span><small>{ticker?.sourceTimestamp ? `${feedStatus(feed)} · Exchange ticker: ${new Date(ticker.sourceTimestamp).toLocaleString()}` : feed ? `${feedStatus(feed)} · Received ${new Date(feed.updatedAt).toLocaleTimeString()}` : 'Market feed unavailable'}</small></div>
         <div><small>LAST TRADE</small><strong>{usd(ticker?.lastPrice)}</strong><em className={(ticker?.changePercent ?? 0) >= 0 ? 'positive' : 'negative'}>{ticker ? `${ticker.changePercent >= 0 ? '+' : ''}${ticker.changePercent.toFixed(2)}% 24h` : '—'}</em></div>
       </section>
 
@@ -301,13 +315,13 @@ export function ExchangesPage({ circulatingSupply }: { circulatingSupply: number
       </div>
 
       <section className="panel exchange-list-panel">
-        <div className="panel-head"><div><span className="panel-icon"><Activity size={20} /></span><h2>ZKAS exchange markets</h2></div><span className="range-chip">{liveCount} LIVE</span></div>
+        <div className="panel-head"><div><span className="panel-icon"><Activity size={20} /></span><h2>ZKAS exchange markets</h2></div><span className="range-chip">{liveCount} REPORTING</span></div>
         <div className="exchange-table-scroll"><table><thead><tr><th>Exchange</th><th>Pair</th><th>Last price</th><th>Implied market cap</th><th>Best bid</th><th>Best ask</th><th>24h USDT volume</th><th>Status</th><th /></tr></thead><tbody>{visibleExchangeIds.map((exchangeId) => {
           const item = errors[exchangeId] ? undefined : feeds[exchangeId];
           const marketCap = impliedMarketCap(item?.ticker?.lastPrice, circulatingSupply);
-          return <tr key={exchangeId}><td><b>{exchangeNames[exchangeId]}</b></td><td>ZKAS/USDT</td><td>{usd(item?.ticker?.lastPrice)}</td><td>{usd(marketCap, 0)}</td><td className="bid-text">{usd(item?.ticker?.bestBid)}</td><td className="ask-text">{usd(item?.ticker?.bestAsk)}</td><td>{item?.ticker ? usd(item.ticker.quoteVolume24h, 2) : '—'}</td><td>{item ? <span className="exchange-live-chip"><i /> Live</span> : <span className="exchange-retry-chip">Retrying</span>}</td><td><div className="exchange-actions"><a href={item?.exchange.tradeUrl || fallbackTradeUrls[exchangeId]} target="_blank" rel="noreferrer">Trade <ExternalLink size={13} /></a></div></td></tr>;
+          return <tr key={exchangeId}><td><b>{exchangeNames[exchangeId]}</b></td><td>ZKAS/USDT</td><td>{usd(item?.ticker?.lastPrice)}</td><td>{usd(marketCap, 0)}</td><td className="bid-text">{usd(item?.ticker?.bestBid)}</td><td className="ask-text">{usd(item?.ticker?.bestAsk)}</td><td>{item?.ticker ? usd(item.ticker.quoteVolume24h, 2) : '—'}</td><td>{item && !isDelayed(item) ? <span className="exchange-live-chip"><i /> {feedStatus(item)}</span> : <span className="exchange-retry-chip">{item ? "Delayed" : "Retrying"}</span>}</td><td><div className="exchange-actions"><a href={item?.exchange.tradeUrl || fallbackTradeUrls[exchangeId]} target="_blank" rel="noreferrer">Trade <ExternalLink size={13} /></a></div></td></tr>;
         })}</tbody></table></div>
-        <p className="source-note"><TriangleAlert size={15} /> Implied market cap uses each exchange's last trade price × the same live circulating ZKAS supply. Low-liquidity trades can move the estimate substantially. The 24h summary uses reported USDT turnover divided by ZKAS volume; suspended OTC trades are excluded. USDT is used as a USD proxy.</p>
+        <p className="source-note"><TriangleAlert size={15} /> Implied market cap uses each exchange's last trade price × the same live circulating ZKAS supply. Low-liquidity trades can move the estimate substantially. The 24h summary uses reported USDT turnover divided by ZKAS volume; suspended OTC trades and flagged delayed feeds are excluded. A feed without a source timestamp is marked as such. USDT is used as a USD proxy.</p>
       </section>
 
       <section className="panel market-trackers-panel" aria-labelledby="market-trackers-title">
