@@ -219,7 +219,7 @@ function DagCanvas({blocks, relations, selected, onSelect, palette, layout, allP
 
 export function LiveDag({data,status,onInspect,expanded=false,onExpand,musicRef}: {musicRef?:Ref<DagMusicHandle>;data:DashboardData;status:'connecting'|'live'|'stale';onInspect:(hash:string)=>void;expanded?:boolean;onExpand:()=>void}) {
   const [flow,setFlow]=useState(()=>createBlockFlow(data.source==='live'?data.blocks:[]));
-  const [limit,setLimit]=useState(100);
+  const [limit,setLimit]=useState(50);
   const [paused,setPaused]=useState(false);
   const [selected,setSelected]=useState<string|null>(null);
   const [allParents,setAllParents]=useState(true);
