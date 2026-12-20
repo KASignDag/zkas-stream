@@ -28,6 +28,26 @@
 .community-overview .card b{display:block;color:#66e3cb;font-size:clamp(24px,2.6vw,32px);line-height:1.15;overflow-wrap:anywhere}
 @media(max-width:850px){.community-overview{padding:16px 14px}.community-overview .connections{gap:16px}.community-overview .cards{grid-template-columns:repeat(2,minmax(0,1fr))}.community-overview .card:last-child{grid-column:1/-1}.bridge-format{padding:14px}.bridge-format .howrow{grid-template-columns:1fr;gap:5px;margin:10px 0}}
 </style>
+<style>
+.triple-beta{margin:22px 0;border:1px solid color-mix(in srgb,var(--accent) 48%,var(--line));border-radius:18px;overflow:hidden;background:var(--panel)}
+.triple-beta-top{padding:23px;display:flex;gap:20px;justify-content:space-between;align-items:flex-start;flex-wrap:wrap}
+.triple-beta h2{margin:6px 0;font-size:clamp(23px,3vw,32px);letter-spacing:-.04em}
+.triple-beta p{margin:8px 0;color:var(--muted);line-height:1.55;font-size:14px}
+.triple-coins{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 0}
+.triple-coins span{border:1px solid var(--line);border-radius:8px;padding:6px 12px;font-weight:800;font-size:13px}
+.triple-beta-status{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+.triple-beta-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:0 23px 20px}
+.triple-beta-grid div{border:1px solid var(--line);border-radius:12px;padding:15px;background:var(--bg)}
+.triple-beta-grid small{display:block;color:var(--muted);font-size:12px;margin-bottom:9px}
+.triple-beta-grid b{font-size:clamp(19px,2.5vw,29px);overflow-wrap:anywhere}
+.triple-beta-bottom{border-top:1px solid var(--line);padding:20px 23px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
+.triple-beta-bottom h3{margin:0 0 8px;font-size:17px}
+.triple-beta-bottom ol{padding-left:20px;line-height:1.7;color:var(--muted);font-size:14px}
+.triple-beta-bottom code{overflow-wrap:anywhere}
+.triple-beta a.beta-join{display:inline-block;background:var(--accent);color:#fff;border-radius:10px;padding:11px 15px;font-size:14px;font-weight:800;text-decoration:none}
+.triple-beta .beta-alert{border-left:3px solid #d97706;padding-left:12px;margin:12px 0;color:var(--text)}
+@media(max-width:680px){.triple-beta-grid{grid-template-columns:repeat(2,minmax(0,1fr));padding:0 14px 14px}.triple-beta-top,.triple-beta-bottom{padding:15px}.triple-beta-bottom{grid-template-columns:1fr}}
+</style>
 <link rel="stylesheet" href="/i18n.css?v=20261019-header"><script src="/i18n.js?v=20261019-header"></script></head>
 <body><header><div class="brand">ZKAS<span>.stream</span></div><div class="language-controls-static"><div class="language-control" data-no-i18n><label class="language-picker"><span aria-hidden="true">🌐</span><select data-language-picker aria-label="Language"></select></label><span id="languageStatus" class="language-status" role="status"></span></div><a class="back" href="/">← Intelligence</a></div></header><main>
 <section class="hero"><div><div class="eyebrow">ZKAS + KAS SOLO MERGE MINING</div><h1>Community Mining</h1></div><button class="refresh" id="refresh">Refresh</button></section>
@@ -65,9 +85,64 @@
 </section>
 <section class="panel"><div class="head"><span>Live miners</span><small>Lifetime blocks and blocks found during the current uptime · Wallets and IP addresses remain private</small></div><div class="table-wrap desktop-miners"><table><thead><tr><th>Miner</th><th>Bridge</th><th>Status</th><th>Hashrate</th><th>Uptime</th><th>Accepted</th><th>Rejected shares</th><th>Last share</th><th>Lifetime blocks</th><th>Blocks this uptime</th><th>KAS payout</th></tr></thead><tbody id="miners"><tr><td colspan="11" class="empty">Loading mining snapshots…</td></tr></tbody></table></div><div class="miner-cards" id="minersMobile"><div class="empty">Loading mining snapshots…</div></div></section>
 <section class="panel history-panel"><button class="history-toggle" id="historyToggle" type="button" aria-expanded="false" aria-controls="historyContent"><span class="history-title"><span class="history-chevron">›</span>Offline Miner History <span class="history-count" id="historyCount">0</span></span><small id="historySummary">Saved lifetime blocks and last-known miner information</small></button><div id="historyContent" hidden><div class="history-note">Historical records remain saved when a miner disconnects. If the same miner reconnects, it returns to the live table and continues with the same lifetime block totals.</div><div class="table-wrap desktop-miners"><table><thead><tr><th>Miner</th><th>Last bridge</th><th>Status</th><th>Last hashrate</th><th>Last uptime</th><th>Last accepted</th><th>Rejected shares</th><th>Last seen</th><th>Lifetime blocks</th><th>Blocks this uptime</th><th>KAS payout</th></tr></thead><tbody id="historyMiners"><tr><td colspan="11" class="empty">Loading miner history…</td></tr></tbody></table></div><div class="miner-cards" id="historyMinersMobile"><div class="empty">Loading miner history…</div></div></div></section>
+
+<section class="triple-beta" aria-labelledby="triple-beta-title">
+  <div class="triple-beta-top">
+    <div><div class="eyebrow">ZKAS.STREAM · EXPERIMENTAL SOLO MINING</div><h2 id="triple-beta-title">Triple Merge Mining</h2>
+      <p>Mine with one kHeavyHash ASIC and test independent block submissions on three chains.</p>
+      <div class="triple-coins"><span>ZKAS</span><span>KAS</span><span>BLOCK</span></div>
+    </div>
+    <div class="triple-beta-status"><span class="badge warn">Closed beta</span><span id="triple-status" role="status">Waiting for dedicated telemetry</span></div>
+  </div>
+  <div class="triple-beta-grid">
+    <div><small>Online workers</small><b id="triple-workers">—</b></div>
+    <div><small>Reported hashrate</small><b id="triple-hash">—</b></div>
+    <div><small>Accepted shares</small><b id="triple-shares">—</b></div>
+    <div><small>ZKAS blocks accepted</small><b id="triple-zkas">—</b></div>
+    <div><small>KAS blocks accepted</small><b id="triple-kas">—</b></div>
+    <div><small>BLOCK blocks accepted</small><b id="triple-block">—</b></div>
+  </div>
+  <div class="triple-beta-bottom">
+    <div><h3>Request beta access</h3>
+      <ol><li>Contact the ZKAS.stream operator on Discord.</li><li>Provide your three public receiving addresses (ZKAS, KAS and BLOCK) privately. Never share recovery phrases or private keys.</li><li>Wait for confirmation of your personal short payout ID and connection details.</li></ol>
+      <a class="beta-join" href="https://discord.gg/jysMS4XNFT" target="_blank" rel="noopener noreferrer">Join ZKAS Discord ↗</a>
+    </div>
+    <div><h3>Beta miner configuration</h3>
+      <p>Test port: <strong>5558</strong> · External access not yet confirmed.</p>
+      <p>Worker: <code>zkas:&lt;YOUR_ZKAS_ADDRESS&gt;.&lt;WORKER&gt;</code><br>Password: your assigned payout ID.</p>
+      <p>BLOCK fee under test: 1%. Rewards are solo, not shared.</p>
+      <p class="beta-alert"><strong>Experimental: participate at your own risk.</strong> Block acceptance and payout distribution are not yet verified end to end. Keep a working backup pool configured. Existing community mining on port 5557 is separate.</p>
+    </div>
+  </div>
+</section>
 <section class="howto"><h2>Mining notes</h2><p class="note">This is a solo merge-mining gateway. Hashrates are bridge estimates; full wallets and IP addresses remain private.</p><aside class="mining-warning" role="note"><strong>Mining at your own risk</strong><p>ZKAS.stream is not responsible for miner operation, hardware failures, connection interruptions, or mining and payout results. Configure a backup pool in your miner in case this bridge connection drops. Mining and payouts after a switch to that pool follow its rules.</p><small>KAS payout display assumes the miner password contains a valid full <code>kaspa:</code> address. Bridge v1.0.12 no longer reports payout confirmation.</small></aside></section>
 <section class="solo"><b>Solo mining — rewards are not pooled or shared.</b><span> Each miner competes independently. When a miner finds a ZKAS or KAS block, that reward follows that miner's configured payout routing. Blocks found by other miners are not distributed across the gateway.</span></section>
 </main><p id="translationNote" class="translation-note" hidden>Translations are generated automatically. Refer to English for the original wording.</p><script>
+
+(function(){
+  const fields={workers:'triple-workers',hashrateHps:'triple-hash',acceptedShares:'triple-shares',zkasBlocks:'triple-zkas',kasBlocks:'triple-kas',blockBlocks:'triple-block'};
+  const set=(id,value)=>{document.getElementById(id).textContent=value;};
+  const fmt=(value)=>Number.isFinite(value)&&value>=0?value.toLocaleString('en-US',{maximumFractionDigits:0}):'—';
+  const hash=(value)=>!Number.isFinite(value)||value<0?'—':value>=1e15?(value/1e15).toFixed(2)+' PH/s':value>=1e12?(value/1e12).toFixed(2)+' TH/s':value>=1e9?(value/1e9).toFixed(2)+' GH/s':fmt(value)+' H/s';
+  let busy=false;
+  async function refreshTriple(){
+    if(busy||document.hidden)return;busy=true;
+    const ctrl=new AbortController(),timeout=setTimeout(()=>ctrl.abort(),10000);
+    try{
+      const response=await fetch('/api/triple-mining',{cache:'no-store',signal:ctrl.signal});
+      if(!response.ok)throw Error('Telemetry unavailable');
+      const data=await response.json();
+      if(data.schemaVersion!==1||data.state!=='live'||!Number.isFinite(data.updatedAt)||Date.now()-data.updatedAt>180000||data.updatedAt>Date.now()+30000)throw Error(data.state==='waiting'?'Waiting for dedicated telemetry':'Telemetry unavailable or stale');
+      for(const [key,id] of Object.entries(fields))set(id,key==='hashrateHps'?hash(data[key]):fmt(data[key]));
+      set('triple-status','Live telemetry · '+new Date(data.updatedAt).toLocaleTimeString());
+    }catch(error){
+      for(const id of Object.values(fields))set(id,'—');
+      set('triple-status',error.message==='Waiting for dedicated telemetry'?error.message:'Telemetry unavailable or stale');
+    }finally{clearTimeout(timeout);busy=false}
+  }
+  refreshTriple();setInterval(refreshTriple,15000);
+})();
+
 /* Independent read-only Rabid Pool dashboard. Does not touch community bridge telemetry. */
 (function(){
  const endpoint='/api/rabid-pool';
