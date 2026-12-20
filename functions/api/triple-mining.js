@@ -46,28 +46,35 @@ function liveSnapshot(stored) {
   return {...snapshot,state:'live',updatedAt};
 }
 export async function onRequestGet({env,request}) {
+  const reply=(body)=>{
+    const response=json(body);
+    const origin=request?.headers.get('Origin');
+    if(origin==='https://zkas.stream'||origin==='https://www.zkas.stream') response.headers.set('Access-Control-Allow-Origin',origin);
+    response.headers.set('Vary','Origin');
+    return response;
+  };
   let local=null;
   try {
     if(env.TRIPLE_MINING_KV) local=liveSnapshot(await env.TRIPLE_MINING_KV.get(KEY,'json'));
   } catch {}
-  if(local?.state==='live') return json(local);
+  if(local?.state==='live') return reply(local);
   // Public read-only fallback to the already configured preview telemetry.
   // Fixed origin; no credentials forwarded, no writes, and never recurse on preview.
   const host=request ? new URL(request.url).hostname : '';
   if(host==='zkas.stream'||host==='www.zkas.stream') {
     const ctrl=new AbortController(), timeout=setTimeout(()=>ctrl.abort(),5000);
     try {
-      const upstream=await fetch('https://preview-triple-mining-beta.zkas-stream.pages.dev/api/triple-mining',{signal:ctrl.signal,redirect:'error',cache:'no-store'});
+      const upstream=await fetch('https://preview-triple-mining-beta.zkas-stream.pages.dev/api/triple-mining',{signal:ctrl.signal,redirect:'error'});
       if(upstream.ok) {
         const raw=await upstream.json();
         if(raw.state==='live') {
           const remote=liveSnapshot(raw);
-          if(remote?.state==='live') return json(remote);
+          if(remote?.state==='live') return reply(remote);
         }
       }
     } catch {} finally {clearTimeout(timeout);}
   }
-  return json(local||{schemaVersion:1,state:'waiting'});
+  return reply(local||{schemaVersion:1,state:'waiting'});
 }
 export async function onRequestPost({request,env}) {
   if (!env.TRIPLE_MINING_KV || !env.TRIPLE_MINING_SECRET) return json({error:'Telemetry not configured'},503);
