@@ -2,12 +2,13 @@
 // Dedicated experimental telemetry. Never read/write the production community mining keys.
 const LEGACY_KEY = 'triple-mining:snapshot:v1';
 const KEY = 'triple-mining:5559:snapshot:v1';
+const COMMUNITY_KEY = 'triple-mining:5561:snapshot:v1';
 const FIELDS = ['workers', 'hashrateHps', 'acceptedShares', 'zkasBlocks', 'kasBlocks', 'blockBlocks'];
 const json = (body, status=200) => Response.json(body, {status, headers:{'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});
 function clean(body) {
   if (!body || typeof body !== 'object' || Array.isArray(body) || body.schemaVersion !== 1) return null;
   const sourcePort = body.sourcePort === undefined ? 5558 : body.sourcePort;
-  if (sourcePort !== 5558 && sourcePort !== 5559) return null;
+  if (sourcePort !== 5558 && sourcePort !== 5559 && sourcePort !== 5561) return null;
   const result = {schemaVersion:1,sourcePort};
   for (const field of FIELDS) {
     const n = body[field];
@@ -15,7 +16,11 @@ function clean(body) {
     else if (typeof n === 'number' && Number.isFinite(n) && n >= 0 && n <= Number.MAX_SAFE_INTEGER && (field === 'hashrateHps' || Number.isSafeInteger(n))) result[field] = n;
     else return null;
   }
-  if (sourcePort === 5559 && body.miner != null) {
+  if (sourcePort === 5561 && body.connectionsUsed !== undefined) {
+    if (body.connectionsUsed !== null && (!Number.isSafeInteger(body.connectionsUsed) || body.connectionsUsed < 0 || body.connectionsUsed > 31)) return null;
+    result.connectionsUsed = body.connectionsUsed;
+  }
+  if ((sourcePort === 5559 || sourcePort === 5561) && body.miner != null) {
     const m = body.miner;
     if (typeof m !== 'object' || Array.isArray(m) || m.name !== 'KS7' || !['mining','waiting','idle'].includes(m.status)) return null;
     const miner = {name:'KS7',status:m.status};
@@ -50,9 +55,9 @@ async function authorized(request, expected) {
   let diff = 0; for(let i=0;i<x.length;i++) diff |= x[i]^y[i];
   return diff===0;
 }
-function liveSnapshot(stored) {
+function liveSnapshot(stored, sourcePort) {
   const snapshot=clean(stored);
-  if (!snapshot || snapshot.sourcePort!==5559 || !Number.isFinite(stored.updatedAt)) return null;
+  if (!snapshot || snapshot.sourcePort!==sourcePort || !Number.isFinite(stored.updatedAt)) return null;
   const updatedAt=stored.updatedAt;
   if(Date.now()-updatedAt>180000||updatedAt>Date.now()+30000) return {schemaVersion:1,state:'stale',updatedAt};
   return {...snapshot,state:'live',updatedAt};
@@ -65,9 +70,12 @@ export async function onRequestGet({env,request}) {
     response.headers.set('Vary','Origin');
     return response;
   };
+  const requested = request ? new URL(request.url).searchParams.get('sourcePort') : null;
+  if (requested !== null && requested !== '5559' && requested !== '5561') return json({error:'Invalid source port'},400);
+  const port=requested==='5561'?5561:5559;
   let local=null;
   try {
-    if(env.TRIPLE_MINING_KV) local=liveSnapshot(await env.TRIPLE_MINING_KV.get(KEY,'json'));
+    if(env.TRIPLE_MINING_KV) local=liveSnapshot(await env.TRIPLE_MINING_KV.get(port===5561?COMMUNITY_KEY:KEY,'json'),port);
   } catch {}
   if(local?.state==='live') return reply(local);
   // Public read-only fallback to the already configured preview telemetry.
@@ -76,17 +84,17 @@ export async function onRequestGet({env,request}) {
   if(host==='zkas.stream'||host==='www.zkas.stream') {
     const ctrl=new AbortController(), timeout=setTimeout(()=>ctrl.abort(),5000);
     try {
-      const upstream=await fetch('https://preview-triple-mining-beta.zkas-stream.pages.dev/api/triple-mining',{signal:ctrl.signal,redirect:'error'});
+      const upstream=await fetch('https://preview-triple-mining-beta.zkas-stream.pages.dev/api/triple-mining?sourcePort='+port,{signal:ctrl.signal,redirect:'error'});
       if(upstream.ok) {
         const raw=await upstream.json();
         if(raw.state==='live') {
-          const remote=liveSnapshot(raw);
+          const remote=liveSnapshot(raw,port);
           if(remote?.state==='live') return reply(remote);
         }
       }
     } catch {} finally {clearTimeout(timeout);}
   }
-  return reply(local||{schemaVersion:1,state:'waiting'});
+  return reply(local||{schemaVersion:1,sourcePort:port,state:'waiting'});
 }
 export async function onRequestPost({request,env}) {
   if (!env.TRIPLE_MINING_KV || !env.TRIPLE_MINING_SECRET) return json({error:'Telemetry not configured'},503);
@@ -101,6 +109,6 @@ export async function onRequestPost({request,env}) {
   } catch { return json({error:'Invalid JSON'},400); }
   if (!body) return json({error:'Invalid snapshot'},400);
   // Strict allowlist: no addresses, IPs, payout aliases, secrets or arbitrary metadata stored.
-  await env.TRIPLE_MINING_KV.put(body.sourcePort === 5559 ? KEY : LEGACY_KEY,JSON.stringify({...body,updatedAt:Date.now()}),{expirationTtl:600});
+  await env.TRIPLE_MINING_KV.put(body.sourcePort === 5561 ? COMMUNITY_KEY : body.sourcePort === 5559 ? KEY : LEGACY_KEY,JSON.stringify({...body,updatedAt:Date.now()}),{expirationTtl:600});
   return json({ok:true});
 }
