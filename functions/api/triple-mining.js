@@ -14,6 +14,18 @@ function clean(body) {
     else if (typeof n === 'number' && Number.isFinite(n) && n >= 0 && n <= Number.MAX_SAFE_INTEGER && (field === 'hashrateHps' || Number.isSafeInteger(n))) result[field] = n;
     else return null;
   }
+  if (sourcePort === 5559 && body.miner != null) {
+    const m = body.miner;
+    if (typeof m !== 'object' || Array.isArray(m) || m.name !== 'KS7' || !['mining','waiting','idle'].includes(m.status)) return null;
+    const miner = {name:'KS7',status:m.status};
+    for (const field of ['hashrateHps','acceptedShares','rejectedShares','difficulty']) {
+      const n=m[field];
+      if (n === null) miner[field]=null;
+      else if (typeof n === 'number' && Number.isFinite(n) && n>=0 && n<=Number.MAX_SAFE_INTEGER && (!['acceptedShares','rejectedShares'].includes(field)||Number.isSafeInteger(n))) miner[field]=n;
+      else return null;
+    }
+    result.miner=miner;
+  }
   return result;
 }
 async function authorized(request, expected) {
@@ -25,14 +37,36 @@ async function authorized(request, expected) {
   let diff = 0; for(let i=0;i<x.length;i++) diff |= x[i]^y[i];
   return diff===0;
 }
-export async function onRequestGet({env}) {
-  if (!env.TRIPLE_MINING_KV) return json({schemaVersion:1,state:'waiting'});
-  const stored = await env.TRIPLE_MINING_KV.get(KEY,'json');
-  const snapshot = clean(stored);
-  if (!snapshot || snapshot.sourcePort !== 5559 || !Number.isFinite(stored.updatedAt)) return json({schemaVersion:1,state:'waiting'});
-  const updatedAt = stored.updatedAt;
-  if(Date.now()-updatedAt>180000||updatedAt>Date.now()+30000) return json({schemaVersion:1,state:'stale',updatedAt});
-  return json({...snapshot,state:'live',updatedAt});
+function liveSnapshot(stored) {
+  const snapshot=clean(stored);
+  if (!snapshot || snapshot.sourcePort!==5559 || !Number.isFinite(stored.updatedAt)) return null;
+  const updatedAt=stored.updatedAt;
+  if(Date.now()-updatedAt>180000||updatedAt>Date.now()+30000) return {schemaVersion:1,state:'stale',updatedAt};
+  return {...snapshot,state:'live',updatedAt};
+}
+export async function onRequestGet({env,request}) {
+  let local=null;
+  try {
+    if(env.TRIPLE_MINING_KV) local=liveSnapshot(await env.TRIPLE_MINING_KV.get(KEY,'json'));
+  } catch {}
+  if(local?.state==='live') return json(local);
+  // Public read-only fallback to the already configured preview telemetry.
+  // Fixed origin; no credentials forwarded, no writes, and never recurse on preview.
+  const host=request ? new URL(request.url).hostname : '';
+  if(host==='zkas.stream'||host==='www.zkas.stream') {
+    const ctrl=new AbortController(), timeout=setTimeout(()=>ctrl.abort(),5000);
+    try {
+      const upstream=await fetch('https://preview-triple-mining-beta.zkas-stream.pages.dev/api/triple-mining',{signal:ctrl.signal,redirect:'error',cache:'no-store'});
+      if(upstream.ok) {
+        const raw=await upstream.json();
+        if(raw.state==='live') {
+          const remote=liveSnapshot(raw);
+          if(remote?.state==='live') return json(remote);
+        }
+      }
+    } catch {} finally {clearTimeout(timeout);}
+  }
+  return json(local||{schemaVersion:1,state:'waiting'});
 }
 export async function onRequestPost({request,env}) {
   if (!env.TRIPLE_MINING_KV || !env.TRIPLE_MINING_SECRET) return json({error:'Telemetry not configured'},503);
@@ -46,7 +80,7 @@ export async function onRequestPost({request,env}) {
     body=clean(JSON.parse(raw));
   } catch { return json({error:'Invalid JSON'},400); }
   if (!body) return json({error:'Invalid snapshot'},400);
-  // Strict allowlist: no addresses, IPs, aliases, secrets or arbitrary metadata stored.
+  // Strict allowlist: no addresses, IPs, payout aliases, secrets or arbitrary metadata stored.
   await env.TRIPLE_MINING_KV.put(body.sourcePort === 5559 ? KEY : LEGACY_KEY,JSON.stringify({...body,updatedAt:Date.now()}),{expirationTtl:600});
   return json({ok:true});
 }
