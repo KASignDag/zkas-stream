@@ -47,6 +47,9 @@
 .triple-beta a.beta-join{display:inline-block;background:var(--accent);color:#fff;border-radius:10px;padding:11px 15px;font-size:14px;font-weight:800;text-decoration:none}
 .triple-beta .beta-alert{border-left:3px solid #d97706;padding-left:12px;margin:12px 0;color:var(--text)}
 @media(max-width:680px){.triple-beta-grid{grid-template-columns:repeat(2,minmax(0,1fr));padding:0 14px 14px}.triple-beta-top,.triple-beta-bottom{padding:15px}.triple-beta-bottom{grid-template-columns:1fr}}
+.ks7-panel{margin:0 23px 20px;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.ks7-panel .head{align-items:center;padding:13px 16px}.ks7-panel table{min-width:620px}.ks7-panel td{border-bottom:0}.ks7-panel .note{padding:0 16px 12px;margin:0}.ks7-panel .badge{text-transform:none}
+@media(max-width:680px){.ks7-panel{margin:0 14px 14px}}
 </style>
 <link rel="stylesheet" href="/i18n.css?v=20261019-header"><script src="/i18n.js?v=20261019-header"></script></head>
 <body><header><div class="brand">ZKAS<span>.stream</span></div><div class="language-controls-static"><div class="language-control" data-no-i18n><label class="language-picker"><span aria-hidden="true">🌐</span><select data-language-picker aria-label="Language"></select></label><span id="languageStatus" class="language-status" role="status"></span></div><a class="back" href="/community-mining.html">← Community Mining</a></div></header><main>
@@ -67,6 +70,12 @@
     <div><small>KAS blocks accepted</small><b id="triple-kas">—</b></div>
     <div><small>BLOCK blocks accepted</small><b id="triple-block">—</b></div>
   </div>
+  <section class="ks7-panel" aria-labelledby="ks7-title">
+    <div class="head"><span id="ks7-title">Beta miners</span><small>Private KS7 trial</small></div>
+    <div class="table-wrap"><table><thead><tr><th>Worker</th><th>Status</th><th>Estimated hashrate</th><th>Accepted</th><th>Rejected</th><th>Stratum difficulty</th></tr></thead>
+    <tbody><tr><td><strong>KS7</strong></td><td><span class="badge" id="ks7-status">Awaiting telemetry</span></td><td id="ks7-hash">—</td><td id="ks7-shares">—</td><td id="ks7-rejected">—</td><td id="ks7-diff">—</td></tr></tbody></table></div>
+    <p class="note">Share counters are scoped to the bridge session; hashrate is estimated from submitted work and needs at least one minute of sampling. Wallets and IP addresses are not published.</p>
+  </section>
   <div class="triple-beta-bottom">
     <div><h3>Request beta access</h3>
       <ol><li>Contact the ZKAS.stream operator on Discord.</li><li>Provide your three public receiving addresses (ZKAS, KAS and BLOCK) privately. Never share recovery phrases or private keys.</li><li>Wait for confirmation of your personal short payout ID and connection details.</li></ol>
@@ -87,6 +96,16 @@
   const set=(id,value)=>{document.getElementById(id).textContent=value;};
   const fmt=(value)=>Number.isFinite(value)&&value>=0?value.toLocaleString('en-US',{maximumFractionDigits:0}):'—';
   const hash=(value)=>!Number.isFinite(value)||value<0?'—':value>=1e15?(value/1e15).toFixed(2)+' PH/s':value>=1e12?(value/1e12).toFixed(2)+' TH/s':value>=1e9?(value/1e9).toFixed(2)+' GH/s':fmt(value)+' H/s';
+  function showMiner(m){
+    const valid=m?.name==='KS7'&&['mining','waiting','idle'].includes(m.status);
+    const label=document.getElementById('ks7-status');
+    label.textContent=valid?({mining:'Mining',waiting:'Sampling',idle:'No recent shares'}[m.status]):'Awaiting telemetry';
+    label.classList.toggle('on',valid&&m.status==='mining');
+    set('ks7-hash',valid?hash(m.hashrateHps):'—');
+    set('ks7-shares',valid?fmt(m.acceptedShares):'—');
+    set('ks7-rejected',valid?fmt(m.rejectedShares):'—');
+    set('ks7-diff',valid?fmt(m.difficulty):'—');
+  }
   let busy=false;
   async function refreshTriple(){
     if(busy||document.hidden)return;busy=true;
@@ -97,9 +116,11 @@
       const data=await response.json();
       if(data.schemaVersion!==1||data.sourcePort!==5559||data.state!=='live'||!Number.isFinite(data.updatedAt)||Date.now()-data.updatedAt>180000||data.updatedAt>Date.now()+30000)throw Error(data.state==='waiting'?'Waiting for port 5559 telemetry':'Telemetry unavailable or stale');
       for(const [key,id] of Object.entries(fields))set(id,key==='hashrateHps'?hash(data[key]):fmt(data[key]));
+      showMiner(data.miner);
       set('triple-status','Port 5559 telemetry · '+new Date(data.updatedAt).toLocaleTimeString());
     }catch(error){
       for(const id of Object.values(fields))set(id,'—');
+      showMiner(null);
       set('triple-status',error.message==='Waiting for port 5559 telemetry'?error.message:'Telemetry unavailable or stale');
     }finally{clearTimeout(timeout);busy=false}
   }
