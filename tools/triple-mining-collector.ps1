@@ -1,0 +1,101 @@
+param(
+  [string]$Endpoint = '',
+  [string]$Secret = $env:TRIPLE_MINING_SECRET,
+  [ValidateRange(5,60)][int]$IntervalSeconds = 15,
+  [switch]$Publish,
+  [switch]$Once
+)
+$ErrorActionPreference = 'Stop'
+$MetricsUrl = 'http://127.0.0.1:18118/metrics'
+if ($Publish) {
+  $uri = [Uri]$Endpoint
+  if (!$uri.IsAbsoluteUri -or $uri.Scheme -ne 'https' -or $uri.AbsolutePath -ne '/api/triple-mining' -or $uri.UserInfo -or $uri.Query -or $uri.Fragment) { throw 'Use an HTTPS triple-mining endpoint.' }
+  if ([string]::IsNullOrWhiteSpace($Secret)) { throw 'Set TRIPLE_MINING_SECRET before publishing.' }
+}
+$previous = @{}
+$active = @{}
+$history = New-Object System.Collections.ArrayList
+$bridgeIdentity = ''
+$workTotal = 0.0
+function Read-Series([string]$text, [string]$metric) {
+  $rows = @()
+  $pattern = '(?m)^' + [regex]::Escape($metric) + '\{([^\r\n]*)\}[ \t]+([0-9.eE+\-]+)[ \t]*\r?$'
+  foreach ($m in [regex]::Matches($text,$pattern)) {
+    $labels = @{}
+    foreach ($label in [regex]::Matches($m.Groups[1].Value,'(\w+)="((?:[^"\\]|\\.)*)"')) {
+      $labels[$label.Groups[1].Value] = $label.Groups[2].Value
+    }
+    $n = 0.0
+    if ([double]::TryParse($m.Groups[2].Value,[Globalization.NumberStyles]::Float,[Globalization.CultureInfo]::InvariantCulture,[ref]$n) -and $n -ge 0 -and ![double]::IsInfinity($n) -and ![double]::IsNaN($n)) {
+      $rows += [pscustomobject]@{ Labels=$labels; Value=$n }
+    }
+  }
+  return $rows
+}
+function Worker-Max($rows) {
+  $out = @{}
+  foreach ($row in $rows) {
+    if (!$row.Labels['worker'] -or !$row.Labels['wallet']) { continue }
+    # A client can acquire a miner label after subscribing. Do not double-count
+    # the same worker/session just because the miner label changes.
+    $key = (@('instance','wallet','worker','ip') | ForEach-Object { [string]$row.Labels[$_] }) -join [char]31
+    if (!$out.ContainsKey($key) -or $row.Value -gt $out[$key]) { $out[$key]=$row.Value }
+  }
+  return $out
+}
+function Sum-Values($rows) {
+  $sum=0.0
+  foreach ($n in $rows) { $sum += [double]$n }
+  return [math]::Round($sum,0)
+}
+Write-Host ('Triple mining collector · '+ $(if($Publish){'publishing aggregate data'}else{'local diagnostic only'}))
+do {
+  try {
+    $listener = Get-NetTCPConnection -LocalPort 18118 -State Listen | Select-Object -First 1
+    if (!$listener) { throw 'Triple metrics listener unavailable.' }
+    $process = Get-Process -Id $listener.OwningProcess
+    $identity = "$($process.Id):$($process.StartTime.ToUniversalTime().Ticks)"
+    if ($identity -ne $bridgeIdentity) {
+      $previous=@{}; $active=@{}; $history.Clear(); $workTotal=0.0; $bridgeIdentity=$identity
+    }
+    $text = (Invoke-WebRequest -Uri $MetricsUrl -UseBasicParsing -TimeoutSec 10).Content
+    $now = [DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds()/1000.0
+    $shares = Worker-Max @(Read-Series $text 'ks_valid_share_counter')
+    $diff = Worker-Max @(Read-Series $text 'ks_valid_share_diff_counter')
+    foreach ($key in @($diff.Keys)) {
+      $v = [double]$diff[$key]
+      if ($previous.ContainsKey($key) -and $v -ge $previous[$key]) {
+        $delta = $v - $previous[$key]
+        $workTotal += $delta
+        if ($delta -gt 0) { $active[$key]=$now }
+      }
+    }
+    $previous=$diff
+    foreach ($key in @($active.Keys)) { if ($now-$active[$key] -gt 120) { $active.Remove($key) } }
+    [void]$history.Add([pscustomobject]@{Time=$now; Work=$workTotal})
+    while ($history.Count -gt 1 -and $now-$history[0].Time -gt 600) { $history.RemoveAt(0) }
+    $dt=$now-$history[0].Time
+    $hashrate = if ($dt -ge 60 -and $diff.Count -gt 0) { [math]::Round(($workTotal-$history[0].Work)*1e9/$dt,0) } else { $null }
+    $zrows=@(Read-Series $text 'ks_blocks_accepted_by_node')
+    $krows=@(Read-Series $text 'ks_merged_parent_submit_total' | Where-Object {$_.Labels['outcome'] -eq 'accepted'})
+    $brows=@(Read-Series $text 'ks_blockle_blocks_accepted_total')
+    $snapshot=[ordered]@{
+      schemaVersion=1
+      workers=$(if($dt -ge 15){$active.Count}else{$null})
+      hashrateHps=$hashrate
+      acceptedShares=$(if($shares.Count -gt 0){Sum-Values $shares.Values}else{$null})
+      zkasBlocks=$(if($zrows.Count -gt 0){Sum-Values (Worker-Max $zrows).Values}else{$null})
+      kasBlocks=$(if($krows.Count -gt 0){Sum-Values @($krows | ForEach-Object {$_.Value})}elseif($brows.Count -gt 0){0}else{$null})
+      blockBlocks=$(if($brows.Count -gt 0){Sum-Values @($brows | ForEach-Object {$_.Value})}else{$null})
+    }
+    $json=$snapshot | ConvertTo-Json -Compress
+    Write-Host $json
+    if($Publish) {
+      Invoke-RestMethod -Uri $Endpoint -Method Post -Headers @{Authorization="Bearer $Secret"} -ContentType 'application/json' -Body $json -TimeoutSec 15 | Out-Null
+    }
+  } catch {
+    Write-Warning ('Triple collector sample failed: '+ $_.Exception.Message)
+    if ($Once) { throw }
+  }
+  if(!$Once) { Start-Sleep -Seconds $IntervalSeconds }
+} while (!$Once)
