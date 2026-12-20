@@ -25,6 +25,13 @@ function clean(body) {
       else if (typeof n === 'number' && Number.isFinite(n) && n>=0 && n<=Number.MAX_SAFE_INTEGER && (!['acceptedShares','rejectedShares'].includes(field)||Number.isSafeInteger(n))) miner[field]=n;
       else return null;
     }
+    for(const field of ['uptimeSeconds','lastShareAt','zkasBlocks','kasBlocks','blockBlocks']){
+      if(m[field]===undefined)continue;
+      const n=m[field];
+      if(n===null)miner[field]=null;
+      else if(Number.isSafeInteger(n)&&n>=0)miner[field]=n;
+      else return null;
+    }
     result.miner=miner;
   }
   return result;
