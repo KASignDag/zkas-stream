@@ -1,10 +1,13 @@
 // Dedicated experimental telemetry. Never read/write the production community mining keys.
-const KEY = 'triple-mining:snapshot:v1';
+const LEGACY_KEY = 'triple-mining:snapshot:v1';
+const KEY = 'triple-mining:5559:snapshot:v1';
 const FIELDS = ['workers', 'hashrateHps', 'acceptedShares', 'zkasBlocks', 'kasBlocks', 'blockBlocks'];
 const json = (body, status=200) => Response.json(body, {status, headers:{'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});
 function clean(body) {
   if (!body || typeof body !== 'object' || Array.isArray(body) || body.schemaVersion !== 1) return null;
-  const result = {schemaVersion:1};
+  const sourcePort = body.sourcePort === undefined ? 5558 : body.sourcePort;
+  if (sourcePort !== 5558 && sourcePort !== 5559) return null;
+  const result = {schemaVersion:1,sourcePort};
   for (const field of FIELDS) {
     const n = body[field];
     if (n === null) result[field] = null;
@@ -26,7 +29,7 @@ export async function onRequestGet({env}) {
   if (!env.TRIPLE_MINING_KV) return json({schemaVersion:1,state:'waiting'});
   const stored = await env.TRIPLE_MINING_KV.get(KEY,'json');
   const snapshot = clean(stored);
-  if (!snapshot || !Number.isFinite(stored.updatedAt)) return json({schemaVersion:1,state:'waiting'});
+  if (!snapshot || snapshot.sourcePort !== 5559 || !Number.isFinite(stored.updatedAt)) return json({schemaVersion:1,state:'waiting'});
   const updatedAt = stored.updatedAt;
   if(Date.now()-updatedAt>180000||updatedAt>Date.now()+30000) return json({schemaVersion:1,state:'stale',updatedAt});
   return json({...snapshot,state:'live',updatedAt});
@@ -44,6 +47,6 @@ export async function onRequestPost({request,env}) {
   } catch { return json({error:'Invalid JSON'},400); }
   if (!body) return json({error:'Invalid snapshot'},400);
   // Strict allowlist: no addresses, IPs, aliases, secrets or arbitrary metadata stored.
-  await env.TRIPLE_MINING_KV.put(KEY,JSON.stringify({...body,updatedAt:Date.now()}),{expirationTtl:600});
+  await env.TRIPLE_MINING_KV.put(body.sourcePort === 5559 ? KEY : LEGACY_KEY,JSON.stringify({...body,updatedAt:Date.now()}),{expirationTtl:600});
   return json({ok:true});
 }
