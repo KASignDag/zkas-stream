@@ -1,3 +1,4 @@
+// Preview secret rotation requires a fresh Cloudflare Pages deployment.
 // Dedicated experimental telemetry. Never read/write the production community mining keys.
 const LEGACY_KEY = 'triple-mining:snapshot:v1';
 const KEY = 'triple-mining:5559:snapshot:v1';
