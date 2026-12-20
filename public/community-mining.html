@@ -92,11 +92,11 @@
       <p>Mine with one kHeavyHash ASIC and test independent block submissions on three chains.</p>
       <div class="triple-coins"><span>ZKAS</span><span>KAS</span><span>BLOCK</span></div>
     </div>
-    <div class="triple-beta-status"><span class="badge warn">Closed beta</span><span id="triple-status" role="status">Waiting for dedicated telemetry</span></div>
+    <div class="triple-beta-status"><span class="badge warn">Closed beta</span><span id="triple-status" role="status">Waiting for port 5559 telemetry</span></div>
   </div>
   <div class="triple-beta-grid">
     <div><small>Online workers</small><b id="triple-workers">—</b></div>
-    <div><small>Reported hashrate</small><b id="triple-hash">—</b></div>
+    <div><small>Reported bridge hashrate</small><b id="triple-hash">—</b></div>
     <div><small>Accepted shares</small><b id="triple-shares">—</b></div>
     <div><small>ZKAS blocks accepted</small><b id="triple-zkas">—</b></div>
     <div><small>KAS blocks accepted</small><b id="triple-kas">—</b></div>
@@ -108,7 +108,7 @@
       <a class="beta-join" href="https://discord.gg/jysMS4XNFT" target="_blank" rel="noopener noreferrer">Join ZKAS Discord ↗</a>
     </div>
     <div><h3>Beta miner configuration</h3>
-      <p>Test port: <strong>5558</strong> · External access not yet confirmed.</p>
+      <p>Test port: <strong>5559</strong> · Private KS7 trial; public connections closed.</p>
       <p>Worker: <code>zkas:&lt;YOUR_ZKAS_ADDRESS&gt;.&lt;WORKER&gt;</code><br>Password: your assigned payout ID.</p>
       <p>BLOCK fee under test: 1%. Rewards are solo, not shared.</p>
       <p class="beta-alert"><strong>Experimental: participate at your own risk.</strong> Block acceptance and payout distribution are not yet verified end to end. Keep a working backup pool configured. Existing community mining on port 5557 is separate.</p>
@@ -132,12 +132,12 @@
       const response=await fetch('/api/triple-mining',{cache:'no-store',signal:ctrl.signal});
       if(!response.ok)throw Error('Telemetry unavailable');
       const data=await response.json();
-      if(data.schemaVersion!==1||data.state!=='live'||!Number.isFinite(data.updatedAt)||Date.now()-data.updatedAt>180000||data.updatedAt>Date.now()+30000)throw Error(data.state==='waiting'?'Waiting for dedicated telemetry':'Telemetry unavailable or stale');
+      if(data.schemaVersion!==1||data.sourcePort!==5559||data.state!=='live'||!Number.isFinite(data.updatedAt)||Date.now()-data.updatedAt>180000||data.updatedAt>Date.now()+30000)throw Error(data.state==='waiting'?'Waiting for port 5559 telemetry':'Telemetry unavailable or stale');
       for(const [key,id] of Object.entries(fields))set(id,key==='hashrateHps'?hash(data[key]):fmt(data[key]));
-      set('triple-status','Live telemetry · '+new Date(data.updatedAt).toLocaleTimeString());
+      set('triple-status','Port 5559 telemetry · '+new Date(data.updatedAt).toLocaleTimeString());
     }catch(error){
       for(const id of Object.values(fields))set(id,'—');
-      set('triple-status',error.message==='Waiting for dedicated telemetry'?error.message:'Telemetry unavailable or stale');
+      set('triple-status',error.message==='Waiting for port 5559 telemetry'?error.message:'Telemetry unavailable or stale');
     }finally{clearTimeout(timeout);busy=false}
   }
   refreshTriple();setInterval(refreshTriple,15000);
