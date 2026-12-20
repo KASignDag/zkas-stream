@@ -19,6 +19,7 @@ $history = New-Object System.Collections.ArrayList
 $bridgeIdentity = ''
 $workTotal = 0.0
 $ksWorkTotal = 0.0
+$ksLastShareAt = $null
 function Read-Series([string]$text, [string]$metric) {
   $rows = @()
   $pattern = '(?m)^' + [regex]::Escape($metric) + '\{([^\r\n]*)\}[ \t]+([0-9.eE+\-]+)[ \t]*\r?$'
@@ -64,7 +65,7 @@ do {
     $process = Get-Process -Id $listener.OwningProcess
     $identity = "$($process.Id):$($process.StartTime.ToUniversalTime().Ticks)"
     if ($identity -ne $bridgeIdentity) {
-      $previous=@{}; $active=@{}; $history.Clear(); $workTotal=0.0; $ksWorkTotal=0.0; $bridgeIdentity=$identity
+      $previous=@{}; $active=@{}; $history.Clear(); $workTotal=0.0; $ksWorkTotal=0.0; $ksLastShareAt=$null; $bridgeIdentity=$identity
     }
     $text = (Invoke-WebRequest -Uri $MetricsUrl -UseBasicParsing -TimeoutSec 10).Content
     $now = [DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds()/1000.0
@@ -75,7 +76,7 @@ do {
       if ($previous.ContainsKey($key) -and $v -ge $previous[$key]) {
         $delta = $v - $previous[$key]
         $workTotal += $delta
-        if (Is-KS7 $key) { $ksWorkTotal += $delta }
+        if (Is-KS7 $key) { $ksWorkTotal += $delta; if($delta -gt 0){$ksLastShareAt=[long]($now*1000)} }
         if ($delta -gt 0) { $active[$key]=$now }
       }
     }
@@ -110,8 +111,19 @@ do {
       $difficulty=Worker-Max @(Read-Series $text 'ks_worker_current_difficulty')
       $ksDifficulty=@($difficulty.Keys | Where-Object { Is-KS7 $_ } | ForEach-Object { $difficulty[$_] } | Where-Object { $_ -gt 0 })
       $ksHashrate=if($dt -ge 60 -and $ksDiffKeys.Count -gt 0){[math]::Round(($ksWorkTotal-$history[0].KSWork)*1e9/$dt,0)}else{$null}
+      $start=Worker-Max @(Read-Series $text 'ks_worker_start_time')
+      $ksStart=@($start.Keys | Where-Object { Is-KS7 $_ } | ForEach-Object { $start[$_] } | Where-Object { $_ -gt 0 -and $_ -le $now })
+      $ksZ=Worker-Max $zrows
+      $ksZKeys=@($ksZ.Keys | Where-Object { Is-KS7 $_ })
+      # KAS accepted counter has zkas_wallet rather than wallet; normalize only locally.
+      $kasByWorker=@(Read-Series $text 'ks_merged_kas_blocks_accepted_total' | Where-Object { $_.Labels['worker'] -ceq 'KS7' -and (!$WorkerIp -or $_.Labels['ip'] -eq $WorkerIp) })
       $snapshot.miner=[ordered]@{
         name='KS7'
+        uptimeSeconds=$(if($ksActive -and $ksStart.Count -gt 0){[long][math]::Floor($now-($ksStart | Measure-Object -Maximum).Maximum)}else{$null})
+        lastShareAt=$ksLastShareAt
+        zkasBlocks=$(if($ksZKeys.Count -gt 0){Sum-Values @($ksZKeys | ForEach-Object { $ksZ[$_] })}elseif($snapshot.zkasBlocks -eq 0){0}else{$null})
+        kasBlocks=$(if($kasByWorker.Count -gt 0){Sum-Values @($kasByWorker | ForEach-Object { $_.Value })}elseif($snapshot.kasBlocks -eq 0){0}else{$null})
+        blockBlocks=$(if($snapshot.blockBlocks -eq 0){0}else{$null})
         status=$(if($ksActive){'mining'}elseif($dt -lt 120){'waiting'}else{'idle'})
         hashrateHps=$ksHashrate
         acceptedShares=$(if($ksKeys.Count -gt 0){Sum-Values @($ksKeys | ForEach-Object { $shares[$_] })}else{$null})
