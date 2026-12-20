@@ -111,9 +111,17 @@
     if(busy||document.hidden)return;busy=true;
     const ctrl=new AbortController(),timeout=setTimeout(()=>ctrl.abort(),10000);
     try{
-      const response=await fetch('/api/triple-mining',{cache:'no-store',signal:ctrl.signal});
-      if(!response.ok)throw Error('Telemetry unavailable');
-      const data=await response.json();
+      const get=async(url)=>{
+        const response=await fetch(url,{cache:'no-store',signal:ctrl.signal,credentials:'omit'});
+        if(!response.ok)throw Error('Telemetry unavailable');
+        return response.json();
+      };
+      let data;
+      try {data=await get('/api/triple-mining');} catch {}
+      if(data?.state!=='live'&&['zkas.stream','www.zkas.stream'].includes(location.hostname)){
+        data=await get('https://preview-triple-mining-beta.zkas-stream.pages.dev/api/triple-mining');
+      }
+      if(!data)throw Error('Telemetry unavailable');
       if(data.schemaVersion!==1||data.sourcePort!==5559||data.state!=='live'||!Number.isFinite(data.updatedAt)||Date.now()-data.updatedAt>180000||data.updatedAt>Date.now()+30000)throw Error(data.state==='waiting'?'Waiting for port 5559 telemetry':'Telemetry unavailable or stale');
       for(const [key,id] of Object.entries(fields))set(id,key==='hashrateHps'?hash(data[key]):fmt(data[key]));
       showMiner(data.miner);
