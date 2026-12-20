@@ -32,6 +32,11 @@ function clean(body) {
       else if(Number.isSafeInteger(n)&&n>=0)miner[field]=n;
       else return null;
     }
+    for(const field of ['zkasPayout','kasPayout','blockPayout']){
+      if(m[field]===undefined)continue;
+      if(!['configured','not_configured','unknown'].includes(m[field]))return null;
+      miner[field]=m[field];
+    }
     result.miner=miner;
   }
   return result;
