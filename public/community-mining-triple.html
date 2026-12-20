@@ -48,7 +48,7 @@
 .triple-beta .beta-alert{border-left:3px solid #d97706;padding-left:12px;margin:12px 0;color:var(--text)}
 @media(max-width:680px){.triple-beta-grid{grid-template-columns:repeat(2,minmax(0,1fr));padding:0 14px 14px}.triple-beta-top,.triple-beta-bottom{padding:15px}.triple-beta-bottom{grid-template-columns:1fr}}
 .ks7-panel{margin:0 23px 20px;border:1px solid var(--line);border-radius:12px;overflow:hidden}
-.ks7-panel .head{align-items:center;padding:13px 16px}.ks7-panel table{min-width:1420px}.ks7-panel td{border-bottom:0}.ks7-panel .note{padding:0 16px 12px;margin:0}.ks7-panel .badge{text-transform:none}
+.ks7-panel .head{align-items:center;padding:13px 16px}.ks7-panel table{min-width:1320px}.ks7-panel td{border-bottom:0}.ks7-panel .note{padding:0 16px 12px;margin:0}.ks7-panel .badge{text-transform:none}.payout-config>span{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:3px 0;font-size:12px}.payout-config .badge{font-weight:650;font-size:11px}
 @media(max-width:680px){.ks7-panel{margin:0 14px 14px}}
 </style>
 <link rel="stylesheet" href="/i18n.css?v=20261019-header"><script src="/i18n.js?v=20261019-header"></script></head>
@@ -72,9 +72,9 @@
   </div>
   <section class="ks7-panel" aria-labelledby="ks7-title">
     <div class="head"><span id="ks7-title">Live miners</span><small>Private beta · Wallets and IP addresses remain private</small></div>
-    <div class="table-wrap"><table><thead><tr><th>Miner</th><th>Bridge</th><th>Status</th><th>Hashrate</th><th>Uptime</th><th>Accepted</th><th>Rejected shares</th><th>Last share</th><th>Lifetime blocks</th><th>Blocks this uptime</th><th>KAS payout</th><th>BLOCK payout</th><th>Difficulty</th></tr></thead>
-    <tbody><tr><td><strong data-no-i18n>KS7</strong></td><td><span class="bridge">Triple · 5559</span></td><td><span class="badge" id="ks7-status">Awaiting telemetry</span></td><td id="ks7-hash">—</td><td id="ks7-uptime">—</td><td id="ks7-shares">—</td><td id="ks7-rejected">—</td><td id="ks7-last">—</td><td class="reward-pair"><span>ZKAS —</span><span>KAS —</span><span>BLOCK —</span></td><td class="reward-pair"><span id="ks7-zkas">ZKAS —</span><span id="ks7-kas">KAS —</span><span id="ks7-block">BLOCK —</span></td><td id="ks7-kas-payout">Not reported</td><td id="ks7-block-payout">Not reported</td><td id="ks7-diff">—</td></tr></tbody></table></div>
-    <p class="note">Share counters are scoped to the bridge session. Last share is the collector's observation time. Lifetime history and payout indicators remain unavailable until verified; a dash means not reported. Hashrate is estimated from submitted work.</p>
+    <div class="table-wrap"><table><thead><tr><th>Miner</th><th>Bridge</th><th>Status</th><th>Hashrate</th><th>Uptime</th><th>Accepted</th><th>Rejected shares</th><th>Last share</th><th>Lifetime blocks</th><th>Blocks this uptime</th><th>Payout configuration</th><th>Difficulty</th></tr></thead>
+    <tbody><tr><td><strong data-no-i18n>KS7</strong></td><td><span class="bridge">Triple · 5559</span></td><td><span class="badge" id="ks7-status">Awaiting telemetry</span></td><td id="ks7-hash">—</td><td id="ks7-uptime">—</td><td id="ks7-shares">—</td><td id="ks7-rejected">—</td><td id="ks7-last">—</td><td class="reward-pair"><span>ZKAS —</span><span>KAS —</span><span>BLOCK —</span></td><td class="reward-pair"><span id="ks7-zkas">ZKAS —</span><span id="ks7-kas">KAS —</span><span id="ks7-block">BLOCK —</span></td><td class="payout-config"><span>ZKAS <b id="ks7-zkas-payout" class="badge">Not reported</b></span><span>KAS <b id="ks7-kas-payout" class="badge">Not reported</b></span><span>BLOCK <b id="ks7-block-payout" class="badge">Not reported</b></span></td><td id="ks7-diff">—</td></tr></tbody></table></div>
+    <p class="note">Share counters are scoped to the bridge session. Last share is the collector's observation time. Lifetime history and payout configuration remain unreported until verified. Configured means an address was validated, not that a reward has been received. A dash means not reported. Hashrate is estimated from submitted work.</p>
   </section>
   <div class="triple-beta-bottom">
     <div><h3>Request beta access</h3>
@@ -106,6 +106,13 @@
     set('ks7-shares',valid?fmt(m.acceptedShares):'—');
     set('ks7-rejected',valid?fmt(m.rejectedShares):'—');
     set('ks7-diff',valid?fmt(m.difficulty):'—');
+    for(const coin of ['zkas','kas','block']){
+      const status=valid?m[coin+'Payout']:'unknown';
+      const el=document.getElementById('ks7-'+coin+'-payout');
+      el.textContent=status==='configured'?'Configured':status==='not_configured'?'Not configured':'Not reported';
+      el.classList.toggle('on',status==='configured');
+      el.classList.toggle('warn',status==='not_configured');
+    }
     set('ks7-uptime',valid?duration(m.uptimeSeconds):'—');
     set('ks7-last',valid&&Number.isFinite(m.lastShareAt)&&m.lastShareAt<=Date.now()+30000?duration(Math.max(0,(Date.now()-m.lastShareAt)/1000))+' ago':'—');
     // A verified zero bridge total implies no accepted blocks for any individual worker.
