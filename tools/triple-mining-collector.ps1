@@ -2,6 +2,7 @@ param(
   [string]$Endpoint = '',
   [string]$Secret = $env:TRIPLE_MINING_SECRET,
   [ValidateRange(5,60)][int]$IntervalSeconds = 15,
+  [string]$WorkerIp = '',
   [switch]$Publish,
   [switch]$Once
 )
@@ -17,6 +18,7 @@ $active = @{}
 $history = New-Object System.Collections.ArrayList
 $bridgeIdentity = ''
 $workTotal = 0.0
+$ksWorkTotal = 0.0
 function Read-Series([string]$text, [string]$metric) {
   $rows = @()
   $pattern = '(?m)^' + [regex]::Escape($metric) + '\{([^\r\n]*)\}[ \t]+([0-9.eE+\-]+)[ \t]*\r?$'
@@ -43,6 +45,10 @@ function Worker-Max($rows) {
   }
   return $out
 }
+function Is-KS7([string]$key) {
+  $parts=$key.Split([char]31)
+  return ($parts.Count -eq 4 -and $parts[2] -ceq 'KS7' -and (!$WorkerIp -or $parts[3] -eq $WorkerIp))
+}
 function Sum-Values($rows) {
   $sum=0.0
   foreach ($n in $rows) { $sum += [double]$n }
@@ -58,7 +64,7 @@ do {
     $process = Get-Process -Id $listener.OwningProcess
     $identity = "$($process.Id):$($process.StartTime.ToUniversalTime().Ticks)"
     if ($identity -ne $bridgeIdentity) {
-      $previous=@{}; $active=@{}; $history.Clear(); $workTotal=0.0; $bridgeIdentity=$identity
+      $previous=@{}; $active=@{}; $history.Clear(); $workTotal=0.0; $ksWorkTotal=0.0; $bridgeIdentity=$identity
     }
     $text = (Invoke-WebRequest -Uri $MetricsUrl -UseBasicParsing -TimeoutSec 10).Content
     $now = [DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds()/1000.0
@@ -69,12 +75,13 @@ do {
       if ($previous.ContainsKey($key) -and $v -ge $previous[$key]) {
         $delta = $v - $previous[$key]
         $workTotal += $delta
+        if (Is-KS7 $key) { $ksWorkTotal += $delta }
         if ($delta -gt 0) { $active[$key]=$now }
       }
     }
     $previous=$diff
     foreach ($key in @($active.Keys)) { if ($now-$active[$key] -gt 120) { $active.Remove($key) } }
-    [void]$history.Add([pscustomobject]@{Time=$now; Work=$workTotal})
+    [void]$history.Add([pscustomobject]@{Time=$now; Work=$workTotal; KSWork=$ksWorkTotal})
     while ($history.Count -gt 1 -and $now-$history[0].Time -gt 600) { $history.RemoveAt(0) }
     $dt=$now-$history[0].Time
     $hashrate = if ($dt -ge 60 -and $diff.Count -gt 0) { [math]::Round(($workTotal-$history[0].Work)*1e9/$dt,0) } else { $null }
@@ -91,7 +98,28 @@ do {
       kasBlocks=$(if($krows.Count -gt 0){Sum-Values @($krows | ForEach-Object {$_.Value})}elseif($brows.Count -gt 0){0}else{$null})
       blockBlocks=$(if($brows.Count -gt 0){Sum-Values @($brows | ForEach-Object {$_.Value})}else{$null})
     }
-    $json=$snapshot | ConvertTo-Json -Compress
+    $ksKeys=@($shares.Keys | Where-Object { Is-KS7 $_ })
+    $ksDiffKeys=@($diff.Keys | Where-Object { Is-KS7 $_ })
+    if ($ksKeys.Count -gt 0 -or $ksDiffKeys.Count -gt 0) {
+      $ksActive=@($ksDiffKeys | Where-Object { $active.ContainsKey($_) }).Count -gt 0
+      $rejected=@()
+      foreach ($type in @('duplicate','invalid','stale','weak')) {
+        $rows=Worker-Max @(Read-Series $text 'ks_invalid_share_counter' | Where-Object { $_.Labels['type'] -eq $type })
+        foreach ($key in $rows.Keys) { if(Is-KS7 $key){ $rejected += $rows[$key] } }
+      }
+      $difficulty=Worker-Max @(Read-Series $text 'ks_worker_current_difficulty')
+      $ksDifficulty=@($difficulty.Keys | Where-Object { Is-KS7 $_ } | ForEach-Object { $difficulty[$_] } | Where-Object { $_ -gt 0 })
+      $ksHashrate=if($dt -ge 60 -and $ksDiffKeys.Count -gt 0){[math]::Round(($ksWorkTotal-$history[0].KSWork)*1e9/$dt,0)}else{$null}
+      $snapshot.miner=[ordered]@{
+        name='KS7'
+        status=$(if($ksActive){'mining'}elseif($dt -lt 120){'waiting'}else{'idle'})
+        hashrateHps=$ksHashrate
+        acceptedShares=$(if($ksKeys.Count -gt 0){Sum-Values @($ksKeys | ForEach-Object { $shares[$_] })}else{$null})
+        rejectedShares=$(if($rejected.Count -gt 0){Sum-Values $rejected}else{$null})
+        difficulty=$(if($ksDifficulty.Count -gt 0){($ksDifficulty | Measure-Object -Maximum).Maximum}else{$null})
+      }
+    }
+    $json=$snapshot | ConvertTo-Json -Depth 4 -Compress
     Write-Host $json
     if($Publish) {
       Invoke-RestMethod -Uri $Endpoint -Method Post -Headers @{Authorization="Bearer $Secret"} -ContentType 'application/json' -Body $json -TimeoutSec 15 | Out-Null
