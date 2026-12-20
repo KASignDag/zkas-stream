@@ -6,7 +6,7 @@ param(
   [switch]$Once
 )
 $ErrorActionPreference = 'Stop'
-$MetricsUrl = 'http://127.0.0.1:18118/metrics'
+$MetricsUrl = 'http://127.0.0.1:18119/metrics'
 if ($Publish) {
   $uri = [Uri]$Endpoint
   if (!$uri.IsAbsoluteUri -or $uri.Scheme -ne 'https' -or $uri.AbsolutePath -ne '/api/triple-mining' -or $uri.UserInfo -or $uri.Query -or $uri.Fragment) { throw 'Use an HTTPS triple-mining endpoint.' }
@@ -48,11 +48,13 @@ function Sum-Values($rows) {
   foreach ($n in $rows) { $sum += [double]$n }
   return [math]::Round($sum,0)
 }
-Write-Host ('Triple mining collector · '+ $(if($Publish){'publishing aggregate data'}else{'local diagnostic only'}))
+Write-Host ('Triple mining collector (5559) · '+ $(if($Publish){'publishing aggregate data'}else{'local diagnostic only'}))
 do {
   try {
-    $listener = Get-NetTCPConnection -LocalPort 18118 -State Listen | Select-Object -First 1
+    $listener = Get-NetTCPConnection -LocalPort 18119 -State Listen | Select-Object -First 1
     if (!$listener) { throw 'Triple metrics listener unavailable.' }
+    $miningListener = Get-NetTCPConnection -LocalPort 5559 -State Listen -ErrorAction SilentlyContinue | Where-Object { $_.OwningProcess -eq $listener.OwningProcess } | Select-Object -First 1
+    if (!$miningListener) { throw 'Metrics port 18119 is not owned by the bridge listening on 5559.' }
     $process = Get-Process -Id $listener.OwningProcess
     $identity = "$($process.Id):$($process.StartTime.ToUniversalTime().Ticks)"
     if ($identity -ne $bridgeIdentity) {
@@ -81,6 +83,7 @@ do {
     $brows=@(Read-Series $text 'ks_blockle_blocks_accepted_total')
     $snapshot=[ordered]@{
       schemaVersion=1
+      sourcePort=5559
       workers=$(if($dt -ge 15){$active.Count}else{$null})
       hashrateHps=$hashrate
       acceptedShares=$(if($shares.Count -gt 0){Sum-Values $shares.Values}else{$null})
