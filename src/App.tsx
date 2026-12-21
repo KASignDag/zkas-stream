@@ -831,6 +831,7 @@ function App() {
             <div className="v2-nav-menu">
               {group.items.map(([id,label])=><button key={id} className={tab===id?'active':''} onClick={()=>navigateToTab(id)}>{label}</button>)}
               {group.label==='Mining'&&<a href={`/community-mining.html${window.location.search}`}>Community Mining</a>}
+              {group.label==='Mining'&&<a href="/community-mining-triple">Triple Community Bridge</a>}
               {group.label==='Resources'&&<><a href="https://services.zkas.info" target="_blank" rel="noreferrer">Services index</a><a href="https://zkas.info/wallet" target="_blank" rel="noreferrer">Wallets</a><a href="https://github.com/firecash/zkas-btcpay-plugin/releases" target="_blank" rel="noreferrer">BTCPay Plugin</a><a href="https://docs.zkas.info" target="_blank" rel="noreferrer">Developer Documentation</a><a href="https://zkas.io" target="_blank" rel="noreferrer">ZKAS.io</a></>}
             </div>
           </details>)}
