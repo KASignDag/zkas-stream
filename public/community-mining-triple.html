@@ -46,7 +46,7 @@
 .triple-beta-bottom code{overflow-wrap:anywhere}
 .triple-beta a.beta-join{display:inline-block;background:var(--accent);color:#fff;border-radius:10px;padding:11px 15px;font-size:14px;font-weight:800;text-decoration:none}
 .triple-password-help{grid-column:1/-1;border:1px solid var(--line);border-radius:14px;padding:17px 19px;background:var(--bg)}.triple-password-help img{display:block;width:min(100%,680px);height:auto;border:1px solid var(--line);border-radius:9px;margin:12px 0}.triple-password-help li{margin-bottom:4px}.triple-password-help code{font-weight:700}
-.triple-beta .beta-alert{border-left:3px solid #d97706;padding-left:12px;margin:12px 0;color:var(--text)}
+.hero .beta-alert{max-width:760px;border-left:3px solid var(--accent);border-radius:8px;background:color-mix(in srgb,var(--accent) 6%,var(--panel));padding:12px 15px;margin:18px 0 4px;color:var(--text);font-size:14px;line-height:1.6}.hero .beta-alert strong{display:block;color:var(--accent);margin-bottom:3px}
 @media(max-width:680px){.triple-beta-grid{grid-template-columns:repeat(2,minmax(0,1fr));padding:0 14px 14px}.triple-beta-top,.triple-beta-bottom{padding:15px}.triple-beta-bottom{grid-template-columns:1fr}}
 .ks7-panel{margin:0 23px 20px;border:1px solid var(--line);border-radius:12px;overflow:hidden}
 .ks7-panel .head{align-items:center;padding:13px 16px}.ks7-panel table{min-width:1320px}.ks7-panel td{border-bottom:0}.ks7-panel .note{padding:0 16px 12px;margin:0}.ks7-panel .badge{text-transform:none}.payout-config>span{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:3px 0;font-size:12px}.payout-config .badge{font-weight:650;font-size:11px}
@@ -73,7 +73,7 @@ main{max-width:1280px}.fee{border:1px solid var(--line);padding:16px;border-radi
 #signup #notice{border-left:4px solid var(--accent);padding-left:10px}
 </style></head>
 <body><header><div class="brand">ZKAS<span>.stream</span></div><div class="language-controls-static"><div class="language-control" data-no-i18n><label class="language-picker"><span aria-hidden="true">🌐</span><select data-language-picker aria-label="Language"></select></label><span id="languageStatus" class="language-status" role="status"></span></div><a class="back" href="/community-mining.html">← Community Mining</a></div></header><main>
-<section class="hero"><div><div class="eyebrow">ZKAS + KAS + BLOCK · SOLO MINING</div><h1>Triple Community Bridge</h1><a id="start" href="#register" role="button" aria-haspopup="dialog">Start Triple Mining</a><p>Enter your three receiving addresses to get your ASIC settings.</p></div></section>
+<section class="hero"><div><div class="eyebrow">ZKAS + KAS + BLOCK · SOLO MINING</div><h1>Triple Community Bridge</h1><aside class="beta-alert" aria-label="Community Open Beta"><strong>Community Open Beta</strong>ZKAS.stream Triple Mining is currently in open beta. We are continuing to validate three-chain reward settlement. Occasional technical interruptions or missed rewards may occur, and rewards cannot be guaranteed. We recommend keeping a backup pool configured. Thank you for helping us test and improve the service.</aside><a id="start" href="#register" role="button" aria-haspopup="dialog">Start Triple Mining</a><p>Enter your three receiving addresses to get your ASIC settings.</p></div></section>
 <section class="triple-beta" aria-labelledby="triple-beta-title">
   <div class="triple-beta-top">
     <div><div class="eyebrow">ZKAS.STREAM · EXPERIMENTAL SOLO MINING</div><h2 id="triple-beta-title">Triple Merge Mining</h2>
@@ -112,7 +112,7 @@ main{max-width:1280px}.fee{border:1px solid var(--line);padding:16px;border-radi
       <p>No registration or payout ID is required for compatible ASICs once public mining opens.</p>
     </div>
     <div style="grid-column:1/-1"><p>Rewards are solo, not shared. Never share private keys or recovery phrases.</p>
-      <p class="beta-alert"><strong>Experimental: participate at your own risk.</strong> Full live three-chain payout settlement is not yet verified. Keep a working backup pool configured. Existing community mining on port 5557 is separate.</p>
+      <p>Existing community mining on port 5557 is separate.</p>
     </div>
     <aside class="triple-password-help" aria-labelledby="password-help-title">
       <h3 id="password-help-title">Password length limit exceeded?</h3>
