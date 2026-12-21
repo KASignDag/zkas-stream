@@ -88,13 +88,13 @@ main{max-width:1280px}.fee{border:1px solid var(--line);padding:16px;border-radi
     <div><small>Reported bridge hashrate</small><b id="triple-hash">—</b></div>
     <div><small>Accepted shares</small><b id="triple-shares">—</b></div>
     <div><small>ZKAS blocks accepted</small><b id="triple-zkas">—</b></div>
-    <div><small>KAS blocks accepted</small><b id="triple-kas">—</b></div>
+    <div><small>KAS blocks accepted</small><b id="triple-kas">—</b><small id="kas-gap" hidden></small></div>
     <div><small>BLOCK blocks accepted</small><b id="triple-block">—</b></div>
   </div>
   <section class="ks7-panel" aria-labelledby="ks7-title">
     <div class="head"><span id="ks7-title">Live miners</span><small>Session statistics · automatic refresh</small></div><div class="table-wrap"><table><thead><tr><th>Miner</th><th>Bridge</th><th>Status</th><th>Hashrate</th><th>Uptime</th><th>Accepted</th><th>Rejected shares</th><th>Last share</th><th>Lifetime blocks</th><th>Blocks this uptime</th><th>Payout configuration</th><th>Difficulty</th></tr></thead>
     <tbody id="rigs"></tbody></table></div>
-<p class="note">Rates use accepted share difficulty over up to five minutes. Allow one minute for sampling. Last share shows when the collector observed a new share. A dash means unavailable or unverified. Session blocks count node acceptances, which can precede settlement. Payout labels show address configuration. Mixed modes or ambiguous attribution are marked unknown.</p>
+<p class="note">Rates use accepted share difficulty over up to five minutes. Allow one minute for sampling. Last share shows when the collector observed a new share. A dash means unavailable or unverified. Session blocks count node acceptances, which can precede settlement. Payout labels show address configuration. KAS counts require accepted block records matching the current miner session. Lifetime counts remain unavailable without independent verification.</p>
 </section>
   <section class="fee"><h2>Mining fees</h2><div><strong>ZKAS: 0% fee</strong><strong>KAS: 0% fee</strong><strong>BLOCK: 1% fee</strong></div>
 <p>Configured miner shares are 100% of ZKAS, 100% of KAS and 99% of BLOCK. The pool receives 1% of BLOCK. These rates describe how rewards are allocated. A live settlement requires separate on-chain verification.</p></section>
@@ -172,12 +172,17 @@ main{max-width:1280px}.fee{border:1px solid var(--line);padding:16px;border-radi
    if(!response.ok)throw Error();
    const d=await response.json();
    if(d.state!=='live'||d.sourcePort!==5561||!Number.isFinite(d.updatedAt)||Math.abs(Date.now()-d.updatedAt)>45000||!Array.isArray(d.miners))throw Error();
+   const attributed=d.miners.reduce((n,m)=>n+(Number.isSafeInteger(m.kasBlocks)&&m.kasBlocks>0?m.kasBlocks:0),0);
+   const gap=Number.isSafeInteger(d.kasBlocks)?d.kasBlocks-attributed:0;
+   el('kas-gap').hidden=gap<=0;
+   el('kas-gap').textContent=gap>0?fmt(gap)+' KAS unattributed to current sessions':'';
    const rows=d.miners.map(row);
    el('rigs').replaceChildren(...rows);
    for(const [key,id] of Object.entries(fields))el(id).textContent=key==='hashrateHps'?hash(d[key]):fmt(d[key]);
    el('triple-capacity').textContent=(31-d.connectionsUsed)+' of 31';
    el('triple-status').textContent='Online · '+fmt(d.triple)+' triple · '+fmt(d.dual)+' dual · '+(31-d.connectionsUsed)+' of 31 available · '+new Date(d.updatedAt).toLocaleTimeString();
   }catch{
+   el('kas-gap').hidden=true;
    el('rigs').replaceChildren();
    for(const id of Object.values(fields))el(id).textContent='—';
    el('triple-capacity').textContent='—';
