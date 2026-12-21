@@ -71,6 +71,7 @@ main{max-width:1280px}.fee{border:1px solid var(--line);padding:16px;border-radi
 #signup .setting{border-top:1px solid var(--line);padding:12px 0}
 #signup code{display:block;clear:both;overflow-wrap:anywhere;padding:8px;background:var(--bg);user-select:all}
 #signup #notice{border-left:4px solid var(--accent);padding-left:10px}
+.past-miners summary{list-style:none}.past-miners summary::-webkit-details-marker{display:none}.past-miners[open] .history-chevron{transform:rotate(90deg)}.past-miners table{min-width:840px}.past-miners td{white-space:pre-line}.past-miners .note{padding:0 16px 12px;margin:0}.past-miners .history-note{margin:0;padding:0 16px 12px}.past-miners .table-wrap{margin-bottom:12px}
 </style></head>
 <body><header><div class="brand">ZKAS<span>.stream</span></div><div class="language-controls-static"><div class="language-control" data-no-i18n><label class="language-picker"><span aria-hidden="true">🌐</span><select data-language-picker aria-label="Language"></select></label><span id="languageStatus" class="language-status" role="status"></span></div><a class="back" href="/community-mining.html">← Community Mining</a></div></header><main>
 <section class="hero"><div><div class="eyebrow">ZKAS + KAS + BLOCK · SOLO MINING</div><h1>Triple Community Bridge</h1><aside class="beta-alert" aria-label="Community Open Beta"><strong>Community Open Beta</strong>ZKAS.stream Triple Mining is currently in open beta. We are continuing to validate three-chain reward settlement. Occasional technical interruptions or missed rewards may occur, and rewards cannot be guaranteed. We recommend keeping a backup pool configured. Thank you for helping us test and improve the service.</aside><a id="start" href="#register" role="button" aria-haspopup="dialog">Start Triple Mining</a><p>Enter your three receiving addresses to get your ASIC settings.</p></div></section>
@@ -94,9 +95,15 @@ main{max-width:1280px}.fee{border:1px solid var(--line);padding:16px;border-radi
   <section class="ks7-panel" aria-labelledby="ks7-title">
     <div class="head"><span id="ks7-title">Live miners</span><small>Session statistics · automatic refresh</small></div><div class="table-wrap"><table><thead><tr><th>Miner</th><th>Bridge</th><th>Status</th><th>Hashrate</th><th>Uptime</th><th>Accepted</th><th>Rejected shares</th><th>Last share</th><th>Lifetime blocks</th><th>Blocks this uptime</th><th>Payout configuration</th><th>Difficulty</th></tr></thead>
     <tbody id="rigs"></tbody></table></div>
-<p class="note">Rates use accepted share difficulty over up to five minutes. Allow one minute for sampling. Last share shows when the collector observed a new share. A dash means unavailable or unverified. Session blocks count node acceptances, which can precede settlement. Payout labels show address configuration. KAS counts require accepted block records matching the current miner session. Lifetime counts remain unavailable without independent verification.</p>
+<p class="note">Rates use accepted share difficulty over up to five minutes. Allow one minute for sampling. Last share shows when the collector observed a new share. A dash means unavailable or unverified. Session blocks count node acceptances, which can precede settlement. Payout labels show address configuration. KAS counts require accepted block records matching the current miner session. Lifetime counts are shown only when independently verified.</p>
 </section>
-  <section class="fee"><h2>Mining fees</h2><div><strong>ZKAS: 0% fee</strong><strong>KAS: 0% fee</strong><strong>BLOCK: 1% fee</strong></div>
+  <details class="ks7-panel past-miners" id="past-miners">
+ <summary class="history-toggle"><span class="history-title"><span class="history-chevron" aria-hidden="true">›</span> Offline / Past Miners <span id="past-count" class="history-count" hidden></span></span><small>Expand to view recorded miner activity</small></summary>
+ <p id="past-status" class="history-note" role="status">Waiting for historical telemetry.</p>
+ <div class="table-wrap" id="past-table" hidden><table><thead><tr><th>Miner</th><th>Status</th><th>First seen</th><th>Last seen</th><th>Recorded uptime</th><th>Sessions</th><th>Recorded accepted blocks</th></tr></thead><tbody id="past-rigs"></tbody></table></div>
+ <p class="note">Recorded counts cover verified observations, not guaranteed full lifetime totals or confirmed payouts. A dash means unavailable. Offline miners are not included in live capacity or hashrate.</p>
+</details>
+    <section class="fee"><h2>Mining fees</h2><div><strong>ZKAS: 0% fee</strong><strong>KAS: 0% fee</strong><strong>BLOCK: 1% fee</strong></div>
 <p>Configured miner shares are 100% of ZKAS, 100% of KAS and 99% of BLOCK. The pool receives 1% of BLOCK. These rates describe how rewards are allocated. A live settlement requires separate on-chain verification.</p></section>
   <div class="triple-beta-bottom">
     <div style="grid-column:1/-1"><h3>ASIC setup · Public beta</h3>
@@ -158,10 +165,29 @@ main{max-width:1280px}.fee{border:1px solid var(--line);padding:16px;border-radi
   const last=m.lastShareAt&&m.lastShareAt<=Date.now()?age((Date.now()-m.lastShareAt)/1000)+' ago':'—';
   const blocks=['ZKAS','KAS','BLOCK'].map(c=>c+' '+fmt(m[c.toLowerCase()+'Blocks'])).join('\n');
   const payouts=['ZKAS','KAS','BLOCK'].map(c=>c+' '+m.payouts[c]).join('\n');
-  [m.name,'5561 · '+(m.mode||'mode unknown'),m.status||'—',hash(m.hashrateHps),age(m.uptimeSeconds),fmt(m.acceptedShares),fmt(m.rejectedShares),last,'—',blocks,payouts,fmt(m.difficulty)].forEach((v,i)=>{
+  [m.name,'5561 · '+(m.mode||'mode unknown'),m.status||'—',hash(m.hashrateHps),age(m.uptimeSeconds),fmt(m.acceptedShares),fmt(m.rejectedShares),last,['ZKAS','KAS','BLOCK'].map(c=>c+' '+fmt(m.lifetimeBlocks?.[c.toLowerCase()])).join('\n'),blocks,payouts,fmt(m.difficulty)].forEach((v,i)=>{
    const td=document.createElement('td');td.dataset.label=labels[i];td.textContent=v;tr.append(td);
   });
   return tr;
+ }
+ function renderHistory(h){
+  const status=el('past-status'),count=el('past-count'),table=el('past-table'),body=el('past-rigs');
+  if(!h||h.schemaVersion!==1||!Array.isArray(h.records)){
+   body.replaceChildren();count.hidden=true;table.hidden=true;
+   status.textContent='Historical telemetry is not available yet. Previously disconnected miners cannot be reconstructed from live statistics alone.';
+   return;
+  }
+  const date=n=>Number.isSafeInteger(n)&&n>0?new Date(n).toLocaleString():'—';
+  const rows=h.records.map(m=>{
+   const tr=document.createElement('tr');
+   const blocks=['ZKAS','KAS','BLOCK'].map(c=>c+' '+fmt(m.recordedBlocks?.[c.toLowerCase()])).join('\n');
+   [m.name,'Offline',date(m.firstSeenAt),date(m.lastSeenAt),age(m.uptimeSeconds),fmt(m.sessions),blocks].forEach(v=>{
+    const td=document.createElement('td');td.textContent=v;tr.append(td)
+   });
+   return tr;
+  });
+  body.replaceChildren(...rows);table.hidden=rows.length===0;count.hidden=false;count.textContent=fmt(rows.length)+(h.truncated?'+':'');
+  status.textContent=rows.length?(h.truncated?'Showing the latest retained records. ':'')+'Last recorded activity · '+date(h.updatedAt):'No offline miners in the available historical records.';
  }
  let busy=false;
  async function refreshTriple(){
@@ -178,11 +204,13 @@ main{max-width:1280px}.fee{border:1px solid var(--line);padding:16px;border-radi
    el('kas-gap').textContent=gap>0?fmt(gap)+' KAS unattributed to current sessions':'';
    const rows=d.miners.map(row);
    el('rigs').replaceChildren(...rows);
+   renderHistory(d.minerHistory);
    for(const [key,id] of Object.entries(fields))el(id).textContent=key==='hashrateHps'?hash(d[key]):fmt(d[key]);
    el('triple-capacity').textContent=(31-d.connectionsUsed)+' of 31';
    el('triple-status').textContent='Online · '+fmt(d.triple)+' triple · '+fmt(d.dual)+' dual · '+(31-d.connectionsUsed)+' of 31 available · '+new Date(d.updatedAt).toLocaleTimeString();
   }catch{
    el('kas-gap').hidden=true;
+   el('past-status').textContent='Live telemetry unavailable. Offline status and historical records cannot currently be refreshed.';
    el('rigs').replaceChildren();
    for(const id of Object.values(fields))el(id).textContent='—';
    el('triple-capacity').textContent='—';

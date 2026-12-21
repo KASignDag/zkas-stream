@@ -1,3 +1,43 @@
+// Optional history from the trusted collector. Never derive miner identity from a display name.
+// Historical records are independent of the live bridge counters and fail closed.
+const minerName=/^(KS7|KS0 Pro|Rig [a-f0-9]{12})$/;
+const publicId=/^rig-[a-f0-9]{24,64}$/;
+const count=n=>Number.isSafeInteger(n)&&n>=0?n:null;
+function cleanHistory(d,miners){
+ try{
+  const h=d.minerHistory;
+  if(!h||h.schemaVersion!==1||!Array.isArray(h.records)||h.records.length>500||
+     !Number.isSafeInteger(h.updatedAt)||Math.abs(d.updatedAt-h.updatedAt)>45000)return null;
+  const active=new Set();
+  for(const m of d.miners){
+   if(typeof m.minerId!=='string'||!publicId.test(m.minerId)||active.has(m.minerId))return null;
+   active.add(m.minerId);
+  }
+  const seen=new Set();
+  const timestamp=n=>Number.isSafeInteger(n)&&n>0&&n<=h.updatedAt? n:null;
+  const records=h.records.map(r=>{
+   if(!r||typeof r.minerId!=='string'||!publicId.test(r.minerId)||seen.has(r.minerId)||
+      typeof r.name!=='string'||!minerName.test(r.name))throw Error();
+   seen.add(r.minerId);
+   const firstSeenAt=timestamp(r.firstSeenAt),lastSeenAt=timestamp(r.lastSeenAt);
+   if(lastSeenAt===null||(firstSeenAt!==null&&firstSeenAt>lastSeenAt))throw Error();
+   const counts=Object.fromEntries(['zkas','kas','block'].map(c=>[c,count(r.recordedBlocks?.[c])]));
+   const verified=Object.fromEntries(['zkas','kas','block'].map(c=>[c,counts[c]!==null&&r.lifetimeVerified?.[c]===true]));
+   return {minerId:r.minerId,name:r.name,firstSeenAt,lastSeenAt,uptimeSeconds:count(r.uptimeSeconds),
+    sessions:count(r.sessions),recordedBlocks:counts,lifetimeVerified:verified,
+    status:active.has(r.minerId)?'online':'offline'};
+  });
+  // Require an actual persistent record for each connected identity.
+  if([...active].some(id=>!seen.has(id)))return null;
+  const byId=new Map(records.map(r=>[r.minerId,r]));
+  for(let i=0;i<miners.length;i++){
+   const record=byId.get(d.miners[i].minerId);
+   miners[i].lifetimeBlocks=Object.fromEntries(['zkas','kas','block'].map(c=>[c,record.lifetimeVerified[c]?record.recordedBlocks[c]:null]));
+  }
+  return {schemaVersion:1,updatedAt:h.updatedAt,truncated:h.truncated===true,
+   records:records.filter(r=>r.status==='offline').sort((a,b)=>b.lastSeenAt-a.lastSeenAt)};
+ }catch{return null}
+}
 export async function onRequest({request,env}){
  const fail=()=>new Response(null,{status:503});
  try{
@@ -15,6 +55,7 @@ export async function onRequest({request,env}){
     ...nums(m,[...fields,'difficulty','rejectedShares','lastShareAt','uptimeSeconds']),
     payouts:Object.fromEntries(['ZKAS','KAS','BLOCK'].map(k=>[k,m.payouts?.[k]==='configured'?'configured':'unknown']))};
   });
-  return Response.json({state:'live',sourcePort:5561,schemaVersion:1,miners,...nums(d,[...fields,'updatedAt','connectionsUsed','workers','triple','dual'])},{headers:{'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});
+  const minerHistory=cleanHistory(d,miners);
+  return Response.json({state:'live',sourcePort:5561,schemaVersion:1,miners,minerHistory,...nums(d,[...fields,'updatedAt','connectionsUsed','workers','triple','dual'])},{headers:{'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});
  }catch{return fail()}
 }
