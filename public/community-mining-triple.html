@@ -52,7 +52,11 @@
 .ks7-panel .head{align-items:center;padding:13px 16px}.ks7-panel table{min-width:1320px}.ks7-panel td{border-bottom:0}.ks7-panel .note{padding:0 16px 12px;margin:0}.ks7-panel .badge{text-transform:none}.payout-config>span{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:3px 0;font-size:12px}.payout-config .badge{font-weight:650;font-size:11px}
 @media(max-width:680px){.ks7-panel{margin:0 14px 14px}}
 </style>
-<link rel="stylesheet" href="/i18n.css?v=20261019-header"><script src="/i18n.js?v=20261019-header"></script></head>
+<link rel="stylesheet" href="/i18n.css?v=20261019-header"><script src="/i18n.js?v=20261019-header"></script><style>
+main{max-width:1280px}.fee{border:1px solid var(--line);padding:16px;border-radius:14px;margin-bottom:20px}.fee div{display:flex;gap:12px;flex-wrap:wrap}.fee strong{color:var(--accent);padding:8px 12px;border:1px solid var(--line);border-radius:8px}
+#rigs td{white-space:pre-line;font-variant-numeric:tabular-nums;line-height:1.6}#rigs td:first-child{font-weight:700;color:var(--accent)}.table-wrap{overflow:auto}
+@media(max-width:1100px){.ks7-panel .table-wrap table,.ks7-panel .table-wrap tbody{display:block;min-width:0;width:100%}.ks7-panel thead{display:none}#rigs tr{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin:12px 0;border:1px solid var(--line);border-radius:12px}#rigs td{display:block;text-align:left;padding:10px}#rigs td:before{content:attr(data-label);display:block;font-size:.76rem;color:var(--muted);font-weight:500}}
+</style></head>
 <body><header><div class="brand">ZKAS<span>.stream</span></div><div class="language-controls-static"><div class="language-control" data-no-i18n><label class="language-picker"><span aria-hidden="true">🌐</span><select data-language-picker aria-label="Language"></select></label><span id="languageStatus" class="language-status" role="status"></span></div><a class="back" href="/community-mining.html">← Community Mining</a></div></header><main>
 <section class="hero"><div><div class="eyebrow">ZKAS + KAS + BLOCK · SOLO MINING</div><h1>Triple Community Bridge</h1></div></section>
 <section class="triple-beta" aria-labelledby="triple-beta-title">
@@ -61,11 +65,11 @@
       <p>Mine with one kHeavyHash ASIC and test independent block submissions on three chains.</p>
       <div class="triple-coins"><span>ZKAS</span><span>KAS</span><span>BLOCK</span></div>
     </div>
-    <div class="triple-beta-status"><span class="badge warn">Private KS7 trial</span><span id="triple-status" role="status">Waiting for port 5561 telemetry</span></div>
+    <div class="triple-beta-status"><span class="badge warn">Private mining test</span><span id="triple-status" role="status">Waiting for port 5561 telemetry</span></div>
   </div>
   <div class="triple-beta-grid">
-    <div><small>Available connections (31 max)</small><b id="triple-capacity">—</b></div>
-    <div><small>Online workers</small><b id="triple-workers">—</b></div>
+    <div><small>Free slots · private bridge</small><b id="triple-capacity">—</b></div>
+    <div><small>Connected miners</small><b id="triple-workers">—</b></div>
     <div><small>Reported bridge hashrate</small><b id="triple-hash">—</b></div>
     <div><small>Accepted shares</small><b id="triple-shares">—</b></div>
     <div><small>ZKAS blocks accepted</small><b id="triple-zkas">—</b></div>
@@ -73,25 +77,26 @@
     <div><small>BLOCK blocks accepted</small><b id="triple-block">—</b></div>
   </div>
   <section class="ks7-panel" aria-labelledby="ks7-title">
-    <div class="head"><span id="ks7-title">Live miners</span><small>Private KS7 trial · Wallets and IP addresses remain private</small></div>
-    <div class="table-wrap"><table><thead><tr><th>Miner</th><th>Bridge</th><th>Status</th><th>Hashrate</th><th>Uptime</th><th>Accepted</th><th>Rejected shares</th><th>Last share</th><th>Lifetime blocks</th><th>Blocks this uptime</th><th>Payout configuration</th><th>Difficulty</th></tr></thead>
-    <tbody><tr><td><strong data-no-i18n>KS7</strong></td><td><span class="bridge">Triple · 5561</span></td><td><span class="badge" id="ks7-status">Awaiting telemetry</span></td><td id="ks7-hash">—</td><td id="ks7-uptime">—</td><td id="ks7-shares">—</td><td id="ks7-rejected">—</td><td id="ks7-last">—</td><td class="reward-pair"><span>ZKAS —</span><span>KAS —</span><span>BLOCK —</span></td><td class="reward-pair"><span id="ks7-zkas">ZKAS —</span><span id="ks7-kas">KAS —</span><span id="ks7-block">BLOCK —</span></td><td class="payout-config"><span>ZKAS <b id="ks7-zkas-payout" class="badge">Not reported</b></span><span>KAS <b id="ks7-kas-payout" class="badge">Not reported</b></span><span>BLOCK <b id="ks7-block-payout" class="badge">Not reported</b></span></td><td id="ks7-diff">—</td></tr></tbody></table></div>
-    <p class="note">Share counters are scoped to the bridge session. Last share is the collector's observation time. Lifetime history and payout configuration remain unreported until verified. Configured means an address was validated, not that a reward has been received. A dash means not reported. Hashrate is estimated from submitted work.</p>
-  </section>
+    <div class="head"><span id="ks7-title">Live miners</span><small>Session statistics · automatic refresh</small></div><div class="table-wrap"><table><thead><tr><th>Miner</th><th>Bridge</th><th>Status</th><th>Hashrate</th><th>Uptime</th><th>Accepted</th><th>Rejected shares</th><th>Last share</th><th>Lifetime blocks</th><th>Blocks this uptime</th><th>Payout configuration</th><th>Difficulty</th></tr></thead>
+    <tbody id="rigs"></tbody></table></div>
+<p class="note">Rates use accepted share difficulty over up to five minutes. Allow one minute for sampling. Last share shows when the collector observed a new share. A dash means unavailable or unverified. Session blocks count node acceptances, which can precede settlement. Payout labels show address configuration. Mixed modes or ambiguous attribution are marked unknown.</p>
+</section>
+  <section class="fee"><h2>Mining fees</h2><div><strong>ZKAS: 0% fee</strong><strong>KAS: 0% fee</strong><strong>BLOCK: 1% fee</strong></div>
+<p>Configured miner shares are 100% of ZKAS, 100% of KAS and 99% of BLOCK. The pool receives 1% of BLOCK. These rates describe how rewards are allocated. A live settlement requires separate on-chain verification.</p></section>
   <div class="triple-beta-bottom">
-    <div style="grid-column:1/-1"><h3>ASIC setup · Private KS7 trial</h3>
-      <p>Use the pool URL and connection details supplied privately by the operator. Port <strong>5561</strong> is currently the private KS7 trial; public connections remain closed.</p>
+    <div style="grid-column:1/-1"><h3>ASIC setup · Private mining test</h3>
+      <p>Use the pool URL and connection details supplied privately by the operator. Port <strong>5561</strong> is restricted to approved test devices. Public connections remain closed.</p>
       <p><strong>Username:</strong> <code>&lt;YOUR_ZKAS_ADDRESS&gt;</code> or <code>&lt;YOUR_ZKAS_ADDRESS&gt;.&lt;WORKER&gt;</code> — include the full <code>zkas:</code> address prefix once. Worker name is optional.</p>
     </div>
     <div><h3>Method 1 — Short password (recommended)</h3>
       <ol><li>When registration opens, enter your three public receiving addresses (ZKAS, KAS and BLOCK) in the self-service form.</li><li>Copy your automatically generated, unique 16-character payout ID. No manual approval is required.</li><li>Enter your full ZKAS address in the username field, optionally followed by a worker name.</li><li>Paste your payout ID in the password field, including the <code>p.</code> prefix, then save.</li><li>Confirm the miner connects and accepted shares increase.</li></ol>
-      <p><strong>Registration is not open yet.</strong> The new short ID format is being tested on the KS7. Each ID fixes all three payout destinations; changes require a new ID.</p>
+      <p><strong>Registration is not open yet.</strong> Each ID fixes all three payout destinations; changes require a new ID.</p>
     </div>
     <div><h3>Method 2 — Direct wallet addresses</h3>
       <ol><li>Enter the supplied pool URL and your full ZKAS address, optionally followed by a worker name.</li><li>In the Password field, enter <code>&lt;KASPA_ADDRESS&gt;+&lt;BLOCKLE_ADDRESS&gt;</code>, including the full addresses and a single plus sign with no spaces.</li><li>Save and verify that accepted shares increase. If your ASIC rejects the password length, use Method 1.</li></ol>
       <p>No registration or payout ID is required for compatible ASICs once public mining opens.</p>
     </div>
-    <div style="grid-column:1/-1"><p>BLOCK fee under test: 1%. Rewards are solo, not shared. Never share private keys or recovery phrases.</p>
+    <div style="grid-column:1/-1"><p>Rewards are solo, not shared. Never share private keys or recovery phrases.</p>
       <p class="beta-alert"><strong>Experimental: participate at your own risk.</strong> Full live three-chain payout settlement is not yet verified. Keep a working backup pool configured. Existing community mining on port 5557 is separate.</p>
     </div>
     <aside class="triple-password-help" aria-labelledby="password-help-title">
@@ -106,64 +111,43 @@
 </main><p id="translationNote" class="translation-note" hidden>Translations are generated automatically. Refer to English for the original wording.</p><script>
 
 (function(){
-  const fields={workers:'triple-workers',hashrateHps:'triple-hash',acceptedShares:'triple-shares',zkasBlocks:'triple-zkas',kasBlocks:'triple-kas',blockBlocks:'triple-block'};
-  const set=(id,value)=>{document.getElementById(id).textContent=value;};
-  const fmt=(value)=>Number.isFinite(value)&&value>=0?value.toLocaleString('en-US',{maximumFractionDigits:0}):'—';
-  const hash=(value)=>!Number.isFinite(value)||value<0?'—':value>=1e15?(value/1e15).toFixed(2)+' PH/s':value>=1e12?(value/1e12).toFixed(2)+' TH/s':value>=1e9?(value/1e9).toFixed(2)+' GH/s':fmt(value)+' H/s';
-  const duration=s=>!Number.isFinite(s)||s<0?'—':s<60?Math.floor(s)+'s':s<3600?Math.floor(s/60)+'m':s<86400?Math.floor(s/3600)+'h '+Math.floor(s%3600/60)+'m':Math.floor(s/86400)+'d '+Math.floor(s%86400/3600)+'h';
-  function showMiner(m,data){
-    const valid=m?.name==='KS7'&&['mining','waiting','idle'].includes(m.status);
-    const label=document.getElementById('ks7-status');
-    label.textContent=valid?({mining:'Mining',waiting:'Sampling',idle:'No recent shares'}[m.status]):'Awaiting telemetry';
-    label.classList.toggle('on',valid&&m.status==='mining');
-    set('ks7-hash',valid?hash(m.hashrateHps):'—');
-    set('ks7-shares',valid?fmt(m.acceptedShares):'—');
-    set('ks7-rejected',valid?fmt(m.rejectedShares):'—');
-    set('ks7-diff',valid?fmt(m.difficulty):'—');
-    for(const coin of ['zkas','kas','block']){
-      const status=valid?m[coin+'Payout']:'unknown';
-      const el=document.getElementById('ks7-'+coin+'-payout');
-      el.textContent=status==='configured'?'Configured':status==='not_configured'?'Not configured':'Not reported';
-      el.classList.toggle('on',status==='configured');
-      el.classList.toggle('warn',status==='not_configured');
-    }
-    set('ks7-uptime',valid?duration(m.uptimeSeconds):'—');
-    set('ks7-last',valid&&Number.isFinite(m.lastShareAt)&&m.lastShareAt<=Date.now()+30000?duration(Math.max(0,(Date.now()-m.lastShareAt)/1000))+' ago':'—');
-    // A verified zero bridge total implies no accepted blocks for any individual worker.
-    for(const [coin,key] of [['ZKAS','zkasBlocks'],['KAS','kasBlocks'],['BLOCK','blockBlocks']]){
-      const count=valid?(m[key]??(data?.[key]===0?0:null)):null;
-      set('ks7-'+coin.toLowerCase(),coin+' '+fmt(count));
-    }
-  }
-  let busy=false;
-  async function refreshTriple(){
-    if(busy||document.hidden)return;busy=true;
-    const ctrl=new AbortController(),timeout=setTimeout(()=>ctrl.abort(),10000);
-    try{
-      const get=async(url)=>{
-        const response=await fetch(url,{cache:'no-store',signal:ctrl.signal,credentials:'omit'});
-        if(!response.ok)throw Error('Telemetry unavailable');
-        return response.json();
-      };
-      let data;
-      try {data=await get('/api/triple-mining?sourcePort=5561');} catch {}
-      if((data?.state!=='live'||data?.sourcePort!==5561)&&['zkas.stream','www.zkas.stream'].includes(location.hostname)){
-        data=await get('https://preview-triple-mining-beta.zkas-stream.pages.dev/api/triple-mining?sourcePort=5561');
-      }
-      if(!data)throw Error('Telemetry unavailable');
-      if(data.schemaVersion!==1||data.sourcePort!==5561||data.state!=='live'||!Number.isFinite(data.updatedAt)||Date.now()-data.updatedAt>180000||data.updatedAt>Date.now()+30000)throw Error(data.state==='waiting'?'Waiting for port 5561 telemetry':'Telemetry unavailable or stale');
-      for(const [key,id] of Object.entries(fields))set(id,key==='hashrateHps'?hash(data[key]):fmt(data[key]));
-      set('triple-capacity',Number.isSafeInteger(data.connectionsUsed)&&data.connectionsUsed>=0&&data.connectionsUsed<=31?(31-data.connectionsUsed)+' / 31':'—');
-      showMiner(data.miner,data);
-      set('triple-status','Port 5561 telemetry · '+new Date(data.updatedAt).toLocaleTimeString());
-    }catch(error){
-      for(const id of Object.values(fields))set(id,'—');
-      set('triple-capacity','—');
-      showMiner(null);
-      set('triple-status',error.message==='Waiting for port 5561 telemetry'?error.message:'Telemetry unavailable or stale');
-    }finally{clearTimeout(timeout);busy=false}
-  }
-  refreshTriple();setInterval(refreshTriple,15000);
+ const el=id=>document.getElementById(id);
+ const fields={workers:'triple-workers',hashrateHps:'triple-hash',acceptedShares:'triple-shares',zkasBlocks:'triple-zkas',kasBlocks:'triple-kas',blockBlocks:'triple-block'};
+ const fmt=n=>Number.isFinite(n)&&n>=0?n.toLocaleString('en-US',{maximumFractionDigits:0}):'—';
+ const hash=n=>!Number.isFinite(n)?'—':n>=1e12?(n/1e12).toFixed(2)+' TH/s':(n/1e9).toFixed(2)+' GH/s';
+ const age=n=>!Number.isFinite(n)||n<0?'—':n<60?Math.floor(n)+'s':n<3600?Math.floor(n/60)+'m '+Math.floor(n%60)+'s':Math.floor(n/3600)+'h '+Math.floor(n/60%60)+'m';
+ const labels=['Miner','Bridge','Status','Hashrate','Uptime','Accepted','Rejected','Last share','Lifetime blocks','Blocks this uptime','Payout configuration','Difficulty'];
+ function row(m){
+  const tr=document.createElement('tr');
+  const last=m.lastShareAt&&m.lastShareAt<=Date.now()?age((Date.now()-m.lastShareAt)/1000)+' ago':'—';
+  const blocks=['ZKAS','KAS','BLOCK'].map(c=>c+' '+fmt(m[c.toLowerCase()+'Blocks'])).join('\n');
+  const payouts=['ZKAS','KAS','BLOCK'].map(c=>c+' '+m.payouts[c]).join('\n');
+  [m.name,'5561 · '+(m.mode||'mode unknown'),m.status||'—',hash(m.hashrateHps),age(m.uptimeSeconds),fmt(m.acceptedShares),fmt(m.rejectedShares),last,'—',blocks,payouts,fmt(m.difficulty)].forEach((v,i)=>{
+   const td=document.createElement('td');td.dataset.label=labels[i];td.textContent=v;tr.append(td);
+  });
+  return tr;
+ }
+ let busy=false;
+ async function refreshTriple(){
+  if(busy||document.hidden)return;
+  busy=true;
+  try{
+   const response=await fetch('/api/miner-stats',{cache:'no-store',credentials:'same-origin',signal:AbortSignal.timeout(9000)});
+   if(!response.ok)throw Error();
+   const d=await response.json();
+   if(d.state!=='live'||d.sourcePort!==5561||!Number.isFinite(d.updatedAt)||Math.abs(Date.now()-d.updatedAt)>45000||!Array.isArray(d.miners))throw Error();
+   const rows=d.miners.map(row);
+   el('rigs').replaceChildren(...rows);
+   for(const [key,id] of Object.entries(fields))el(id).textContent=key==='hashrateHps'?hash(d[key]):fmt(d[key]);
+   el('triple-capacity').textContent=(31-d.connectionsUsed)+' of 31';
+   el('triple-status').textContent='Online · '+fmt(d.triple)+' triple · '+fmt(d.dual)+' dual · '+(31-d.connectionsUsed)+' of 31 available · '+new Date(d.updatedAt).toLocaleTimeString();
+  }catch{
+   el('rigs').replaceChildren();
+   for(const id of Object.values(fields))el(id).textContent='—';
+   el('triple-capacity').textContent='—';
+   el('triple-status').textContent='Live statistics unavailable or stale';
+  }finally{busy=false}
+ }
+ refreshTriple();setInterval(refreshTriple,15000);
 })();
-
 </script></body></html>
