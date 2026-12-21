@@ -73,17 +73,17 @@ main{max-width:1280px}.fee{border:1px solid var(--line);padding:16px;border-radi
 #signup #notice{border-left:4px solid var(--accent);padding-left:10px}
 </style></head>
 <body><header><div class="brand">ZKAS<span>.stream</span></div><div class="language-controls-static"><div class="language-control" data-no-i18n><label class="language-picker"><span aria-hidden="true">🌐</span><select data-language-picker aria-label="Language"></select></label><span id="languageStatus" class="language-status" role="status"></span></div><a class="back" href="/community-mining.html">← Community Mining</a></div></header><main>
-<section class="hero"><div><div class="eyebrow">ZKAS + KAS + BLOCK · SOLO MINING</div><h1>Triple Community Bridge</h1><a id="start" href="#register" role="button" aria-haspopup="dialog">Start Triple Mining</a><p>Public registration is closed. Preview the setup.</p></div></section>
+<section class="hero"><div><div class="eyebrow">ZKAS + KAS + BLOCK · SOLO MINING</div><h1>Triple Community Bridge</h1><a id="start" href="#register" role="button" aria-haspopup="dialog">Start Triple Mining</a><p>Enter your three receiving addresses to get your ASIC settings.</p></div></section>
 <section class="triple-beta" aria-labelledby="triple-beta-title">
   <div class="triple-beta-top">
     <div><div class="eyebrow">ZKAS.STREAM · EXPERIMENTAL SOLO MINING</div><h2 id="triple-beta-title">Triple Merge Mining</h2>
       <p>Mine with one kHeavyHash ASIC and test independent block submissions on three chains.</p>
       <div class="triple-coins"><span>ZKAS</span><span>KAS</span><span>BLOCK</span></div>
     </div>
-    <div class="triple-beta-status"><span class="badge warn">Private mining test</span><span id="triple-status" role="status">Waiting for port 5561 telemetry</span></div>
+    <div class="triple-beta-status"><span class="badge warn">Public beta</span><span id="triple-status" role="status">Waiting for port 5561 telemetry</span></div>
   </div>
   <div class="triple-beta-grid">
-    <div><small>Free slots · private bridge</small><b id="triple-capacity">—</b></div>
+    <div><small>Free slots · community bridge</small><b id="triple-capacity">—</b></div>
     <div><small>Connected miners</small><b id="triple-workers">—</b></div>
     <div><small>Reported bridge hashrate</small><b id="triple-hash">—</b></div>
     <div><small>Accepted shares</small><b id="triple-shares">—</b></div>
@@ -99,13 +99,13 @@ main{max-width:1280px}.fee{border:1px solid var(--line);padding:16px;border-radi
   <section class="fee"><h2>Mining fees</h2><div><strong>ZKAS: 0% fee</strong><strong>KAS: 0% fee</strong><strong>BLOCK: 1% fee</strong></div>
 <p>Configured miner shares are 100% of ZKAS, 100% of KAS and 99% of BLOCK. The pool receives 1% of BLOCK. These rates describe how rewards are allocated. A live settlement requires separate on-chain verification.</p></section>
   <div class="triple-beta-bottom">
-    <div style="grid-column:1/-1"><h3>ASIC setup · Private mining test</h3>
-      <p>Use the pool URL and connection details supplied privately by the operator. Port <strong>5561</strong> is restricted to approved test devices. Public connections remain closed.</p>
+    <div style="grid-column:1/-1"><h3>ASIC setup · Public beta</h3>
+      <p>Select Start Triple Mining and copy all three settings into your ASIC. TCP port <strong>5561</strong> uses unencrypted Stratum. Use only the generated payout ID as your short password.</p>
       <p><strong>Username:</strong> <code>&lt;YOUR_ZKAS_ADDRESS&gt;</code> or <code>&lt;YOUR_ZKAS_ADDRESS&gt;.&lt;WORKER&gt;</code> — include the full <code>zkas:</code> address prefix once. Worker name is optional.</p>
     </div>
     <div><h3>Method 1 — Short password (recommended)</h3>
-      <ol><li>When registration opens, enter your three public receiving addresses (ZKAS, KAS and BLOCK) in the self-service form.</li><li>Copy your automatically generated, unique 16-character payout ID. No manual approval is required.</li><li>Enter your full ZKAS address in the username field, optionally followed by a worker name.</li><li>Paste your payout ID in the password field, including the <code>p.</code> prefix, then save.</li><li>Confirm the miner connects and accepted shares increase.</li></ol>
-      <p><strong>Registration is not open yet.</strong> Each ID fixes all three payout destinations; changes require a new ID.</p>
+      <ol><li>Enter your three public receiving addresses (ZKAS, KAS and BLOCK) in the self-service form.</li><li>Copy your automatically generated, unique 16-character payout ID. No manual approval is required.</li><li>Enter your full ZKAS address in the username field, optionally followed by a worker name.</li><li>Paste your payout ID in the password field, including the <code>p.</code> prefix, then save.</li><li>Confirm the miner connects and accepted shares increase.</li></ol>
+      <p><strong>Check your addresses carefully.</strong> Each ID fixes all three payout destinations; changes require a new ID.</p>
     </div>
     <div><h3>Method 2 — Direct wallet addresses</h3>
       <ol><li>Enter the supplied pool URL and your full ZKAS address, optionally followed by a worker name.</li><li>In the Password field, enter <code>&lt;KASPA_ADDRESS&gt;+&lt;BLOCKLE_ADDRESS&gt;</code>, including the full addresses and a single plus sign with no spaces.</li><li>Save and verify that accepted shares increase. If your ASIC rejects the password length, use Method 1.</li></ol>
@@ -118,7 +118,7 @@ main{max-width:1280px}.fee{border:1px solid var(--line);padding:16px;border-radi
       <h3 id="password-help-title">Password length limit exceeded?</h3>
       <p>Some miners, including our tested IceRiver KS7, cannot save both payout addresses in the password field.</p>
       <img src="data:image/webp;base64,UklGRpgLAABXRUJQVlA4IIwLAACQVACdASpIA6IAPpFInUwlpCMiIRK5eLASCWlu4XaxGzB9+sIBt5OdjfTf03/tPaj/Ufx69A/B16pzGc09pf8j+tf4r+4/uL7K98vAC9Yf6DeMQAfif9J/1/9z8Xz++9E/q56Jv6r/lfVT/YeHp537AX9D/wX/d9mf+r/83+m8+/1P/6v9D8BH80/tn/X7D3otB50ixjAXB8NpnMhuN+OuG8Lrg3xnjrhvC64N8Z464bwuuDfGeOuG8Lrg3xnjrhvC6ijRWjLdFUbQFaoDTuhHoAL52mzzPkjxAqxTOM6f/i5P0eOd420/b/QVGbaft/GDqPOKOmeSSouqL4WC+sgQlzb71X78GSVMVu4nBOxeYLQ/xBwMoFw2KTbaGPRI5T6icUBAXUWQvdAPG1ZmxJVN4YFsojz4ZDFrzKcHtCxi0AeKAqvVffe9kMLWMr1gducwWxp6qh0Eb8iBAdN3cn5OBhJ1J6rMaAYUQy7QiOxJS8A+h6MEYmDNbqXL8gv0J3eOTSZIKjNtP2/0FRm2cGU9ZNtQdf6CpFZ8MHT9v9BUZtp+3+gqM20/b5dVWSkrl8hy+Q5fIcvkOXyHL5Dl8hy+Q5fIcvkOXyHL5Dl8Zi0qjNtP2/0FRm2n7f6CozbT9v9BUCAknZmxLEswNq/UugWqC33Idun7f6CozbT9v9BUZtp+3+gqM2zSLuIHNzuwzaCy5gFGJ8g1/9Y9yHbp+3+gqM20/b/QVGbaft/oKjNs3zcNoScpMiUc7rhfkhVlxYIC1rbObaft/oKjNtP2/0FRm2n7f6CozZtSwYlIkK9GX4juVaSOVEHxmuedAD2qTJBUZtp+3+gqM20/b/QVGbafuHEMjHLMWen1gZtcodp1UR3jbT9v9BUZtp+3+gqM20/b/QVGbaft5ViCCAoAAPYZjzdMaWZbSUY9FF4wxgTpw8LyABNwH8Aha4pzXZB2gk/bwTMPPU2XZhiafsNY0ctwNJW0/j5raj/h/zsapnajO/ysKfKl8Pbp6txRuqdsj967y8R2sE8/H0+inqWl0f65jKDWe0JOOG/Y6kT/mtto/8Jo6P/Dr0PC0TRv2zvt3S8fJTIb/5KtqE8s0E4JX69DY+TQVwYAUFTf4wASgldI5MOSPz+F5Ql+iyZjxWls8gz4A5TT3oNwNuzX/xfsG9HT+j9ipD5jKG3kbg5lzr9NqE/8azo2RM6vXgad8DDR1Sf9CT5moRMxwyA19oyK/nkKL5oFVE2i63MLkfmlwHf0omHyEt+6bvJElXuLhJonGZohsA/bNDhaeLrbKJDsZph8fEqGdH8Fh9iScy/OwoC+3TlehDXtosoAaMYxXxDjE8l56xTd2mX5IRpQk7imcj7G/aCM3vaLyJLP65r/hCZsVg2fhHrDn6FhJeIywddnlo26wvhMIeXE+3xdQkzjiWXrQbwAoWKvkB88cNokfHZkundDFAYuDWE2ccfHRvO3IsQDCUM4d3g+M0yfNZ+JFwAE49xBCMLIc/BywSmy8BABZC0o/F0HrNPcjSOhoGuOdXJPeIu+Ql4Q02RCSkdIZVX5az5ORYFHw6LyWlCBzaLvbmeeNI6a9u+Wc9DFcLB0WEA5vUb7azpwTqYHNlDUjws4dh+Weh4hXKHZPQVH4T2EaUgHZ9uS502fLOfgAtcqCL1cihpT+Qm9iaBn7pVEgHmw9xu9O5EMIekH74vn4LldmLb3qGu8JPjGkhO2XX/2lJ9FxI/daYSqoc52LcfHo3iFNUr4Z3t/h9FXefHAF0CWEHfruAYPCl5g0ib8AOpJzTt2r97kyEVcpOmcyvyWtZxdP5n9xdKwo28ngteBtz1FA+w0r8fTeIcxx7aGLiDLO3rYLAvC7SXp75ZOQmsd0D1Ltz8Hm2i2IVqi/Bl6P4vTtwMuFCdgQeBemiVfE7SxBfe3vI8ZJYq7qSrUftRVCrp2E/F48tRcnVGaMv+KffpUMoNpRlj7GFZ2ycdy89klb1Kx9tyZhuy2rBGzJxDox3bp+JcNagDIXw9A1DHrcg6BUWWNFhu6pfJ/rBLOf4wbJqLj+8hQ/hWot/ZnYFXIW1Wt0ocoRJshm30v7ln9zBMgbSWvhI84v/de8u+1Amjd0B5wZieVVGDbJIgCxysuIE2FVtP1F8RlEFemnzkyQK7PnZkjAcwFhmSsc3DgCR1p7LzguOUpS9vD3SVnPQjBLq2uvX+eVq5bQ70/i64ClZK+01skUO+Fufkz67uAj4o75T23F/kp5oRzz3l+Gr4P/8sMCpIq0yAPg0THlT0TAUuv6eCPqqwZQ776zMV4zWAQnfQR1oQmFNLIVpoK0IP5/06uJsErqCiPbt9BOGooqzGZhz1SSrDNl+tUfxOn4yUbG+CjHeQBK5lMIPM3LB3eXPe7qWD6/gmUmGKQr7m9ybWgaG8LvvtiJzO6NdDAUAQyZEqmI+k3BQ3Snttx2je7XSr7ZqRXD4PGwMDq+Mwx1RTbsOL72zIivzm+TjDJBYDi4uxzIOcjZtHMWDMnGvq0VWF1lwEaSTXr4R4FLBvulq94YOM8UqxsTkMheg5djtXcnps8iotyONZq3vwKxG3lCmFZNE98Y/MA/3/Ucdd7DcB/isrysp4c3PWRjUj/2wdeHxeKWIq4h2Uv/9KFGemEePARpmEBy+c+QkRAnde6HbdV49sKukArP+HQKSBmqInotURe29QZ6Q4yKA9LZxQ1tV3Gk5v1+QuDWze/L1KOallkmkhJTrflhLt9QKJdy6NQZOeYddmLXy6MnpCPGvq8Hf5/Enkm7MT4vqrDJQD56dmymB0pvaMcTpkA5lUIYKkqCP4WUsZS7zBLYoKN7n+k13hJBplcpXfjDxo4GxFc4bBCNKtxFNORiYSNlhwUNpwfM06MbhMBMF53mMD9jH9haxaHdDyxkib0qA1B8T2knQx6JYsWAi+pNs9HDMKdLqDw3UIXgb+QMl/xzi7vCtJqTf+cwRXu8/IJqwCjNznY2vKV/0r0X/CxqcbY7mfJGn5GvSWaXd9RnWM4j05924QzNRDKRI9OjBHc/+w57WJ3oVsS224E0pE3K30Fc1uGPjKrbwW5/7qsOQFnCHKx45qJ2Ewoh0SSfg9VlFjWgMHt7vumwhB5ZBC9U3d0urJZ1D1jjL3c5G0Bon8Cu6ZmgVX7n1QrBUB4GmPp3M+INHDCX98fZM889pjscrW20fgBX2dv+6Lgcdq+AC1XKe60h93uKgeNoEJmcyFkOjzwxcIaQwwTnavZL9QrgB/8voqF1nuhAAAAAD48ptN4IRqLk96GegwAfZSjAAIuZeToXqcsanNsai7heFrG9w0RT/S38TJ7zxh6Sff/5Gy0KJviErIn/+1rz4vGHUE1QVJP4TvExUiAL4/EzsyUCitHAXfzugp6FZWMhfc9dJgeQ0dwASso9V3+8I+1LJssWflcmKdsxNa3KghYCqoeg/1Bm70Mo7iPoyjpWAGeHwH8KqdCbBd9hFJjwvRkSCmvfJ9Mw0MwdwB5AfJFtEcDXagjnoTC3NleMU+dk3siy3Xmo+KVZBCO5NyoLP4YzgAB9BBNBK6KtEy5TA0eJGov3PbUTi/vwyj/3WefAWYJjBfQ8n1jMVgQ8+Sq3jWfX/XpjoUXwvXRCaw2oeShmpTe8kFcgOUbimNgyi53SxUJnKgTqjWXN5+Iu5ryjfZT4R9Hh5ellKZ39gxBhrLAsdPinC1rlNZgpWDOkSlLAsUteT8NE+td02qVd/nsSFSP/4vTN8MzsloAS7AQgJbLan4BPdeykd82LEljkE1lth/K1wEL4CLChy7crrcp54wLZJ/ofIL+F3lDCKHL2dF6WSNvMa7WRBhACK1MY9wcv/fo5AAAYjhHGpwiSKsYckdwuSTAHIsL9gBKpXPheXjxZ7zpY4agXFJLgTYg4/tpOTGrIPfh5QAATBgq1qnT+TIvGF9I6mgAAAAA" alt="Actual IceRiver KS7 warning: Pool1 Password length limit exceeded" width="840" height="162" loading="lazy"/>
-      <ol><li>Dismiss the warning. Do not shorten or truncate either wallet address.</li><li>Follow Method 1 to obtain a short payout ID when registration opens.</li><li>Keep your ZKAS address unchanged. Enter your payout ID in the Password field instead, then save.</li><li>Check that the miner connects and accepted shares resume.</li></ol>
+      <ol><li>Dismiss the warning. Do not shorten or truncate either wallet address.</li><li>Follow Method 1 to obtain a short payout ID.</li><li>Keep your ZKAS address unchanged. Enter your payout ID in the Password field instead, then save.</li><li>Check that the miner connects and accepted shares resume.</li></ol>
       <p>The short ID fixes your three payout addresses. Never enter private keys, viewing keys or recovery phrases.</p>
     </aside>
   </div>
@@ -126,7 +126,7 @@ main{max-width:1280px}.fee{border:1px solid var(--line);padding:16px;border-radi
 <dialog id="signup" aria-labelledby="signup-title" data-no-i18n>
 <button type="button" id="dismiss" aria-label="Close registration">Close</button>
 <h2 id="signup-title">Start Triple Mining</h2>
-<p id="notice">Public registration is closed. You can preview the setup below.</p>
+<p id="notice">Checking registration availability…</p>
 <p><strong>ZKAS 0% · KAS 0% · BLOCK 1%</strong><br><span id="free"></span> Slots are counted when miners connect.</p>
 <form id="enroll" autocomplete="off" spellcheck="false">
 <fieldset id="addresses" disabled>
@@ -189,7 +189,7 @@ main{max-width:1280px}.fee{border:1px solid var(--line);padding:16px;border-radi
 </script><script>
 (()=>{
 'use strict';
-const el=id=>document.getElementById(id), form=el('enroll'), api=null;
+const el=id=>document.getElementById(id), form=el('enroll'), api='/api/community-payout';
 let ready=false,busy=false;
 const publicSite=location.hostname==='zkas.stream';
 let proof='',widget,expiry;
@@ -252,6 +252,7 @@ form.addEventListener('submit',async e=>{
  const r=await fetch(api,{method:'POST',credentials:'same-origin',cache:'no-store',referrerPolicy:'no-referrer',headers:{'Content-Type':'application/json',...(publicSite?{'x-proof':challenge}:{})},body:JSON.stringify({zkas,kaspa,block}),signal:AbortSignal.timeout(16000)});
  if(r.status!==201){el('msg').textContent=({400:'Check all three receiving addresses.',403:'Verification failed or expired. Verify again.',503:'Verification or registration unavailable. Please try again later.',429:'Registration limit reached. Wait one minute before trying again.'})[r.status]||'Registration unavailable. No ID received.';return}
  const data=await r.json();
+ if(data.pool!=='stratum+tcp://68.132.22.226:5561'||!/^p\.[0123456789abcdefghjkmnpqrstvwxyz]{14}$/.test(data.id))throw Error();
  el('username').textContent=zkas+(worker?'.'+worker:'');el('password').textContent=data.id;el('pool').textContent=data.pool;
  el('result').hidden=false;form.hidden=true;el('msg').textContent='Save these settings privately before leaving this page.';form.reset()
  }catch{el('msg').textContent='No ID received. A request may have completed. A new request creates another ID.'}

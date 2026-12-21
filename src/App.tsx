@@ -924,7 +924,7 @@ function App() {
           </V2Home>
         )}
 
-        {tab === 'merged' && <><div style={{display:'flex',gap:14,alignItems:'center',flexWrap:'wrap',margin:'16px 0'}}><a className="primary-link" style={{background:'#00694f',color:'white',padding:'12px 18px',borderRadius:10,fontWeight:700}} href="/community-mining-triple#register">Start Triple Mining</a><a href="/community-mining-triple">Live statistics and fees</a><small>Public registration is closed</small></div><MergedIntelligencePage data={data} /></>}
+        {tab === 'merged' && <><div style={{display:'flex',gap:14,alignItems:'center',flexWrap:'wrap',margin:'16px 0'}}><a className="primary-link" style={{background:'#00694f',color:'white',padding:'12px 18px',borderRadius:10,fontWeight:700}} href="/community-mining-triple#register">Start Triple Mining</a><a href="/community-mining-triple">Live statistics and fees</a><small>Public beta · 31 connections maximum</small></div><MergedIntelligencePage data={data} /></>}
         {tab === 'health' && <NetworkHealthPage data={data} diffValues={diffValues} txValues={txValues} pulseTimes={pulseTimes} onOpenNodes={() => navigateToTab('nodes')} />}
         {tab === 'nodes' && <NodesPage data={data} />}
         {tab === 'events' && <EventsPage data={data} history={history} />}
