@@ -56,9 +56,24 @@
 main{max-width:1280px}.fee{border:1px solid var(--line);padding:16px;border-radius:14px;margin-bottom:20px}.fee div{display:flex;gap:12px;flex-wrap:wrap}.fee strong{color:var(--accent);padding:8px 12px;border:1px solid var(--line);border-radius:8px}
 #rigs td{white-space:pre-line;font-variant-numeric:tabular-nums;line-height:1.6}#rigs td:first-child{font-weight:700;color:var(--accent)}.table-wrap{overflow:auto}
 @media(max-width:1100px){.ks7-panel .table-wrap table,.ks7-panel .table-wrap tbody{display:block;min-width:0;width:100%}.ks7-panel thead{display:none}#rigs tr{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin:12px 0;border:1px solid var(--line);border-radius:12px}#rigs td{display:block;text-align:left;padding:10px}#rigs td:before{content:attr(data-label);display:block;font-size:.76rem;color:var(--muted);font-weight:500}}
+</style><style>
+#start,#signup button{font:inherit;font-weight:700;background:#00694f;color:white;padding:12px 18px;border:0;border-radius:10px;cursor:pointer}
+#start{display:inline-block;margin:12px 0 6px;text-decoration:none}
+#signup{box-sizing:border-box;width:min(94vw,550px);max-height:90dvh;padding:clamp(14px,4vw,26px);background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:18px;line-height:1.5}
+#signup::backdrop{background:#061a19ad}
+#signup h2{margin:0 0 12px;font-size:1.35rem}
+#signup p{font-size:.92rem;margin:10px 0}
+#signup fieldset{padding:0;border:0;min-width:0}
+#signup legend,#signup label{font-weight:650}
+#signup input{box-sizing:border-box;display:block;width:100%;padding:10px;border:1px solid var(--line);background:var(--bg);color:inherit;border-radius:8px;font:inherit;margin:4px 0 12px}
+#signup button:disabled{cursor:not-allowed;opacity:.6}
+#signup #dismiss,#signup [data-copy]{float:right;background:var(--bg);color:inherit;border:1px solid var(--line);padding:5px 10px}
+#signup .setting{border-top:1px solid var(--line);padding:12px 0}
+#signup code{display:block;clear:both;overflow-wrap:anywhere;padding:8px;background:var(--bg);user-select:all}
+#signup #notice{border-left:4px solid var(--accent);padding-left:10px}
 </style></head>
 <body><header><div class="brand">ZKAS<span>.stream</span></div><div class="language-controls-static"><div class="language-control" data-no-i18n><label class="language-picker"><span aria-hidden="true">🌐</span><select data-language-picker aria-label="Language"></select></label><span id="languageStatus" class="language-status" role="status"></span></div><a class="back" href="/community-mining.html">← Community Mining</a></div></header><main>
-<section class="hero"><div><div class="eyebrow">ZKAS + KAS + BLOCK · SOLO MINING</div><h1>Triple Community Bridge</h1></div></section>
+<section class="hero"><div><div class="eyebrow">ZKAS + KAS + BLOCK · SOLO MINING</div><h1>Triple Community Bridge</h1><a id="start" href="#register" role="button" aria-haspopup="dialog">Start Triple Mining</a><p>Public registration is closed. Preview the setup.</p></div></section>
 <section class="triple-beta" aria-labelledby="triple-beta-title">
   <div class="triple-beta-top">
     <div><div class="eyebrow">ZKAS.STREAM · EXPERIMENTAL SOLO MINING</div><h2 id="triple-beta-title">Triple Merge Mining</h2>
@@ -108,7 +123,28 @@ main{max-width:1280px}.fee{border:1px solid var(--line);padding:16px;border-radi
     </aside>
   </div>
 </section>
-</main><p id="translationNote" class="translation-note" hidden>Translations are generated automatically. Refer to English for the original wording.</p><script>
+<dialog id="signup" aria-labelledby="signup-title" data-no-i18n>
+<button type="button" id="dismiss" aria-label="Close registration">Close</button>
+<h2 id="signup-title">Start Triple Mining</h2>
+<p id="notice">Public registration is closed. You can preview the setup below.</p>
+<p><strong>ZKAS 0% · KAS 0% · BLOCK 1%</strong><br><span id="free"></span> Slots are counted when miners connect.</p>
+<form id="enroll" autocomplete="off" spellcheck="false">
+<fieldset id="addresses" disabled>
+<legend>Receiving addresses</legend>
+<p>Check each address carefully. Changing a payout destination requires a new ID. Never enter a private key or recovery phrase.</p>
+<label>ZKAS<input id="zkas" required maxlength="128" autocapitalize="none" placeholder="zkas:…"></label>
+<label>Kaspa<input id="kaspa" required maxlength="128" autocapitalize="none" placeholder="kaspa:…"></label>
+<label>Blockle<input id="block" required maxlength="128" autocapitalize="none" placeholder="block1…"></label>
+<label>Worker name (optional)<input id="worker" pattern="[A-Za-z0-9_\-]{1,32}" maxlength="32" placeholder="Ultra"></label>
+<div id="proof"></div><button type="submit" id="submit" disabled>Review and generate payout ID</button></fieldset></form>
+<p role="status" id="msg"></p>
+<section hidden id="result"><h3>ASIC settings</h3>
+<p>Copy each value into the matching field. The worker includes your full ZKAS address. Keep the period in the password.</p>
+<div class="setting"><strong>Pool URL</strong><button type="button" data-copy="pool" aria-label="Copy Pool URL">Copy</button><code id="pool" translate="no"></code></div>
+<div class="setting"><strong>Worker name / username</strong><button type="button" data-copy="username" aria-label="Copy Worker name / username">Copy</button><code id="username" translate="no"></code></div>
+<div class="setting"><strong>Password</strong><button type="button" data-copy="password" aria-label="Copy Password">Copy</button><code id="password" translate="no"></code></div>
+<p>Save the settings on your ASIC and check for accepted shares. Keep your password private. Closing this window clears the displayed settings.</p>
+<button type="button" id="clear">Clear private details</button></section></dialog></main><p id="translationNote" class="translation-note" hidden>Translations are generated automatically. Refer to English for the original wording.</p><script>
 
 (function(){
  const el=id=>document.getElementById(id);
@@ -149,5 +185,95 @@ main{max-width:1280px}.fee{border:1px solid var(--line);padding:16px;border-radi
   }finally{busy=false}
  }
  refreshTriple();setInterval(refreshTriple,15000);
+})();
+</script><script>
+(()=>{
+'use strict';
+const el=id=>document.getElementById(id), form=el('enroll'), api=null;
+let ready=false,busy=false;
+const publicSite=location.hostname==='zkas.stream';
+let proof='',widget,expiry;
+function invalidate(message){
+ proof='';clearTimeout(expiry);draw();
+ if(message&&!busy)el('msg').textContent=message;
+}
+function resetProof(){
+ invalidate();
+ if(widget!==undefined)window.turnstile?.reset(widget);
+}
+const dialog=el('signup');
+let started=false;
+function openForm(){
+ if(dialog.open)return;
+ dialog.showModal();
+ el('free').textContent=el('triple-capacity').textContent+' slots available.';
+ if(!api||!publicSite||started)return;
+ started=true;
+ el('notice').textContent='Enter your three receiving addresses to generate a payout ID.';
+ refresh();
+
+ const tag=document.createElement('script');
+ tag.src='https://challenges.cloudflare.com/turnstile/v0/api.js?onload=renderVerification&render=explicit';
+ tag.onerror=()=>invalidate('Verification unavailable. Reload to try again.');
+ window.renderVerification=()=>{
+  if(widget!==undefined)return;
+  try{
+  widget=turnstile.render('#proof',{
+   sitekey:'0x4AAAAAAG52UzdCjNx5JLY1',action:'register','response-field':false,
+   callback:t=>{invalidate();proof=t;expiry=setTimeout(resetProof,285000);draw()},
+   'expired-callback':()=>invalidate('Verification expired. Please verify again.'),
+   'timeout-callback':()=>invalidate('Verification timed out. Please try again.'),
+   'error-callback':()=>{invalidate('Verification unavailable. Please try again.');return true}
+  });
+  }catch{invalidate('Verification could not start. Reload to try again.')}
+ };
+ tag.dataset.cfasync='false';
+ document.head.append(tag);
+ setTimeout(()=>{if(widget===undefined)invalidate('Verification unavailable. Check that Cloudflare can load.')},15000);
+}
+function draw(){el('addresses').disabled=!ready||busy;el('dismiss').disabled=busy;el('submit').disabled=!ready||busy||(publicSite&&!proof)}
+async function refresh(){
+ try{
+ const res=await fetch(api,{cache:'no-store',credentials:'same-origin',signal:AbortSignal.timeout(8000)});
+ if(!res.ok)throw Error();
+ const r=await res.json();
+ if(r.limit!==31||!Number.isInteger(r.free)||r.free<0||r.free>31)throw Error();
+ el('free').textContent=r.free+' of 31 connections available'+(r.free?'':' · Full');
+ ready=r.free>0;
+ }catch{ready=false;el('free').textContent='Access closed or capacity unavailable · 31 maximum'}
+ draw();setTimeout(refresh,10000)
+}
+form.addEventListener('submit',async e=>{
+ e.preventDefault();if(!api||!publicSite||!ready||busy||(publicSite&&!proof))return;
+ const [zkas,kaspa,block,worker]=['zkas','kaspa','block','worker'].map(k=>el(k).value.trim());
+ if(!confirm('Check the three permanent payout destinations before continuing.\n\n'+[zkas,kaspa,block].join('\n\n')))return;
+ const challenge=proof;busy=true;invalidate();draw();el('msg').textContent='Checking addresses…';
+ try{
+ const r=await fetch(api,{method:'POST',credentials:'same-origin',cache:'no-store',referrerPolicy:'no-referrer',headers:{'Content-Type':'application/json',...(publicSite?{'x-proof':challenge}:{})},body:JSON.stringify({zkas,kaspa,block}),signal:AbortSignal.timeout(16000)});
+ if(r.status!==201){el('msg').textContent=({400:'Check all three receiving addresses.',403:'Verification failed or expired. Verify again.',503:'Verification or registration unavailable. Please try again later.',429:'Registration limit reached. Wait one minute before trying again.'})[r.status]||'Registration unavailable. No ID received.';return}
+ const data=await r.json();
+ el('username').textContent=zkas+(worker?'.'+worker:'');el('password').textContent=data.id;el('pool').textContent=data.pool;
+ el('result').hidden=false;form.hidden=true;el('msg').textContent='Save these settings privately before leaving this page.';form.reset()
+ }catch{el('msg').textContent='No ID received. A request may have completed. A new request creates another ID.'}
+ finally{busy=false;if(publicSite&&!form.hidden)resetProof();draw()}
+});
+function clearResult(){for(const k of ['username','password','pool','msg'])el(k).textContent='';form.reset();form.hidden=false;el('result').hidden=true;if(started)resetProof()}
+el('clear').onclick=clearResult;window.addEventListener('pagehide',()=>{invalidate();form.reset();for(const k of ['username','password','pool'])el(k).textContent=''});window.addEventListener('pageshow',e=>{if(e.persisted)clearResult()});
+el('start').onclick=e=>{e.preventDefault();openForm()};
+el('dismiss').onclick=()=>{clearResult();dialog.close()};
+dialog.oncancel=e=>{if(busy)e.preventDefault();else clearResult()};
+dialog.onclose=()=>{if(location.hash==='#register')history.replaceState(null,'',location.pathname)};
+for(const button of dialog.querySelectorAll('[data-copy]')){
+ button.onclick=async()=>{
+  const field=el(button.dataset.copy);
+  if(el('result').hidden||!field.textContent)return;
+  try{await navigator.clipboard.writeText(field.textContent);button.textContent='Copied';setTimeout(()=>button.textContent='Copy',1800)}
+  catch{const r=document.createRange();r.selectNodeContents(field);const s=window.getSelection();s.removeAllRanges();s.addRange(r);el('msg').textContent='Copy the selected value manually.'}
+ };
+}
+if(location.hash==='#register')openForm();
+window.addEventListener('hashchange',()=>{if(location.hash==='#register')openForm()});
+new MutationObserver(()=>{if(!api)el('free').textContent=el('triple-capacity').textContent+' slots available.'}).observe(el('triple-capacity'),{childList:true});
+
 })();
 </script></body></html>
