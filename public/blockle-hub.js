@@ -40,6 +40,7 @@ function renderChain(d){
  }
  $('block-strip').replaceChildren(...d.blocks.slice(0,40).map(b=>{const s=node('i',undefined,b.lane==='kheavyhash'?'kh':'');s.title='#'+b.height+' '+label(b.lane);return s}));
  renderBlocks();
+ window.dispatchEvent(new CustomEvent('blockle-chain-snapshot',{detail:d}));
 }
 async function loadChain(){
  if(chainBusy)return;chainBusy=true;$('refresh').disabled=true;
@@ -47,7 +48,7 @@ async function loadChain(){
   const r=await fetch('/api/blockle-chain',{signal:AbortSignal.timeout(12000)});if(!r.ok)throw Error('Feed unavailable');const d=await r.json();
   if(!valid(d.height)||!valid(d.updatedAt)||!Array.isArray(d.lanes)||!Array.isArray(d.blocks)||!d.blocks.length)throw Error('Invalid snapshot');
   renderChain(d);
- }catch{status('feed-status',chain?'Last available snapshot · refresh failed':'Chain feed unavailable','stale');if(!chain){set('updated','Retrying automatically');empty($('lane-body'),4,'Blockle feed temporarily unavailable.');empty($('blocks-body'),5,'Blockle feed temporarily unavailable.');}}
+ }catch{window.dispatchEvent(new Event('blockle-chain-unavailable'));status('feed-status',chain?'Last available snapshot · refresh failed':'Chain feed unavailable','stale');if(!chain){set('updated','Retrying automatically');empty($('lane-body'),4,'Blockle feed temporarily unavailable.');empty($('blocks-body'),5,'Blockle feed temporarily unavailable.');}}
  finally{chainBusy=false;$('refresh').disabled=false}
 }
 async function loadMining(){
