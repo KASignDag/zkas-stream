@@ -7,6 +7,7 @@ const tracks=[
   {title:'Shadows of Freedom',src:'/music/shadows-of-freedom.m4a'},
   {title:'Privacy Held in Our Hands',src:'/music/privacy-held-in-our-hands.m4a'},
   {title:'Keep the Key',src:'/music/keep-the-key.m4a'},
+  {title:'Tomorrow Is Still Mine',src:'/music/tomorrow-is-still-mine.m4a'},
   {title:'Privacy Is Our Right',src:'/music/privacy-is-our-right.m4a'},
   {title:'Fjord of Decentralization',src:'/music/fjord-of-decentralization.m4a'},
   {title:'ZKAS – Shield of Freedom',src:'/music/zkas-shield-of-freedom.m4a'},
