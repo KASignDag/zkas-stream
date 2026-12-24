@@ -2,6 +2,7 @@ import {useEffect,useImperativeHandle,useRef,useState,type Ref} from 'react';
 import {Music2,Pause,Play,SkipForward,Volume2,VolumeX} from 'lucide-react';
 
 const tracks=[
+  {title:'Keepers of the Veil',src:'/music/keepers-of-the-veil.m4a'},
   {title:'Some Things Are Mine',src:'/music/some-things-are-mine.m4a'},
   {title:'ZKAS Knights',src:'/music/zkas-knights.m4a'},
   {title:'Shadows of Freedom',src:'/music/shadows-of-freedom.m4a'},
@@ -9,6 +10,7 @@ const tracks=[
   {title:'Keep the Key',src:'/music/keep-the-key.m4a'},
   {title:'Tomorrow Is Still Mine',src:'/music/tomorrow-is-still-mine.m4a'},
   {title:'Privacy Is Our Right',src:'/music/privacy-is-our-right.m4a'},
+  {title:'Born to Be Free',src:'/music/born-to-be-free.m4a'},
   {title:'Fjord of Decentralization',src:'/music/fjord-of-decentralization.m4a'},
   {title:'ZKAS – Shield of Freedom',src:'/music/zkas-shield-of-freedom.m4a'},
   {title:'Raise the Shield for ZKAS',src:'/music/raise-the-shield-for-zkas.m4a'},
