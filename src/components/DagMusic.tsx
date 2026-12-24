@@ -8,6 +8,8 @@ const tracks=[
   {title:'Keep the Key',src:'/music/keep-the-key.m4a'},
   {title:'Privacy Is Our Right',src:'/music/privacy-is-our-right.m4a'},
   {title:'Fjord of Decentralization',src:'/music/fjord-of-decentralization.m4a'},
+  {title:'ZKAS – Shield of Freedom',src:'/music/zkas-shield-of-freedom.m4a'},
+  {title:'Raise the Shield for ZKAS',src:'/music/raise-the-shield-for-zkas.m4a'},
 ];
 const key='zkas-dag-music-preferences';
 function preferences(){
