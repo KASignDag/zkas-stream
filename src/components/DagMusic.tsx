@@ -2,6 +2,7 @@ import {useEffect,useImperativeHandle,useRef,useState,type Ref} from 'react';
 import {Music2,Pause,Play,SkipForward,Volume2,VolumeX} from 'lucide-react';
 
 const tracks=[
+  {title:'Guard the Flame',src:'/music/guard-the-flame.m4a'},
   {title:'Keepers of the Veil',src:'/music/keepers-of-the-veil.m4a'},
   {title:'Some Things Are Mine',src:'/music/some-things-are-mine.m4a'},
   {title:'ZKAS Knights',src:'/music/zkas-knights.m4a'},
