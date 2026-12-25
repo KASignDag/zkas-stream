@@ -1,7 +1,7 @@
-export async function onRequestGet() {
+export async function onRequestGet({env}) {
   const headers = {'Cache-Control':'no-store', 'X-Content-Type-Options':'nosniff'}
   try {
-    const r = await fetch('https://zkas-blockle-beta-stats.frannycakes09232004.workers.dev/summary', {redirect:'error',signal:AbortSignal.timeout(5000)})
+    const r = await env.BLOCKLE_STATS.fetch('https://stats.invalid/summary')
     if (!r.ok) throw Error()
     const d = await r.json()
     if (d.v !== 1 || !Number.isSafeInteger(d.at) || Math.abs(Date.now()/1000-d.at)>60) throw Error()
