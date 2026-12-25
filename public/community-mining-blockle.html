@@ -1,0 +1,52 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Official Blockle Bridge — Beta</title><style>
+:root{color-scheme:light dark;--bg:#f5faf7;--panel:#fff;--text:#14231d;--muted:#6f7e77;--line:#dbe7e1;--accent:#009f7a;--dark:#0c1d17}@media(prefers-color-scheme:dark){:root{--bg:#07130f;--panel:#0c1d17;--text:#ecf7f2;--muted:#9fb1a8;--line:#203a31;--dark:#020806}}*{box-sizing:border-box}
+body{background:var(--bg);color:var(--text);margin:auto;max-width:1160px;padding:24px;font:15px/1.55 system-ui;font-variant-numeric:tabular-nums}
+a,strong{color:var(--accent)}a{text-decoration:none;font-weight:700}nav,header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px}
+header{margin:32px 0 16px}h1{font-size:clamp(27px,4vw,44px);letter-spacing:-.045em;line-height:1.1;margin:0}h2,summary{margin:0;font-size:18px;font-weight:700}summary{cursor:pointer}
+section,article,details{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px;overflow:auto;margin:14px 0}
+main{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}article{margin:0}article b{display:block;font-size:clamp(19px,2.4vw,29px)}small,th,footer{color:var(--muted);font-size:13px}
+table{width:100%;border-collapse:collapse;white-space:nowrap;margin:12px 0}td,th{text-align:left;padding:10px 18px 10px 0;border-bottom:1px solid var(--line)}
+em{font-style:normal;padding:6px 14px;font-weight:700;border-radius:30px;background:#00b98920}aside{border-left:4px solid var(--accent);padding-left:14px;margin:20px 0}
+@media(max-width:720px){main{grid-template-columns:repeat(2,1fr)}body{padding:15px}article{padding:12px}}
+</style></head><body>
+<nav><a href="/">ZKAS.stream</a><a href="/community-mining">← Community mining</a></nav>
+<header><h1>Official Blockle Bridge — Beta</h1><em id="state" aria-live="polite">Checking telemetry…</em></header>
+<aside>Welcome to our private triple-mining trial. You can follow the results here while we test the bridge. Miner access is closed.<br>
+<b>SOLO fees · KAS 0% · ZKAS 0% · BLOCK 1%</b> &nbsp; First mainnet BLOCK reward verification pending.</aside>
+<main><article>Connected miners<b id="online">—</b></article><article>Estimated GH/s<b id="rate">—</b></article><article>Shares · accepted / rejected<b id="shares">—</b></article><article>Session uptime<b id="up">—</b></article></main>
+<section><h2>Miner 01 · SOLO</h2><div id="miner"></div><small>One private miner. Block counts cover monitored sessions. Hashrate uses up to five minutes of difficulty-weighted shares after startup. A dash means unavailable.</small></section>
+<section><h2>Block candidates</h2><div id="chains"></div><small>Best ratio = proof value ÷ network target. A value of 1 or less meets the target. Node acceptance does not establish reward settlement.</small></section>
+<details><summary>Offline miner history</summary><div id="history"></div><small>Most recent 30 inactive sessions. Times are local to your browser.</small></details>
+<footer id="health"></footer><footer id="time"></footer>
+<script>
+const put=(id,v)=>document.getElementById(id).textContent=v
+const fmt=n=>Number.isFinite(n)?n.toLocaleString(undefined,{maximumSignificantDigits:6}):'—'
+const date=n=>new Date(n*1000).toLocaleString()
+const span=s=>[Math.floor(s/3600),Math.floor(s/60)%60,s%60].map(x=>String(x).padStart(2,'0')).join(':')
+function grid(id,heads,rows){
+ const t=document.createElement('table')
+ ;[heads,...rows].forEach((r,i)=>{const tr=t.insertRow();r.forEach(x=>{const c=document.createElement(i?'td':'th');c.textContent=x;tr.append(c)})})
+ document.getElementById(id).replaceChildren(t)
+}
+function clearLive(){
+ for(const id of ['online','rate','shares','up','miner','chains','health','history'])put(id,'—')
+ put('state','Telemetry unavailable')
+}
+async function refresh(){
+ try{
+ const r=await fetch('/api/blockle-beta',{cache:'no-store',signal:AbortSignal.timeout(9000)})
+ if(!r.ok)throw Error()
+ const d=await r.json(),m=d.live,c=d.chains
+ if(Math.abs(Date.now()/1000-d.at)>60)throw Error()
+ const status=!m?'Offline':m.ghs==null?'Warming up':m.ghs>0?'Mining':'Waiting for shares'
+ put('state',status);put('online',m?1:0);put('rate',fmt(m?.ghs));put('shares',m?m.accepted+' / '+m.rejected:'—');put('up',m?span(d.at-m.start):'—')
+ grid('miner',['Status','Jobs this session','KAS blocks','ZKAS blocks','BLOCK blocks'],[[status,fmt(m?.jobs),...c.map(x=>fmt(x.accepted))]])
+ grid('chains',['Chain','Submitted','Accepted','Rejected','Unresolved','Best ratio','Reasons'],c.map((x,i)=>[['KAS','ZKAS','BLOCK'][i],x.attempts,x.accepted,x.rejected,x.unknown,fmt(x.best),Object.entries(x.reasons).map(([k,v])=>k+' × '+v).join(', ')||'—']))
+ grid('history',['Miner','First seen','Last activity','Duration','Accepted','Rejected'],d.history.map(x=>['Miner 01',date(x.start),date(x.end),span(x.end-x.start),x.accepted,x.rejected]))
+ put('health',['KAS sync','ZKAS sync','BLOCK process'].map((n,i)=>n+' '+(d.health[i]?'OK':'unconfirmed')).join(' · ')+' · BLOCK height '+fmt(d.height))
+ put('time','Snapshot '+date(d.at)+' · Refreshes every 15 seconds')
+ }catch{clearLive()}
+}
+refresh();setInterval(refresh,15000)
+</script></body></html>

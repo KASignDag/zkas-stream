@@ -831,7 +831,7 @@ function App() {
             <div className="v2-nav-menu">
               {group.items.map(([id,label])=><button key={id} className={tab===id?'active':''} onClick={()=>navigateToTab(id)}>{label}</button>)}
               {group.label==='Mining'&&<a href={`/community-mining.html${window.location.search}`}>Community Mining</a>}
-              {group.label==='Mining'&&<a href="/community-mining-triple">Triple Community Bridge</a>}
+              {group.label==='Mining'&&<a href="/community-mining-triple">Triple Community Bridge</a>}{group.label==='Mining'&&<a href="/community-mining-blockle">Official Blockle Bridge — Beta</a>}
               {group.label==='Network'&&<a href="/blockle">Blockle Intelligence ↗</a>}
               {group.label==='Mining'&&<a href="/blockle#mining">Blockle Mining Intelligence ↗</a>}
               {group.label==='Resources'&&<><a href="https://services.zkas.info" target="_blank" rel="noreferrer">Services index</a><a href="https://zkas.info/wallet" target="_blank" rel="noreferrer">Wallets</a><a href="https://github.com/firecash/zkas-btcpay-plugin/releases" target="_blank" rel="noreferrer">BTCPay Plugin</a><a href="https://docs.zkas.info" target="_blank" rel="noreferrer">Developer Documentation</a><a href="https://zkas.io" target="_blank" rel="noreferrer">ZKAS.io</a></>}
@@ -2996,6 +2996,7 @@ function NodesTable({ nodes }: { nodes: PublicNodeRow[] }) {
 function MiningPage({ data, diffValues, pulseTimes }: { data: DashboardData; diffValues: Array<number | null>; pulseTimes: number[] }) {
   return (
     <section className="mining-layout page-stack">
+      <div className="privacy-callout"><a href="/community-mining-blockle">Official Blockle Bridge — Beta</a> · Live SOLO statistics</div>
       <div className="privacy-callout"><GitMerge size={21} /><div><b>Public network mining only</b><span>This page has no connection to any personal miner, bridge, worker name, wallet, local node or Prometheus endpoint.</span></div></div>
       <div className="metric-grid mining-metrics">
         <MetricCard icon={<Gauge size={19} />} label="Network hashrate" value={displayHashrate(data.hashrate)} sub="Public network estimate" accent />
