@@ -87,20 +87,23 @@ main{max-width:1280px}.fee{border:1px solid var(--line);padding:16px;border-radi
     <div><small>Free slots · community bridge</small><b id="triple-capacity">—</b></div>
     <div><small>Connected miners</small><b id="triple-workers">—</b></div>
     <div><small>Reported bridge hashrate</small><b id="triple-hash">—</b></div>
-    <div><small>Accepted shares</small><b id="triple-shares">—</b></div>
-    <div><small>ZKAS blocks accepted</small><b id="triple-zkas">—</b></div>
-    <div><small>KAS blocks accepted</small><b id="triple-kas">—</b><small id="kas-gap" hidden></small></div>
-    <div><small>BLOCK blocks accepted</small><b id="triple-block">—</b></div>
+    <div><small>Recorded shares · all sessions</small><b id="triple-shares">—</b></div>
+    <div><small>ZKAS · recorded hashes</small><b id="triple-zkas">—</b></div>
+    <div><small>KAS · recorded acceptances</small><b id="triple-kas">—</b><small id="kas-gap" hidden></small></div>
+    <div><small>BLOCK · bridge uptime</small><b id="triple-block">—</b></div>
   </div>
+  <p class="note" id="session-summary" aria-live="polite">Checking active sessions…</p>
+  <p class="note">Recorded totals include previous connections. Each distinct accepted hash counts once per chain. KAS counter-only acceptances have no verified hash and are listed separately. Node acceptance does not confirm a reward payment.</p>
+
   <section class="ks7-panel" aria-labelledby="ks7-title">
-    <div class="head"><span id="ks7-title">Live miners</span><small>Session statistics · automatic refresh</small></div><div class="table-wrap"><table><thead><tr><th>Miner</th><th>Bridge</th><th>Status</th><th>Hashrate</th><th>Uptime</th><th>Accepted</th><th>Rejected shares</th><th>Last share</th><th>Lifetime blocks</th><th>Blocks this uptime</th><th>Payout configuration</th><th>Difficulty</th></tr></thead>
+    <div class="head"><span id="ks7-title">Live miners</span><small>Session statistics · automatic refresh</small></div><div class="table-wrap"><table><thead><tr><th>Miner</th><th>Bridge</th><th>Status</th><th>Hashrate</th><th>Uptime</th><th>Accepted</th><th>Rejected shares</th><th>Last share</th><th>Recorded shares</th><th>Recorded hashes</th><th>Session blocks</th><th>Payout configuration</th><th>Difficulty</th></tr></thead>
     <tbody id="rigs"></tbody></table></div>
-<p class="note">Rates use accepted share difficulty over up to five minutes. Allow one minute for sampling. Last share shows when the collector observed a new share. A dash means unavailable or unverified. Session blocks count node acceptances, which can precede settlement. Payout labels show address configuration. KAS counts require accepted block records matching the current miner session. Lifetime counts are shown only when independently verified.</p>
+<p class="note">Rates use accepted share difficulty over up to five minutes. Allow one minute for sampling. Last share shows when the collector observed a new share. A dash means unavailable or unverified. Session blocks count node acceptances, which can precede settlement. Payout labels show address configuration. KAS counts require accepted block records matching the current miner session. Recorded columns combine retained sessions for the same identity. All other share and block columns in this table cover the current connection. Complete lifetime totals are unavailable.</p>
 </section>
   <details class="ks7-panel past-miners" id="past-miners">
  <summary class="history-toggle"><span class="history-title"><span class="history-chevron" aria-hidden="true">›</span> Offline / Past Miners <span id="past-count" class="history-count" hidden></span></span><small>Expand to view recorded miner activity</small></summary>
  <p id="past-status" class="history-note" role="status">Waiting for historical telemetry.</p>
- <div class="table-wrap" id="past-table" hidden><table><thead><tr><th>Miner</th><th>Status</th><th>First seen</th><th>Last seen</th><th>Recorded uptime</th><th>Sessions</th><th>Recorded accepted blocks</th></tr></thead><tbody id="past-rigs"></tbody></table></div>
+ <div class="table-wrap" id="past-table" hidden><table><thead><tr><th>Miner</th><th>Status</th><th>First seen</th><th>Last seen</th><th>Recorded uptime</th><th>Sessions</th><th>Recorded shares</th><th>Recorded hashes</th></tr></thead><tbody id="past-rigs"></tbody></table></div>
  <p class="note">Recorded counts cover verified observations, not guaranteed full lifetime totals or confirmed payouts. A dash means unavailable. Offline miners are not included in live capacity or hashrate.</p>
 </details>
     <section class="fee"><h2>Mining fees</h2><div><strong>ZKAS: 0% fee</strong><strong>KAS: 0% fee</strong><strong>BLOCK: 1% fee</strong></div>
@@ -159,13 +162,17 @@ main{max-width:1280px}.fee{border:1px solid var(--line);padding:16px;border-radi
  const fmt=n=>Number.isFinite(n)&&n>=0?n.toLocaleString('en-US',{maximumFractionDigits:0}):'—';
  const hash=n=>!Number.isFinite(n)?'—':n>=1e12?(n/1e12).toFixed(2)+' TH/s':(n/1e9).toFixed(2)+' GH/s';
  const age=n=>!Number.isFinite(n)||n<0?'—':n<60?Math.floor(n)+'s':n<3600?Math.floor(n/60)+'m '+Math.floor(n%60)+'s':Math.floor(n/3600)+'h '+Math.floor(n/60%60)+'m';
- const labels=['Miner','Bridge','Status','Hashrate','Uptime','Accepted','Rejected','Last share','Lifetime blocks','Blocks this uptime','Payout configuration','Difficulty'];
+ const labels=['Miner','Bridge','Status','Hashrate','Uptime','Accepted','Rejected','Last share','Recorded shares','Recorded hashes','Session blocks','Payout configuration','Difficulty'];
+ function recorded(m){
+  const hashes=['ZKAS','KAS','BLOCK'].map(c=>c+' '+fmt(m.recordedBlocks?.[c.toLowerCase()])).join('\n');
+  return hashes+(m.kasWithoutHash?'\n+ '+fmt(m.kasWithoutHash)+' KAS counter only':'');
+ }
  function row(m){
   const tr=document.createElement('tr');
   const last=m.lastShareAt&&m.lastShareAt<=Date.now()?age((Date.now()-m.lastShareAt)/1000)+' ago':'—';
   const blocks=['ZKAS','KAS','BLOCK'].map(c=>c+' '+fmt(m[c.toLowerCase()+'Blocks'])).join('\n');
   const payouts=['ZKAS','KAS','BLOCK'].map(c=>c+' '+m.payouts[c]).join('\n');
-  [m.name,'5561 · '+(m.mode||'mode unknown'),m.status||'—',hash(m.hashrateHps),age(m.uptimeSeconds),fmt(m.acceptedShares),fmt(m.rejectedShares),last,['ZKAS','KAS','BLOCK'].map(c=>c+' '+fmt(m.lifetimeBlocks?.[c.toLowerCase()])).join('\n'),blocks,payouts,fmt(m.difficulty)].forEach((v,i)=>{
+  [m.name,'5561 · '+(m.mode||'mode unknown'),m.status||'—',hash(m.hashrateHps),age(m.uptimeSeconds),fmt(m.acceptedShares),fmt(m.rejectedShares),last,fmt(m.recordedShares),recorded(m),blocks,payouts,fmt(m.difficulty)].forEach((v,i)=>{
    const td=document.createElement('td');td.dataset.label=labels[i];td.textContent=v;tr.append(td);
   });
   return tr;
@@ -180,8 +187,8 @@ main{max-width:1280px}.fee{border:1px solid var(--line);padding:16px;border-radi
   const date=n=>Number.isSafeInteger(n)&&n>0?new Date(n).toLocaleString():'—';
   const rows=h.records.map(m=>{
    const tr=document.createElement('tr');
-   const blocks=['ZKAS','KAS','BLOCK'].map(c=>c+' '+fmt(m.recordedBlocks?.[c.toLowerCase()])).join('\n');
-   [m.name,'Offline',date(m.firstSeenAt),date(m.lastSeenAt),age(m.uptimeSeconds),fmt(m.sessions),blocks].forEach(v=>{
+   const blocks=recorded(m);
+   [m.name,'Offline',date(m.firstSeenAt),date(m.lastSeenAt),age(m.uptimeSeconds),fmt(m.sessions),fmt(m.recordedShares),blocks].forEach(v=>{
     const td=document.createElement('td');td.textContent=v;tr.append(td)
    });
    return tr;
@@ -198,10 +205,10 @@ main{max-width:1280px}.fee{border:1px solid var(--line);padding:16px;border-radi
    if(!response.ok)throw Error();
    const d=await response.json();
    if(d.state!=='live'||d.sourcePort!==5561||!Number.isFinite(d.updatedAt)||Math.abs(Date.now()-d.updatedAt)>45000||!Array.isArray(d.miners))throw Error();
-   const attributed=d.miners.reduce((n,m)=>n+(Number.isSafeInteger(m.kasBlocks)&&m.kasBlocks>0?m.kasBlocks:0),0);
-   const gap=Number.isSafeInteger(d.kasBlocks)?d.kasBlocks-attributed:0;
-   el('kas-gap').hidden=gap<=0;
-   el('kas-gap').textContent=gap>0?fmt(gap)+' KAS unattributed to current sessions':'';
+   const r=d.recorded,c=d.currentSessions;
+   el('kas-gap').hidden=!r;
+   el('kas-gap').textContent=r?fmt(r.kasHashes)+' distinct hashes · '+fmt(r.kasWithoutHash)+' without a hash':'';
+   el('session-summary').textContent=c?'Active sessions · '+fmt(c.acceptedShares)+' accepted shares · '+fmt(c.zkasBlocks)+' ZKAS · '+fmt(c.kasBlocks)+' KAS · '+fmt(c.blockBlocks)+' BLOCK. Recorded history · '+fmt(r?.identities)+' miners across '+fmt(r?.sessions)+' sessions.':'Recorded totals unavailable';
    const rows=d.miners.map(row);
    el('rigs').replaceChildren(...rows);
    renderHistory(d.minerHistory);
@@ -210,6 +217,7 @@ main{max-width:1280px}.fee{border:1px solid var(--line);padding:16px;border-radi
    el('triple-status').textContent='Online · '+fmt(d.triple)+' triple · '+fmt(d.dual)+' dual · '+(31-d.connectionsUsed)+' of 31 available · '+new Date(d.updatedAt).toLocaleTimeString();
   }catch{
    el('kas-gap').hidden=true;
+   el('session-summary').textContent='Session totals unavailable';el('past-rigs').replaceChildren();el('past-table').hidden=true;el('past-count').hidden=true;
    el('past-status').textContent='Live telemetry unavailable. Offline status and historical records cannot currently be refreshed.';
    el('rigs').replaceChildren();
    for(const id of Object.values(fields))el(id).textContent='—';
