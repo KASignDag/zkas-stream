@@ -320,7 +320,15 @@ export function ExchangesPage({ circulatingSupply }: { circulatingSupply: number
           const item = errors[exchangeId] ? undefined : feeds[exchangeId];
           const marketCap = impliedMarketCap(item?.ticker?.lastPrice, circulatingSupply);
           return <tr key={exchangeId}><td><b>{exchangeNames[exchangeId]}</b></td><td>ZKAS/USDT</td><td>{usd(item?.ticker?.lastPrice)}</td><td>{usd(marketCap, 0)}</td><td className="bid-text">{usd(item?.ticker?.bestBid)}</td><td className="ask-text">{usd(item?.ticker?.bestAsk)}</td><td>{item?.ticker ? usd(item.ticker.quoteVolume24h, 2) : '—'}</td><td>{item && !isDelayed(item) ? <span className="exchange-live-chip"><i /> {feedStatus(item)}</span> : <span className="exchange-retry-chip">{item ? "Delayed" : "Retrying"}</span>}</td><td><div className="exchange-actions"><a href={item?.exchange.tradeUrl || fallbackTradeUrls[exchangeId]} target="_blank" rel="noreferrer">Trade <ExternalLink size={13} /></a></div></td></tr>;
-        })}</tbody></table></div>
+        })}
+          <tr>
+            <td><b>CiciTrade</b></td>
+            <td>ZKAS/USDT</td>
+            <td colSpan={5}>Live market data available on CiciTrade</td>
+            <td>External listing</td>
+            <td><div className="exchange-actions"><a href="https://cicitrade.com/en/trade/ZKAS_USDT" target="_blank" rel="noreferrer">Trade <ExternalLink size={13} /></a></div></td>
+          </tr>
+        </tbody></table></div>
         <p className="source-note"><TriangleAlert size={15} /> Implied market cap uses each exchange's last trade price × the same live circulating ZKAS supply. Low-liquidity trades can move the estimate substantially. The 24h summary uses reported USDT turnover divided by ZKAS volume; suspended OTC trades and flagged delayed feeds are excluded. A feed without a source timestamp is marked as such. USDT is used as a USD proxy.</p>
       </section>
 
